@@ -1,48 +1,65 @@
+var script = document.createElement('script');
+script.type = 'text/javascript';
+script.src = chrome.extension.getURL('doLogin.js');
+document.body.appendChild(script);
+
 var storage = chrome.storage.local;
 
 var div = document.createElement("div");
 div.style.width = "400px";
 //div.style.height = "100px";
-//div.style.position= "absolute";
-div.style.zIndex = 300100;
+div.style.position = "absolute";
+div.style.zIndex = 1300100;
 //div.style.left = "-315px";
 
 var content = "<h2>Quicklogon</h2>";
 
-  storage.get('css', function(items) {
-  //console.log(items);
-  
-  // If there is CSS specified, inject it into the page.
-  if (items.css) {
+storage.get('sessions', function (items) {
+    //console.log(items);
 
-  var saved = JSON.parse(items.css)
+    if (items.sessions && items.sessions.length > 3) {
 
-   for(var i=0;i<saved.length;i++){
-      var item = saved[i];
+        var saved = JSON.parse(items.sessions)
 
-      if(window.location.href.indexOf(item.url) > -1) {      
-         //console.log(item);
-         content = content + "<a href=\"#\" onclick=\"isc_TextItem_2.setValue(\'"+item.username+"\'); isc_TextItem_3.setValue(\'"+item.partition+"\'); isc_PasswordItem_1.setValue(\'"+item.password+"\'); isc_ButtonItem_1.handleClick();\" >" + item.partition + " / " + item.username + "</p>";
-      }
-   }    
+        var hit = 0;
+        for (var i = 0; i < saved.length; i++) {
+            var item = saved[i];
 
-	div.innerHTML = content;
+            if (window.location.href.indexOf(item.url) > -1) {
+                //console.log(item);
+                hit = hit + 1;
+                content = content + "<a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\');\" >" + item.partition + " / " + item.username + "</p>";
+            }
+        }
 
-  } else {
-    var optionsUrl = chrome.extension.getURL('options.html');
-    content += 'Set a style in the <a target="_blank" href="' +
-        optionsUrl + '">options page</a> first.';
-  }
+        if (hit == 0) notFound();
 
- });
+        div.innerHTML = content;
+
+    } else {
+        notFound();
+    }
+
+});
 
 div.innerHTML = content;
 
- setTimeout(function(){ 
-   var logo = document.getElementById("isc_1A");
-   logo.parentNode.removeChild(logo);
-   document.getElementById("isc_J").appendChild(div);
- }, 1000);  
+setTimeout(function () {
+
+    document.body.insertBefore(div, document.body.childNodes[0]);
+
+}, 1000);
+
+
+function notFound() {
+
+    var optionsUrl = chrome.extension.getURL('options.html');
+    content += 'No saved session found for this environment,<br> set some session in the <a target="_blank" href="' +
+        optionsUrl + '">options page</a> first.';
+
+    div.innerHTML = content;
+
+}
 
 
 //document.body.appendChild(div);

@@ -1,43 +1,64 @@
 <!doctype html>
 <html>
-  <head>
-    <title>Stylizr</title>
+<head>
+    <title>Price f(x) quicklogon chrome plugin</title>
     <style>
-      body {
-        font-family: sans-serif;
-      }
-      label {
-        display: block;
-      }
-      textarea {
-        font-family: monospace;
-      }
-      .message {
-        height: 20px;
-        background: #eee;
-        padding: 5px;
-      }
+        body {
+            font-family: sans-serif;
+        }
+
+        label {
+            display: block;
+        }
+
+        textarea {
+            font-family: monospace;
+        }
+
+        .message {
+            height: 20px;
+            background: #eee;
+            padding: 5px;
+        }
     </style>
-  </head>
-  <body>
-    <div class="message"></div>
-    <h3>Stylizr Instructions</h3>
+</head>
+<body>
+<div class="message"></div>
+<h3>PFX QuickLogon Chrome Plugin Instructions</h3>
 
-    <ol>
-      <li>Write CSS in this textarea and save</li>
-      <li>Navigate to some page</li>
-      <li>Click the browser action icon <img src="pricefx_16.png" /></li>
-      <li>Hey presto! CSS is injected!</li>
-    </ol>
+<ol>
+    <li>Write sample sessions in this textarea and save</li>
+    <li>Navigate to Price f(x) login page</li>
+    <li>Choose from saved sessions on the left side</li>
+</ol>
 
-    <textarea name="style_url" id="style_url" cols=80 rows=24
-        placeholder="eg: * { font-size: 110%; }"></textarea>
+<table border="0">
+    <tr>
+        <td>
+    <textarea name="style_url" id="style_url" cols=80 rows=24></textarea>
+        </td>
+        <td valign="top">
+            <div style="margin-left: 10px;font-size: 100%;"><h4>Configuration example:</h4>
+                [<br>
+                &nbsp;{ <br>
+                &nbsp;&nbsp;"url": "https://qa.pricefx.eu",<br>
+                &nbsp;&nbsp;"partition": "training",<br>
+                &nbsp;&nbsp;"username":"admin",<br>
+                &nbsp;&nbsp;"password":"password"<br>
+                &nbsp;}, <br>
+                ....<br>
+                ]<br>
+                <br>
+            </div>
+        </td>
+    </tr>
+</table>
+<br/>
 
-    <br/>
-    <button class="submit">Save</button>
-    <button class="reset">Reset</button>
+<button class="submit">Save</button>
+<button class="reset">Reset</button>
 
-    <script src="options.js"></script>
-  </body>
+<script src="options.js"></script>
+</body>
 </html>
 
