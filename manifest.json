@@ -1,0 +1,29 @@
+{
+  "manifest_version": 2,
+
+  "name": "Pfx Plugin",
+  "description": "This extension will provide quick logon to Pfx application",
+  "version": "1.0",
+  "icons": {
+		"16":"pricefx_16.png",
+		"48":"pricefx_48.png",
+		"128":"pricefx_128.png"
+	   },
+
+  "options_page": "options.html",
+
+  "content_scripts": [
+    {
+      "matches": ["https://*/priceFxWeb.html*"],
+      "js": ["content-script.js"]
+    }
+  ],
+
+  
+
+  "permissions": [
+   "storage",
+   "activeTab",
+   "declarativeContent"
+   ]
+}

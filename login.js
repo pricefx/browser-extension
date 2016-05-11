@@ -1,0 +1,1 @@
+javascript: { function l(username,partition,password) { isc_TextItem_2.setValue(username); isc_TextItem_3.setValue(partition); isc_PasswordItem_1.setValue(password); isc_ButtonItem_1.handleClick(); } l('person8','training','person987'); void(0); }

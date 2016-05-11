@@ -1,0 +1,15 @@
+[ 
+
+ { "url": "https://pry-qa.pricefx.eu",
+   "partition": "pry_qa_integration",
+   "username":"admin",
+   "password":"Ostrava2015"
+ },
+
+ { "url": "https://qa.pricefx.eu",
+   "partition": "mvich",
+   "username":"admin",
+   "password":"admin"
+ }
+
+]
