@@ -1,6 +1,8 @@
 function doLogin(username, partition, password) {
 
-    document.body.removeChild(document.body.childNodes[0]);
+    //document.body.removeChild(document.body.childNodes[0]);
+    var qLogonBox = document.getElementById("pfx-chrome-plugin-quicklogon-box");
+    qLogonBox.style.display = "none";
 
     isc_TextItem_2.setValue(username);
     isc_TextItem_3.setValue(partition);

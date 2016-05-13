@@ -6,6 +6,7 @@ document.body.appendChild(script);
 var storage = chrome.storage.local;
 
 var div = document.createElement("div");
+div.id = "pfx-chrome-plugin-quicklogon-box";
 div.style.width = "400px";
 //div.style.height = "100px";
 div.style.position = "absolute";
@@ -42,13 +43,37 @@ storage.get('sessions', function (items) {
 
 });
 
+div.style.display = "none";
 div.innerHTML = content;
 
 setTimeout(function () {
 
     document.body.insertBefore(div, document.body.childNodes[0]);
 
-}, 1000);
+    setInterval(function () {
+
+        var x = document.getElementsByTagName("td");
+
+        var isLoginPage = false;
+        var i;
+
+        for (i = 0; i < x.length; i++)
+            if (x[i].innerText == "Login") {
+                isLoginPage = true;
+                break;
+            }
+
+        if (isLoginPage) {
+            div.style.display = "inline";
+        }
+        else {
+            div.style.display = "none";
+        }
+
+
+    }, 1000);
+
+}, 100);
 
 
 function notFound() {
