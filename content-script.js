@@ -7,13 +7,19 @@ var storage = chrome.storage.local;
 
 var div = document.createElement("div");
 div.id = "pfx-chrome-plugin-quicklogon-box";
-div.style.width = "400px";
-//div.style.height = "100px";
+div.style.fontFamily = "Verdana, Sans-serif";
 div.style.position = "absolute";
 div.style.zIndex = 1300100;
-//div.style.left = "-315px";
+div.style.padding = "15px";
+div.style.paddingTop = "0px";
+div.style.borderRadius = "5px";
+div.style.fontSize="small";
+
+div.style.backgroundColor = "#fff";
 
 var content = "<h2>Quicklogon</h2>";
+
+var optionsUrl = chrome.extension.getURL('options.html');
 
 storage.get('sessions', function (items) {
     //console.log(items);
@@ -26,14 +32,22 @@ storage.get('sessions', function (items) {
         for (var i = 0; i < saved.length; i++) {
             var item = saved[i];
 
+            content = content + "<ul>";
+
             if (window.location.href.indexOf(item.url) > -1) {
                 //console.log(item);
                 hit = hit + 1;
-                content = content + "<a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\');\" >" + item.partition + " / " + item.username + "</p>";
+                content = content + "<li><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
             }
+
+            content = content + "</ul>";
+
         }
 
-        if (hit == 0) notFound();
+        if (hit == 0)
+            notFound();
+        else
+            content = content + "<br> +<a href='" + optionsUrl + "'>manage sessions</a>";
 
         div.innerHTML = content;
 
@@ -78,7 +92,7 @@ setTimeout(function () {
 
 function notFound() {
 
-    var optionsUrl = chrome.extension.getURL('options.html');
+
     content += 'No saved session found for this environment,<br> set some session in the <a target="_blank" href="' +
         optionsUrl + '">options page</a> first.';
 
