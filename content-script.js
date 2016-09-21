@@ -21,6 +21,7 @@ var content = "<h2>Quicklogon</h2>";
 
 var optionsUrl = chrome.extension.getURL('options.html');
 
+
 storage.get('sessions', function (items) {
     //console.log(items);
 
@@ -37,7 +38,7 @@ storage.get('sessions', function (items) {
             if (window.location.href.indexOf(item.url) > -1) {
                 //console.log(item);
                 hit = hit + 1;
-                content = content + "<li><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
+                content = content + "<li><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\',\'" + item.colour + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
             }
 
             content = content + "</ul>";
@@ -82,8 +83,14 @@ setTimeout(function () {
         }
         else {
             div.style.display = "none";
-        }
 
+            var warningColour;
+            var y = document.getElementsByClassName("pfx-mainNav");
+            if (warningColour != null)
+                for (i = 0; i < y.length; i++)
+                    y[i].style.backgroundColor = warningColour;
+
+        }
 
     }, 1000);
 
@@ -91,7 +98,6 @@ setTimeout(function () {
 
 
 function notFound() {
-
 
     content += 'No saved session found for this environment,<br> set some session in the <a target="_blank" href="' +
         optionsUrl + '">options page</a> first.';

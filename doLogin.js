@@ -1,4 +1,4 @@
-function doLogin(username, partition, password) {
+function doLogin(username, partition, password, colour) {
 
     //document.body.removeChild(document.body.childNodes[0]);
     var qLogonBox = document.getElementById("pfx-chrome-plugin-quicklogon-box");
@@ -11,4 +11,12 @@ function doLogin(username, partition, password) {
     try { isc_PasswordItem_2.setValue(password); } catch(err) { }
 
     isc_ButtonItem_1.handleClick();
+
+    setTimeout(function(){
+        var y = document.getElementsByClassName("pfx-mainNav");
+        if (colour != null)
+            for (i = 0; i < y.length; i++)
+                y[i].style.backgroundColor = colour;
+    }, 5000);
+
 }
