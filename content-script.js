@@ -5,6 +5,35 @@ document.body.appendChild(script);
 
 var storage = chrome.storage.local;
 
+//adblock
+storage.get('adblock', function (items) {
+
+    if (items.adblock) {
+
+        var banner = document.getElementById("pfx-showcase-section");
+        banner.parentNode.removeChild(banner);
+
+        var loading = document.getElementById("loading");
+        loading.parentNode.removeChild(loading);
+
+        var css = '.pfx-login-window {left: 50% !important;}',
+            head = document.head || document.getElementsByTagName('head')[0],
+            style = document.createElement('style');
+
+        style.type = 'text/css';
+        if (style.styleSheet){
+            style.styleSheet.cssText = css;
+        } else {
+            style.appendChild(document.createTextNode(css));
+        }
+
+        head.appendChild(style);
+    }
+
+});
+
+
+
 var div = document.createElement("div");
 div.id = "pfx-chrome-plugin-quicklogon-box";
 div.style.fontFamily = "Verdana, Sans-serif";

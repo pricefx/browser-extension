@@ -18,12 +18,22 @@ function saveChanges() {
         return;
     }
 
+    storage.set({'adblock': document.getElementById('adblock').checked}, function () {
+    });
+
     storage.set({'sessions': sessionsCode}, function () {
         message('Settings saved');
     });
 }
 
 function loadChanges() {
+
+    storage.get('adblock', function (items) {
+        if (items.adblock) {
+            document.getElementById('adblock').checked = items.adblock;
+        }
+    });
+
     storage.get('sessions', function (items) {
         if (items.sessions) {
             textarea.value = items.sessions;
@@ -33,10 +43,15 @@ function loadChanges() {
 }
 
 function reset() {
+
+    storage.remove('adblock', function (items) {
+    });
     storage.remove('sessions', function (items) {
         message('Reset stored sessions');
     });
 
+
+    document.getElementById('adblock').checked = false;
     textarea.value = '';
 }
 
