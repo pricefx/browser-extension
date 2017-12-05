@@ -64,7 +64,16 @@ storage.get('sessions', function (items) {
 
             content = content + "<ul>";
 
-            if (window.location.href.indexOf(item.url) > -1) {
+            var matchURL = item.url;
+            if (RegExp(/\\*/).test(matchURL)){
+              //URLs with wildcard
+              matchURL = RegExp(matchURL.replace(/([\.\-])/g, "\\$1").replace(/\*/g, ".*"));
+            } else {
+              //non wildcard URLs
+              matchURL = RegExp(matchURL.replace(/([\.\-])/g, "\\$1"));
+            }
+
+            if (matchURL.test(window.location.href)) {
                 //console.log(item);
                 hit = hit + 1;
                 content = content + "<li><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\',\'" + item.colour + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
@@ -137,4 +146,3 @@ function notFound() {
 
 
 //document.body.appendChild(div);
-
