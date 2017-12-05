@@ -1,5 +1,9 @@
 function doLogin(username, partition, password, colour) {
 
+    if (partition == "*"){
+      partition = prompt("Please enter partition name", "");
+    }
+
     //document.body.removeChild(document.body.childNodes[0]);
     var qLogonBox = document.getElementById("pfx-chrome-plugin-quicklogon-box");
     qLogonBox.style.display = "none";
