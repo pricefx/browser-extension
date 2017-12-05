@@ -46,6 +46,8 @@ div.style.fontSize="small";
 
 div.style.backgroundColor = "#fff";
 
+var style_li="padding-top:5px;padding-bottom:5px;"
+
 var content = "<h2>Quicklogon</h2>";
 
 var optionsUrl = chrome.extension.getURL('options.html');
@@ -59,29 +61,36 @@ storage.get('sessions', function (items) {
         var saved = JSON.parse(items.sessions)
 
         var hit = 0;
+        content = content + "<ul>";
         for (var i = 0; i < saved.length; i++) {
             var item = saved[i];
-
-            content = content + "<ul>";
+            console.log(item);
 
             var matchURL = item.url;
-            if (RegExp(/\\*/).test(matchURL)){
+            if (RegExp(/\*/).test(matchURL)){
               //URLs with wildcard
               matchURL = RegExp(matchURL.replace(/([\.\-])/g, "\\$1").replace(/\*/g, ".*"));
+              if (matchURL.test(window.location.href)){
+                hit = hit + 1;
+                content = content + "<li style=\""+ style_li + "\"><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\',\'" + item.colour + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
+              }
             } else {
               //non wildcard URLs
               matchURL = RegExp(matchURL.replace(/([\.\-])/g, "\\$1"));
-            }
-
-            if (matchURL.test(window.location.href)) {
-                //console.log(item);
+              if (matchURL.test(window.location.href)){
                 hit = hit + 1;
-                content = content + "<li><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\',\'" + item.colour + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
+                content = content + "<li style=\""+ style_li +"background-color:#e7f5fe;\"><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\',\'" + item.colour + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
+              }
             }
 
-            content = content + "</ul>";
+            //if (matchURL.test(window.location.href)) {
+            //    //console.log(item);
+            //    hit = hit + 1;
+            //    content = content + "<li><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\',\'" + item.colour + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
+            //}
 
         }
+        content = content + "</ul>";
 
         if (hit == 0)
             notFound();
