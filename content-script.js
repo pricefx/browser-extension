@@ -32,8 +32,6 @@ storage.get('adblock', function (items) {
 
 });
 
-
-
 var div = document.createElement("div");
 div.id = "pfx-chrome-plugin-quicklogon-box";
 div.style.fontFamily = "Verdana, Sans-serif";
@@ -49,6 +47,8 @@ div.style.backgroundColor = "#fff";
 var style_li="padding-top:5px;padding-bottom:5px;"
 
 var content = "<h2>Quicklogon</h2>";
+var contentGeneralMatch = "";
+var contentExactMatch = "";
 
 var optionsUrl = chrome.extension.getURL('options.html');
 
@@ -72,14 +72,14 @@ storage.get('sessions', function (items) {
               matchURL = RegExp(matchURL.replace(/([\.\-])/g, "\\$1").replace(/\*/g, ".*"));
               if (matchURL.test(window.location.href)){
                 hit = hit + 1;
-                content = content + "<li style=\""+ style_li + "\"><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\',\'" + item.colour + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
+                contentGeneralMatch = contentGeneralMatch + "<li style=\""+ style_li + "\"><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\',\'" + item.colour + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
               }
             } else {
               //non wildcard URLs
               matchURL = RegExp(matchURL.replace(/([\.\-])/g, "\\$1"));
               if (matchURL.test(window.location.href)){
                 hit = hit + 1;
-                content = content + "<li style=\""+ style_li +"background-color:#e7f5fe;\"><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\',\'" + item.colour + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
+                contentExactMatch = contentExactMatch + "<li style=\""+ style_li +"background-color:#e7f5fe;\"><a href=\"#\" onclick=\"doLogin(\'" + item.username + "\',\'" + item.partition + "\',\'" + item.password + "\',\'" + item.colour + "\');\" >" + item.partition + " / " + item.username + "</a></li>";
               }
             }
 
@@ -90,7 +90,7 @@ storage.get('sessions', function (items) {
             //}
 
         }
-        content = content + "</ul>";
+        content = content + contentExactMatch + "</ul>" + "" + "<ul>" + contentGeneralMatch + "</ul>";
 
         if (hit == 0)
             notFound();
