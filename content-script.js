@@ -64,7 +64,7 @@ storage.get('sessions', function (items) {
         content = content + "<ul>";
         for (var i = 0; i < saved.length; i++) {
             var item = saved[i];
-            console.log(item);
+            //console.log(item);
 
             var matchURL = item.url;
             if (RegExp(/\*/).test(matchURL)){
