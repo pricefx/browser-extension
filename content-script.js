@@ -46,7 +46,7 @@ div.style.backgroundColor = "#fff";
 
 var style_li="padding-top:5px;padding-bottom:5px;"
 
-var content = "<h2>Quicklogon</h2>";
+var content = "<h2 style='font-size: 1.5em; font-weight: bold;'>Quicklogon</h2>";
 var contentGeneralMatch = "";
 var contentExactMatch = "";
 
