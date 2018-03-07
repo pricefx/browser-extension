@@ -14,7 +14,7 @@
 
   "content_scripts": [
     {
-      "matches": ["https://*/priceFxWeb.html*"],
+      "matches": ["https://*/priceFxWeb.html*", "https://*.pricefx.eu/app/", "https://*.pricefx.eu/unity/*" ],
       "js": ["content-script.js"]
     }
   ],

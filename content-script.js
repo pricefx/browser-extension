@@ -124,6 +124,9 @@ setTimeout(function () {
                 isLoginPage = true;
                 break;
             }
+        if (!isLoginPage && window.location.hash === '#/login'){
+            isLoginPage = document.getElementsByClassName('pfx-login').length>0;
+        }
 
         if (isLoginPage) {
             div.style.display = "inline";
