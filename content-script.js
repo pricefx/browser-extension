@@ -1,7 +1,3 @@
-var script = document.createElement('script');
-script.type = 'text/javascript';
-script.src = chrome.extension.getURL('doLogin.js');
-document.body.appendChild(script);
 
 var storage = chrome.storage.local;
 
