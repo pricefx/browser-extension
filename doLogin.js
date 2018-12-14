@@ -10,13 +10,13 @@ function doLogin(username, partition, password, colour) {
     qLogonBox.style.display = "none";
 
     if (classicUI){
-        isc_TextItem_2.setValue(username);
-        isc_TextItem_3.setValue(partition);
+        document.getElementsByName("username")[0].value = username;
+        document.getElementsByName("partition")[0].value = partition;
 
-        try { isc_PasswordItem_1.setValue(password); } catch(err) { }
-        try { isc_PasswordItem_2.setValue(password); } catch(err) { }
-
-        isc_ButtonItem_1.handleClick();
+        try { document.getElementsByName("password")[0].value=password; } catch(err) { }
+        
+        //TODO: button click, not working
+        //isc_ButtonItem_1.handleClick();
 
         setTimeout(function(){
             var y = document.getElementsByClassName("pfx-mainNav");
