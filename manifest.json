@@ -1,9 +1,10 @@
 {
   "manifest_version": 2,
 
-  "name": "Pfx Plugin",
-  "description": "This extension will provide quick logon to Pfx application",
-  "version": "0.1",
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "0.2",
+  "default_locale": "en",
   "icons": {
 		"16":"pricefx_16.png",
 		"48":"pricefx_48.png",
@@ -14,8 +15,9 @@
 
   "content_scripts": [
     {
+      "run_at": "document_end",
       "matches": ["https://*/priceFxWeb.html*", "https://*.pricefx.eu/app/", "https://*.pricefx.eu/unity/*", "http://*/sfdc/" ],
-      "js": ["content-script.js", "doLogin.js"]
+      "js": ["content-script.js"]
     }
   ],
 
@@ -26,7 +28,6 @@
    ],
 
   "web_accessible_resources": [
-    "doLogin.js",
     "options.html"
   ]
 }

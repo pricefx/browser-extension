@@ -1,0 +1,8 @@
+{
+    "extName":{
+        "message": "Pfx Plugin"
+    },
+    "extDescription":{
+        "message": "This extension will provide quick logon to Pfx application"
+    }
+}
