@@ -39,7 +39,7 @@ const getButtonDefinition = (
     </li>`;
 
 const getButtonList = (items, extraStyle) =>
-  `<ul>${items.map(item => getButtonDefinition(item, extraStyle)).join()}</ul>`;
+  `<ul>${items.map(item => getButtonDefinition(item, extraStyle)).join("")}</ul>`;
 
 function notFound() {
   return `No saved session found for this environment,<br> set some session in the <a target="_blank" href="${optionsUrl}">options page</a> first.`;
