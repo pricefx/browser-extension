@@ -16,7 +16,7 @@
   "content_scripts": [
     {
       "run_at": "document_end",
-      "matches": ["https://*/priceFxWeb.html*", "https://*.pricefx.eu/app/", "https://*.pricefx.eu/unity/*", "http://*/sfdc/" ],
+      "matches": ["https://*/priceFxWeb.html*", "https://*/classic/priceFxWeb.html*", "https://*.pricefx.eu/app/", "https://*.pricefx.eu/unity/*", "*://*/sfdc/" ],
       "js": ["content-script.js"]
     }
   ],
