@@ -86,7 +86,7 @@ function getSessionList(callback) {
 }
 
 function doLogin(username, partition, password, colour) {
-  var classicUI = window.location.pathname.includes("/classic/");
+  const classicUI = ['/classic/', 'priceFxWeb.html'].some(pathSubstring => window.location.pathname.includes(pathSubstring));
 
   if (partition == "*") {
     partition = prompt("Please enter partition name", "");
