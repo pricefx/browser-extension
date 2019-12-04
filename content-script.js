@@ -106,13 +106,9 @@ function doLogin(username, partition, password, colour) {
     document.getElementsByClassName("buttonRounded")[0].textContent = "⏳";
 
     if (colour) {
-      setTimeout(function() {
-        const elements = document.getElementsByClassName("pfx-mainNav");
-        Array.from(elements).forEach(
-          element => (element.style.backgroundColor = colour)
-        );
-      }, 5000);
+      applyClassicUiColour(colour);
     }
+
   } else {
     //$("#pfxui-login__submit-button").click();
 
@@ -195,6 +191,34 @@ function addQuickLogon() {
   }, 1000);
 }
 
+function applyClassicUiColour(colour, count = 0) {
+  setTimeout(function(){
+    const elements = document.getElementsByClassName("pfx-mainNav");
+    if (elements.length > 0) {
+      const elementsArray = Array.from(elements);
+      elementsArray.push(document.querySelector("[eventproxy=isc_StatusBar_0]"));
+      elementsArray.forEach(
+          element => (element.style.backgroundColor = colour)
+        );
+
+      sessionStorage.setItem("classicUiColour", colour);
+
+    } else if (count < 5){
+      applyClassicUiColour(colour, count + 1)
+    }
+        
+  }, 3000)
+  
+}
+
 (() => {
   setTimeout(addQuickLogon, 100);
+  setTimeout(function(){
+    const colour = sessionStorage.getItem("classicUiColour");
+    if (colour !== null) {
+      applyClassicUiColour(colour);
+    }
+
+  }, 100);
+
 })();
