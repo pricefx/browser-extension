@@ -110,7 +110,20 @@ function doLogin(username, partition, password, colour) {
     }
 
   } else {
-    //$("#pfxui-login__submit-button").click();
+    const elements = [
+        ...document.getElementsByName("username"),
+        ...document.getElementsByName("partition"),
+        ...document.getElementsByName("password")
+    ];
+    // Must interact with form fields otherwise form is submitted empty
+    for (let el of elements) {
+      const event = document.createEvent('HTMLEvents');
+      event.initEvent('input', true, true);
+      el.dispatchEvent(event);
+    }
+    const loginButton = document.getElementById("pfxui-login__submit-button");
+    loginButton.click();
+    loginButton.textContent = " ‎ ‎ ⏳ ‎ ‎ ";
 
     if (colour != null) {
       setTimeout(function() {
