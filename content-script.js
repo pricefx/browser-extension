@@ -28,7 +28,7 @@ const getButtonDefinition = (
   { username, partition, password, colour },
   extraStyle
 ) =>
-  `<li style="padding-top:5px;padding-bottom:5px;${extraStyle}">
+  `<li style="padding-top:5px;padding-bottom:5px;cursor:pointer;${extraStyle}">
         <a
             data-username="${username}"
             data-partition="${partition}"
@@ -86,7 +86,7 @@ function getSessionList(callback) {
 }
 
 function doLogin(username, partition, password, colour) {
-  var classicUI = window.location.hash !== "#/login";
+  const classicUI = ['/classic/', 'priceFxWeb.html'].some(pathSubstring => window.location.pathname.includes(pathSubstring));
 
   if (partition == "*") {
     partition = prompt("Please enter partition name", "");
@@ -99,8 +99,12 @@ function doLogin(username, partition, password, colour) {
   } catch (err) {}
 
   if (classicUI) {
-    //TODO: button click, not working
-    //isc_ButtonItem_1.handleClick();
+    // Auto-Login
+    const enterKeyPress = new KeyboardEvent("keypress", {bubbles: true, cancelable: true, keyCode: 13});
+    const loginButton = document.getElementById('isc_R');
+    loginButton.dispatchEvent(enterKeyPress);
+    document.getElementsByClassName("buttonRounded")[0].textContent = "⏳";
+
     if (colour) {
       setTimeout(function() {
         const elements = document.getElementsByClassName("pfx-mainNav");
