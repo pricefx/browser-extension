@@ -101,7 +101,7 @@ function doLogin(username, partition, password, colour) {
   if (classicUI) {
     // Auto-Login
     const enterKeyPress = new KeyboardEvent("keypress", {bubbles: true, cancelable: true, keyCode: 13});
-    const loginButton = document.getElementById('isc_R');
+    const loginButton = document.querySelector('div[role="button"]');
     loginButton.dispatchEvent(enterKeyPress);
     document.getElementsByClassName("buttonRounded")[0].textContent = "⏳";
 
