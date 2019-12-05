@@ -3,7 +3,7 @@
 
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "0.2",
+  "version": "0.4",
   "default_locale": "en",
   "icons": {
 		"16":"pricefx_16.png",
