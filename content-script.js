@@ -101,7 +101,7 @@ function doLogin(username, partition, password, colour) {
   if (classicUI) {
     // Auto-Login
     const enterKeyPress = new KeyboardEvent("keypress", {bubbles: true, cancelable: true, keyCode: 13});
-    const loginButton = document.getElementById('isc_R');
+    const loginButton = document.querySelector('div[role="button"]');
     loginButton.dispatchEvent(enterKeyPress);
     document.getElementsByClassName("buttonRounded")[0].textContent = "⏳";
 
@@ -157,6 +157,7 @@ function createLogonMenu() {
   div.style.borderRadius = "5px";
   div.style.fontSize = "small";
   div.style.backgroundColor = "#fff";
+  div.style.boxShadow = "2px 2px 4px 1px rgba(0, 0, 0, 0.25)";
   div.style.display = "none";
 
   var content =
@@ -196,7 +197,7 @@ function addQuickLogon() {
     var elements = document.getElementsByTagName("td");
     var isLoginPage = Array.from(elements).some(el => el.innerText === "Login");
 
-    if (!isLoginPage && window.location.hash === "#/login") {
+    if (!isLoginPage && window.location.hash.includes("#/login")) {
       isLoginPage = document.getElementsByClassName("pfxui-login").length > 0;
     }
 
