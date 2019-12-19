@@ -1,5 +1,5 @@
 const storage = chrome.storage.local;
-const optionsUrl = chrome.runtime.getURL("options.html");
+let readyFlag = false;
 
 //adblock
 storage.get("adblock", items => {
@@ -24,69 +24,7 @@ storage.get("adblock", items => {
   }
 });
 
-const getButtonDefinition = (
-  { username, partition, password, colour },
-  extraStyle
-) =>
-  `<li style="padding-top:5px;padding-bottom:5px;cursor:pointer;${extraStyle}">
-        <a
-            data-username="${username}"
-            data-partition="${partition}"
-            data-password="${password}"
-            data-colour="${colour}">
-            ${partition} / ${username}
-        </a>
-    </li>`;
-
-const getButtonList = (items, extraStyle) =>
-  `<ul>${items.map(item => getButtonDefinition(item, extraStyle)).join("")}</ul>`;
-
-function notFound() {
-  return `No saved session found for this environment,<br> set some session in the <a target="_blank" href="${optionsUrl}">options page</a> first.`;
-}
-
-function getSessionList(callback) {
-  storage.get("sessions", items => {
-    if (items.sessions && items.sessions.length > 3) {
-      const savedSessions = JSON.parse(items.sessions);
-
-      const generalMatchItems = [];
-      const exactMatchItems = [];
-
-      savedSessions.forEach(item => {
-        var matchURL = item.url;
-        if (RegExp(/\*/).test(matchURL)) {
-          //URLs with wildcard
-          matchURL = RegExp(
-            matchURL.replace(/([\.\-])/g, "\\$1").replace(/\*/g, ".*")
-          );
-          if (matchURL.test(window.location.href)) {
-            generalMatchItems.push(item);
-          }
-        } else {
-          //non wildcard URLs
-          matchURL = RegExp(matchURL.replace(/([\.\-])/g, "\\$1"));
-          if (matchURL.test(window.location.href)) {
-            exactMatchItems.push(item);
-          }
-        }
-      });
-
-      if (exactMatchItems.length || generalMatchItems.length) {
-        callback(
-          getButtonList(exactMatchItems, "background-color:#e7f5fe;") +
-            getButtonList(generalMatchItems) +
-            `<br> +<a target="_blank" href='${optionsUrl}'>manage sessions</a>`
-        );
-        return;
-      }
-    }
-    callback(notFound());
-  });
-}
-
 function doLogin(username, partition, password, colour) {
-  const classicUI = ['/classic/', 'priceFxWeb.html'].some(pathSubstring => window.location.pathname.includes(pathSubstring));
 
   if (partition == "*") {
     partition = prompt("Please enter partition name", "");
@@ -98,19 +36,17 @@ function doLogin(username, partition, password, colour) {
     document.getElementsByName("password")[0].value = password;
   } catch (err) {}
 
-  if (classicUI) {
+  if (isClassicUI()) {
     // Auto-Login
     const enterKeyPress = new KeyboardEvent("keypress", {bubbles: true, cancelable: true, keyCode: 13});
-    const loginButton = document.querySelector('div[role="button"]');
-    loginButton.dispatchEvent(enterKeyPress);
+    const loginButton = document.querySelector('input[name="password"]');
+    console.log("loginButton ", loginButton);
+    let res = loginButton.dispatchEvent(enterKeyPress);
+    console.log(res)
     document.getElementsByClassName("buttonRounded")[0].textContent = "⏳";
 
-    if (colour) {
-      applyClassicUiColour(colour);
-    }
-
   } else {
-    const elements = [
+      const elements = [
         ...document.getElementsByName("username"),
         ...document.getElementsByName("partition"),
         ...document.getElementsByName("password")
@@ -124,25 +60,11 @@ function doLogin(username, partition, password, colour) {
     const loginButton = document.getElementById("pfxui-login__submit-button");
     loginButton.click();
     loginButton.textContent = " ‎ ‎ ⏳ ‎ ‎ ";
+  }
 
-    if (colour != null) {
-      setTimeout(function() {
-        var div = document.createElement("div");
-        div.id = "pfx-environment-indication";
-        div.style.position = "absolute";
-        div.style.top = "10px";
-        div.style.zIndex = 1300100;
-        div.style.paddingLeft = "20px";
-        div.style.paddingBottom = "20px";
-        div.style.borderRadius = "5px";
-        div.style.borderWidth = "10px";
-        div.style.fontSize = "small";
-        div.style.minWidth = "10px;";
-        div.style.minHeight = "20px;";
-        div.style.backgroundColor = colour;
-        document.body.insertBefore(div, document.body.childNodes[0]);
-      }, 5000);
-    }
+  if (colour) {
+    sessionStorage.setItem("environmentColour", colour);
+    applyEnvironmentColour();
   }
 }
 
@@ -167,72 +89,92 @@ function createLogonMenu() {
   div.innerHTML = content;
   return div;
 }
-
-function addQuickLogon() {
-  const div = createLogonMenu();
-  getSessionList(list => {
-    div.innerHTML += list;
-    const buttons = Array.from(div.getElementsByTagName("a"));
-    buttons.forEach(button => {
-      button.addEventListener(
-        "click",
-        ({ target }) => {
-          if (target.getAttributeNames().includes("data-username")) {
-            doLogin(
-              target.getAttribute("data-username"),
-              target.getAttribute("data-partition"),
-              target.getAttribute("data-password"),
-              target.getAttribute("data-colour")
-            );
-          }
-        },
-        false
-      );
-    });
-  });
-  div.style.display = "inline";
-  document.body.insertBefore(div, document.body.childNodes[0]);
-
+function checkLoginPage() {
   setInterval(() => {
-    var elements = document.getElementsByTagName("td");
-    var isLoginPage = Array.from(elements).some(el => el.innerText === "Login");
+    const isLoginUrl = window.location.hash.includes("login");
+    const isClassicLogin = document.getElementById("pfx-login-section");
+    const isUnityLogin = document.getElementsByClassName("pfxui-login").length > 0;
+    const isLoginPage = isLoginUrl && (isClassicLogin || isUnityLogin);
 
-    if (!isLoginPage && window.location.hash.includes("#/login")) {
-      isLoginPage = document.getElementsByClassName("pfxui-login").length > 0;
+    if (isLoginPage && !readyFlag){
+      readyFlag = true;
+      chrome.runtime.sendMessage({"message":"page_ready_for_login"})
     }
-
-    div.style.display = isLoginPage ? "inline" : "none";
   }, 1000);
 }
 
-function applyClassicUiColour(colour, count = 0) {
-  setTimeout(function(){
-    const elements = document.getElementsByClassName("pfx-mainNav");
-    if (elements.length > 0) {
-      const elementsArray = Array.from(elements);
-      elementsArray.push(document.querySelector("[eventproxy=isc_StatusBar_0]"));
-      elementsArray.forEach(
-          element => (element.style.backgroundColor = colour)
-        );
+function isClassicUI() {
+    return ['/classic/', 'priceFxWeb.html'].some(pathSubstring => window.location.pathname.includes(pathSubstring));
+}
 
-      sessionStorage.setItem("classicUiColour", colour);
+function applyEnvironmentColour(count = 0) {
+  const colour = sessionStorage.getItem("environmentColour");
+  if (colour && ['#fff', '#ffffff', 'white', 'White'].indexOf(colour) < 0) {
+    if (isClassicUI()) {
+      setTimeout(() => {
+        const elements = document.getElementsByClassName("pfx-mainNav");
+        if (elements.length > 0) {
+          const elementsArray = Array.from(elements);
+          elementsArray.push(document.querySelector("[eventproxy=isc_StatusBar_0]"));
+          elementsArray.forEach(
+            element => (element.style.backgroundColor = colour)
+          );
 
-    } else if (count < 5){
-      applyClassicUiColour(colour, count + 1)
+        } else if (count < 5) {
+          applyEnvironmentColour(count + 1);
+        }
+      }, 3000)
+
+    } else {
+      setTimeout(() => {
+        const unityHeader = document.getElementById("pfx-page-header");
+        const unityAppHeader = document.getElementsByClassName("sharedAppHeader")[0];
+
+        if (unityHeader) {
+          for (let el of unityHeader.childNodes) {
+            if (el.nodeName === "DIV") {
+              el.style.borderBottom = `${colour} solid 4px`;
+              break;
+            }
+          }
+          document.querySelector("body").style.borderBottom = `${colour} solid 8px`;
+        } else if (unityAppHeader) {
+          unityAppHeader.style.borderBottom = `${colour} solid 4px`;
+          document.getElementById("root").style.borderBottom = `${colour} solid 8px`;
+
+        } else if (count < 5) {
+          applyEnvironmentColour(count + 1);
+        }
+
+      }, 3000)
     }
-        
-  }, 3000)
-  
+  }
+}
+
+function addListener() {
+  chrome.runtime.onMessage.addListener(
+      async function (request, sender, sendResponse) {
+        if (request.message === "do_login") {
+          const {partition, username, password, colour} = request;
+          doLogin(username, partition, password, colour);
+          sendResponse({done: true})
+
+        } else if (request.message === "clear_local_session") {
+          localStorage.clear();
+        }
+      }
+  );
+
+  // notify background.js that content-script running
+  chrome.runtime.sendMessage({"message":"content_scrip_running"})
+
 }
 
 (() => {
-  setTimeout(addQuickLogon, 100);
-  setTimeout(function(){
-    const colour = sessionStorage.getItem("classicUiColour");
-    if (colour !== null) {
-      applyClassicUiColour(colour);
-    }
-
-  }, 100);
+  setTimeout(() => {
+    checkLoginPage();
+    applyEnvironmentColour();
+    addListener();
+  }, 100)
 
 })();
