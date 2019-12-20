@@ -2,15 +2,16 @@ let clearSession = false;
 let data = null;
 
 chrome.runtime.onMessage.addListener(
-    function (request, sender, sendResponse) {
+    async function (request, sender, sendResponse) {
         if (request.message === "clicked_auto_launch") {
             clearSession = true;
             data = JSON.parse(atob(request.data));
-            let fullUrl = data.url + getUri(request.ui);
 
-            const protocol = "https://";
-            if (!fullUrl.includes(protocol))
-                fullUrl = protocol + fullUrl;
+            if (data.url === "*")
+                data.url = prompt("Enter Url:");
+
+            let isfullUrl = ["priceFxWeb", "classic", "app", "unity"].some(string => data.url.includes(string));
+            let fullUrl = isfullUrl ? data.url : formatURL(data.url) + await getUri(request.ui);
 
             window.open(fullUrl);
 
@@ -41,17 +42,33 @@ chrome.runtime.onMessage.addListener(
     }
 );
 
-function getUri(ui) {
+async function getUri(ui) {
     let classicUriValue = "/classic/priceFxWeb.html";
     let unityUriValue = "/app/#/login";
 
-    chrome.storage.local.get('autoLaunchUris', items => {
-        if (items.autoLaunchUris) {
-            classicUriValue = items.autoLaunchUris.classic ? items.autoLaunchUris.classic : classicUriValue;
-            unityUriValue = items.autoLaunchUris.unity ? items.autoLaunchUris.unity : unityUriValue;
-        }
-    });
+    return new Promise(resolve => {
+        chrome.storage.local.get('autoLaunchUris', items => {
+            if (items.autoLaunchUris) {
+                console.log("a", new Date().getTime());
 
-    return ui === "classic" ? classicUriValue : unityUriValue;
+                classicUriValue = items.autoLaunchUris.classic ? items.autoLaunchUris.classic : classicUriValue;
+                unityUriValue = items.autoLaunchUris.unity ? items.autoLaunchUris.unity : unityUriValue;
+            }
+            resolve(ui === "classic" ? classicUriValue : unityUriValue);
+        });
+    })
+}
+
+function formatURL(url) {
+    const protocol = "https://";
+    let res = url;
+
+    if (!url.includes(protocol))
+        res = protocol + url;
+
+    if (res.charAt(res.length - 1) === "/")
+        res = res.slice(0, res.length - 1);
+
+    return res;
 }
 

@@ -17,7 +17,6 @@ function updateUI(items) {
         document.getElementById("no-options").style.display = "block";
         document.getElementById("options").style.display = "none";
     }
-
 }
 
 function updateUris(items) {
@@ -25,11 +24,21 @@ function updateUris(items) {
         classicUri = items.autoLaunchUris.classic ? items.autoLaunchUris.classic : classicUri;
         unityUri = items.autoLaunchUris.unity ? items.autoLaunchUris.unity : unityUri;
     }
+}
 
+function hoistWildcardUrls(settingsMap) {
+    const wildcard = "*";
+    if (settingsMap[wildcard] && settingsMap[wildcard].length > 0) {
+        const moveToTop = {[wildcard]: [...settingsMap[wildcard]]};
+        delete settingsMap[wildcard];
+        settingsMap = {...moveToTop, ...settingsMap};
+    }
+    return settingsMap;
 }
 
 function drawAutoLoginLinks(sessions) {
-    const groupedSessions = groupBy(sessions, "url");
+    let groupedSessions = groupByUrl(sessions);
+    groupedSessions = hoistWildcardUrls(groupedSessions);
     let tableBody = document.getElementById("auto-launch-table-body");
 
     for (const key in groupedSessions) {
@@ -37,7 +46,7 @@ function drawAutoLoginLinks(sessions) {
             const row = tableBody.insertRow();
             const cell1 = row.insertCell(0);
             cell1.colSpan = 3;
-            cell1.innerHTML = key.replace("https://", "");
+            cell1.innerHTML = key;
             cell1.style.fontWeight = 'bold';
             cell1.style.fontSize = '1.5em';
             cell1.style.paddingTop = '0.7em';
@@ -59,7 +68,6 @@ function drawAutoLoginLinks(sessions) {
                 row.style.backgroundColor = `${colour}`;
             }
         }
-
     }
     let autoLaunchButtons = document.getElementsByClassName("auto-launch-button");
     for (button of autoLaunchButtons) {
@@ -76,11 +84,20 @@ function drawAutoLoginLinks(sessions) {
     }
 }
 
-function groupBy(xs, key) {
+function groupByUrl(xs) {
+    const key = "url";
     return xs.reduce(function(rv, x) {
-        (rv[x[key]] = rv[x[key]] || []).push(x);
+        const domain = removeTrailingSlash(removeProtocol(x[key]));
+        (rv[domain] = rv[domain] || []).push(x);
         return rv;
     }, {});
 };
 
-console.log("popup.js loaded");
+function removeProtocol(url) {
+    const protocol = "https://";
+    return url.includes(protocol) ? url.slice(protocol.length) : url;
+}
+
+function removeTrailingSlash(url) {
+    return url.charAt(url.length - 1) === "/" ? url.slice(0, url.length - 1) : url;
+}
