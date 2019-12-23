@@ -49,7 +49,7 @@ function drawAutoLoginLinks(sessions) {
             cell1.innerHTML = key;
             cell1.style.fontWeight = 'bold';
             cell1.style.fontSize = '1.5em';
-            cell1.style.paddingTop = '0.7em';
+            cell1.style.paddingTop = '0.5em';
 
             for (const setting of groupedSessions[key]) {
                 const {url, partition, username, password, colour} = setting;
@@ -60,12 +60,11 @@ function drawAutoLoginLinks(sessions) {
 
                 let data =  btoa(JSON.stringify(setting));
 
-                cell1.innerHTML = `<input type="image" class="button classic-button auto-launch-button" data="${data}" src="classic_32.png" /*style="background-color: ${colour}"*//>`;
-                cell2.innerHTML = `<input type="image" class="button unity-button auto-launch-button" data="${data}" src="unity_32.png" /*style="background-color: ${colour}"*//>`;
-                cell3.innerHTML = `${partition} / ${username}`;
+                cell1.innerHTML = `<button type="image" class="button classic-button auto-launch-button" data="${data}" src="classic_32.png" style="color: #4677A1;padding: 4px 4px">Classic</button>`;
+                cell2.innerHTML = `<button type="image" class="button unity-button auto-launch-button" data="${data}" src="unity_32.png" style="color: #47b8e6;padding: 4px 8px">Unity</button>`;
+                cell3.innerText = `${partition} / ${username}`;
                 cell3.className = "auto-launch-label";
-
-                row.style.backgroundColor = `${colour}`;
+                cell3.style.backgroundImage = `linear-gradient(to top, ${colour}66 34%, transparent 34%, transparent 100%`;
             }
         }
     }
