@@ -68,27 +68,6 @@ function doLogin(username, partition, password, colour) {
   }
 }
 
-function createLogonMenu() {
-  const div = document.createElement("div");
-  div.id = "pfx-chrome-plugin-quicklogon-box";
-  div.style.fontFamily = "Verdana, Sans-serif";
-  div.style.position = "absolute";
-  div.style.zIndex = 1300100;
-  div.style.padding = "15px";
-  div.style.paddingTop = "0px";
-  div.style.borderRadius = "5px";
-  div.style.fontSize = "small";
-  div.style.backgroundColor = "#fff";
-  div.style.boxShadow = "2px 2px 4px 1px rgba(0, 0, 0, 0.25)";
-  div.style.display = "none";
-
-  var content =
-    "<h2 style='font-size: 1.5em; font-weight: bold;'>Quicklogon</h2>";
-
-  div.style.display = "none";
-  div.innerHTML = content;
-  return div;
-}
 function checkLoginPage() {
   setInterval(() => {
     const isLoginUrl = window.location.hash.includes("login");
