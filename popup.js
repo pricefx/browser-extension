@@ -26,19 +26,17 @@ function updateUris(items) {
     }
 }
 
-function hoistWildcardUrls(settingsMap) {
-    const wildcard = "*";
-    if (settingsMap[wildcard] && settingsMap[wildcard].length > 0) {
-        const moveToTop = {[wildcard]: [...settingsMap[wildcard]]};
-        delete settingsMap[wildcard];
-        settingsMap = {...moveToTop, ...settingsMap};
-    }
-    return settingsMap;
+function sortKeys(settingsMap) {
+    const ordered = {};
+    Object.keys(settingsMap).sort().forEach(key => {
+        ordered[key] = settingsMap[key];
+    });
+    return ordered;
 }
 
 function drawAutoLoginLinks(sessions) {
     let groupedSessions = groupByUrl(sessions);
-    groupedSessions = hoistWildcardUrls(groupedSessions);
+    groupedSessions = sortKeys(groupedSessions);
     let tableBody = document.getElementById("auto-launch-table-body");
 
     for (const key in groupedSessions) {
