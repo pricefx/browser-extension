@@ -1,4 +1,4 @@
-const storage = chrome.storage.local;
+const {local} = chrome.storage;
 
 const resetButton = document.querySelector('button.reset');
 const submitButton = document.querySelector('button.submit');
@@ -32,7 +32,7 @@ function saveChanges() {
             }
         }
 
-        if(Object.keys(rowData).length > 0){
+        if (Object.keys(rowData).length > 0) {
             data.push(rowData);
         }
     }
@@ -49,13 +49,13 @@ function saveChanges() {
         unity: document.getElementById('unity-uri').value.trim()
     };
 
-    storage.set({'autoLaunchUris': autoLaunchSettings}, () => {
+    local.set({'autoLaunchUris': autoLaunchSettings}, () => {
     });
 
-    storage.set({'adblock': document.getElementById('adblock').checked}, function () {
+    local.set({'adblock': document.getElementById('adblock').checked}, function () {
     });
 
-    storage.set({'sessions': sessionsCode}, function () {
+    local.set({'sessions': sessionsCode}, function () {
         message('Settings saved');
     });
     location.reload();
@@ -64,37 +64,35 @@ function saveChanges() {
 function loadChanges() {
 
     if (window.location.search.includes("popup=true")) {
-        document.getElementById("info").style.display = "none";
         document.getElementById("back").style.display = "block";
-
     }
 
-    storage.get('adblock', function (items) {
-        if (items.adblock) {
-            document.getElementById('adblock').checked = items.adblock;
+    local.get('adblock', ({adblock}) => {
+        if (adblock) {
+            document.getElementById('adblock').checked = adblock;
         }
     });
 
-    storage.get('sessions', function (items) {
-        if (items.sessions) {
-            const sessionObj = JSON.parse(items.sessions);
+    local.get('sessions', ({sessions}) => {
+        if (sessions) {
+            const sessionObj = JSON.parse(sessions);
             populateSettingsTable(sessionObj);
-            textarea.value = JSON.stringify(stripPasswords(sessionObj), null, 2);
+            textarea.value = JSON.stringify(sessionObj, null, 2);
             message('Loaded saved sessions.');
         } else {
             addRow({}, 0);
         }
     });
 
-    storage.get('autoLaunchUris', items => {
+    local.get('autoLaunchUris', ({autoLaunchUris}) => {
         const classicUriInput = document.getElementById('classic-uri');
         const unityUriInput = document.getElementById('unity-uri');
         let classicUriValue = "/classic/priceFxWeb.html";
         let unityUriValue = "/app/#/login";
 
-        if (items.autoLaunchUris) {
-            classicUriValue = items.autoLaunchUris.classic ? items.autoLaunchUris.classic : classicUriValue;
-            unityUriValue = items.autoLaunchUris.unity ? items.autoLaunchUris.unity : unityUriValue;
+        if (autoLaunchUris) {
+            classicUriValue = autoLaunchUris.classic ? autoLaunchUris.classic : classicUriValue;
+            unityUriValue = autoLaunchUris.unity ? autoLaunchUris.unity : unityUriValue;
         }
 
         classicUriInput.value = classicUriValue;
@@ -103,13 +101,11 @@ function loadChanges() {
 }
 
 function reset() {
-    storage.remove('adblock', function (items) {
-    });
-    storage.remove('autoLaunchUris', function (items) {
-    });
-    storage.remove('sessions', function (items) {
-        message('Reset stored sessions');
-    });
+    local.remove('adblock');
+    local.remove('autoLaunchUris');
+    local.remove('sessions');
+    message('Reset stored sessions');
+
     location.reload();
 }
 
@@ -134,7 +130,7 @@ function toggleJson() {
 function saveFromJson() {
     const sessionsCode = textarea.value;
 
-    storage.set({'sessions': sessionsCode}, function () {
+    local.set({'sessions': sessionsCode}, function () {
         message('Settings saved');
     });
     location.reload();
@@ -189,15 +185,6 @@ function addRow(rowData, index) {
 function removeElement(elementId) {
     const element = document.getElementById(elementId);
     element.parentNode.removeChild(element);
-}
-
-function stripPasswords(sessionObj) {
-    const noPasswords = [...sessionObj];
-
-    for (let item of noPasswords)
-        delete item.password;
-
-    return noPasswords
 }
 
 //Convert css color name to hex

@@ -1,8 +1,9 @@
-const storage = chrome.storage.local;
+const {local} = chrome.storage;
+const {sendMessage, onMessage} = chrome.runtime;
 let readyFlag = false;
 
 //adblock
-storage.get("adblock", items => {
+local.get("adblock", items => {
   if (items.adblock) {
     const removeElementById = id => {
       const element = document.getElementById(id);
@@ -40,9 +41,7 @@ function doLogin(username, partition, password, colour) {
     // Auto-Login
     const enterKeyPress = new KeyboardEvent("keypress", {bubbles: true, cancelable: true, keyCode: 13});
     const loginButton = document.querySelector('input[name="password"]');
-    console.log("loginButton ", loginButton);
     let res = loginButton.dispatchEvent(enterKeyPress);
-    console.log(res)
     document.getElementsByClassName("buttonRounded")[0].textContent = "⏳";
 
   } else {
@@ -77,7 +76,7 @@ function checkLoginPage() {
 
     if (isLoginPage && !readyFlag){
       readyFlag = true;
-      chrome.runtime.sendMessage({"message":"page_ready_for_login"})
+      sendMessage({"message":"PAGE_READY_FOR_LOGIN"})
     }
   }, 1000);
 }
@@ -131,21 +130,21 @@ function applyEnvironmentColour(count = 0) {
 }
 
 function addListener() {
-  chrome.runtime.onMessage.addListener(
+  onMessage.addListener(
       async function (request, sender, sendResponse) {
         if (request.message === "do_login") {
           const {partition, username, password, colour} = request;
           doLogin(username, partition, password, colour);
           sendResponse({done: true})
 
-        } else if (request.message === "clear_local_session") {
+        } else if (request.message === "CLEAR_PFX_SESSION") {
           localStorage.clear();
         }
       }
   );
 
   // notify background.js that content-script running
-  chrome.runtime.sendMessage({"message":"content_scrip_running"})
+  sendMessage({"message":"CONTENT_SCRIPT_RUNNING"})
 
 }
 

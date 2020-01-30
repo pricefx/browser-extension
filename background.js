@@ -1,9 +1,10 @@
+const {local} = chrome.storage;
 let clearSession = false;
 let data = null;
 
 chrome.runtime.onMessage.addListener(
     async function (request, sender, sendResponse) {
-        if (request.message === "clicked_auto_launch") {
+        if (request.message === "LAUNCH_NEW_WINDOW") {
             clearSession = true;
             data = JSON.parse(atob(request.data));
 
@@ -12,24 +13,23 @@ chrome.runtime.onMessage.addListener(
 
             let isfullUrl = ["priceFxWeb", "classic", "app", "unity"].some(string => data.url.includes(string));
             let fullUrl = isfullUrl ? data.url : formatURL(data.url) + await getUri(request.ui);
-
             window.open(fullUrl);
 
-        } else if (request.message === "content_scrip_running") {
+        } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
             if (clearSession) {
                 clearSession = false;
                 chrome.tabs.query({active: true, currentWindow: true}, tabs => {
                     const request = {
-                        "message":"clear_local_session"
+                        "message": "CLEAR_PFX_SESSION"
                     };
                     chrome.tabs.sendMessage(tabs[0].id, request);
                 });
             }
-        } else if (request.message === "page_ready_for_login") {
+        } else if (request.message === "PAGE_READY_FOR_LOGIN") {
             if (data) {
                 chrome.tabs.query({active: true, currentWindow: true}, tabs => {
                     const request = {
-                        "message":"do_login",
+                        "message": "do_login",
                         ...data
                     };
                     chrome.tabs.sendMessage(tabs[0].id, request, response => {
@@ -47,7 +47,7 @@ async function getUri(ui) {
     let unityUriValue = "/app/#/login";
 
     return new Promise(resolve => {
-        chrome.storage.local.get('autoLaunchUris', items => {
+        local.get('autoLaunchUris', items => {
             if (items.autoLaunchUris) {
                 console.log("a", new Date().getTime());
 
@@ -66,6 +66,7 @@ function formatURL(url) {
     if (!url.includes(protocol))
         res = protocol + url;
 
+    // strip trailing slash
     if (res.charAt(res.length - 1) === "/")
         res = res.slice(0, res.length - 1);
 

@@ -1,13 +1,10 @@
-const storage = chrome.storage.local;
+const {local} = chrome.storage;
 let unityUri = "/app/#/login";
 let classicUri = "/classic/priceFxWeb.html";
 
-storage.get('sessions', items => updateUI(items));
-storage.get('autoLaunchUris', items => updateUris(items));
-
-function updateUI(items) {
-    if (items.sessions) {
-        const sessionObj = JSON.parse(items.sessions);
+local.get('sessions', ({sessions}) => {
+    if (sessions) {
+        const sessionObj = JSON.parse(sessions);
         if (sessionObj.length > 0) {
             document.getElementById("no-options").style.display = "none";
             document.getElementById("options").style.display = "block";
@@ -17,14 +14,14 @@ function updateUI(items) {
         document.getElementById("no-options").style.display = "block";
         document.getElementById("options").style.display = "none";
     }
-}
+});
 
-function updateUris(items) {
-    if (items.autoLaunchUris) {
-        classicUri = items.autoLaunchUris.classic ? items.autoLaunchUris.classic : classicUri;
-        unityUri = items.autoLaunchUris.unity ? items.autoLaunchUris.unity : unityUri;
+local.get('autoLaunchUris', ({autoLaunchUris}) => {
+    if (autoLaunchUris) {
+        classicUri = autoLaunchUris.classic ? autoLaunchUris.classic : classicUri;
+        unityUri = autoLaunchUris.unity ? autoLaunchUris.unity : unityUri;
     }
-}
+});
 
 function hoistWildcardUrls(settingsMap) {
     const wildcard = "*";
@@ -75,7 +72,7 @@ function drawAutoLoginLinks(sessions) {
 
         button.addEventListener("click", () => {
             chrome.runtime.sendMessage({
-                "message":"clicked_auto_launch",
+                "message":"LAUNCH_NEW_WINDOW",
                 data,
                 ui
             });
