@@ -1,27 +1,51 @@
 const {local} = chrome.storage;
+const {sendMessage} = chrome.runtime;
 let unityUri = "/app/#/login";
 let classicUri = "/classic/priceFxWeb.html";
+let _decryptedSessions = null;
 
-local.get('sessions', ({sessions}) => {
-    if (sessions) {
-        const sessionObj = JSON.parse(sessions);
+const deauth = document.getElementById("deauth")
+deauth.addEventListener("click", () => {
+    sendMessage({message: "DEAUTH"}, null, (res) => {
+
+        // if decrypted session json cleared, reload popup
+        if (res.deauth) {
+            init();
+        }
+    })
+});
+
+init();
+function init() {
+    // chrome.browserAction.setBadgeText({text: "2"})
+    sendMessage({"message": "GET_SESSIONS"}, null, (res) => {
+        if (res._decryptedSessions) {
+            _decryptedSessions = res._decryptedSessions;
+
+        } else if (res._encryptedSessions) {
+            window.location = "/auth.html"
+        }
+
+        draw();
+
+    })
+}
+
+function draw() {
+    if (_decryptedSessions) {
+        const sessionObj = JSON.parse(_decryptedSessions);
         if (sessionObj.length > 0) {
             document.getElementById("no-options").style.display = "none";
             document.getElementById("options").style.display = "block";
             drawAutoLoginLinks(sessionObj);
         }
     } else {
+        document.getElementById("deauth-div").style = "min-width: 24px";
+        document.getElementById("deauth-div").innerHTML = "";
         document.getElementById("no-options").style.display = "block";
         document.getElementById("options").style.display = "none";
     }
-});
-
-local.get('autoLaunchUris', ({autoLaunchUris}) => {
-    if (autoLaunchUris) {
-        classicUri = autoLaunchUris.classic ? autoLaunchUris.classic : classicUri;
-        unityUri = autoLaunchUris.unity ? autoLaunchUris.unity : unityUri;
-    }
-});
+}
 
 function hoistWildcardUrls(settingsMap) {
     const wildcard = "*";
@@ -46,7 +70,7 @@ function drawAutoLoginLinks(sessions) {
             cell1.innerHTML = key;
             cell1.style.fontWeight = 'bold';
             cell1.style.fontSize = '1.5em';
-            cell1.style.paddingTop = '0.5em';
+            // cell1.style.paddingTop = '0.5em';
 
             for (const setting of groupedSessions[key]) {
                 const {url, partition, username, password, colour} = setting;

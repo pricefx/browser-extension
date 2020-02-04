@@ -1,9 +1,14 @@
 const {local} = chrome.storage;
 let clearSession = false;
 let data = null;
+let _decryptedSessions = null;
+let _encryptedSessions = null;
+chrome.browserAction.setBadgeBackgroundColor({color: "#d84f9d"})
 
 chrome.runtime.onMessage.addListener(
     async function (request, sender, sendResponse) {
+        let success = false;
+
         if (request.message === "LAUNCH_NEW_WINDOW") {
             clearSession = true;
             data = JSON.parse(atob(request.data));
@@ -38,9 +43,52 @@ chrome.runtime.onMessage.addListener(
                     });
                 });
             }
+        } else if (request.message === "GET_SESSIONS") {
+            if (request.password && _encryptedSessions) {
+                _decryptedSessions = decrypt(_encryptedSessions, request.password)
+            }
+
+            sendResponse({
+                _encryptedSessions,
+                _decryptedSessions
+            })
+
+        } else if (request.message === "DEAUTH") {
+            _decryptedSessions = null;
+
+            sendResponse({deauth: true})
+
+        } else if (request.message === "ENCRYPT") {
+            if (!_encryptedSessions || request.overwrite) {
+                success = encryptAndSave(request.sessions, request.password);
+
+            } else {
+                let isMatch = decrypt(_encryptedSessions, request.password);
+                success = isMatch ? encryptAndSave(request.sessions, request.password) : false;
+
+            }
+
+            if (success) {
+                _decryptedSessions = request.sessions;
+            }
+
+        } else if (request.message === "RESET") {
+            local.set({encryptedSessions: null});
+            _encryptedSessions = null;
+            _decryptedSessions = null;
+            success = true
+
         }
+
+        sendResponse({success})
     }
 );
+
+local.get('encryptedSessions', ({encryptedSessions}) => {
+    if (encryptedSessions) {
+        _encryptedSessions = encryptedSessions
+    }
+});
 
 async function getUri(ui) {
     let classicUriValue = "/classic/priceFxWeb.html";
@@ -49,8 +97,6 @@ async function getUri(ui) {
     return new Promise(resolve => {
         local.get('autoLaunchUris', items => {
             if (items.autoLaunchUris) {
-                console.log("a", new Date().getTime());
-
                 classicUriValue = items.autoLaunchUris.classic ? items.autoLaunchUris.classic : classicUriValue;
                 unityUriValue = items.autoLaunchUris.unity ? items.autoLaunchUris.unity : unityUriValue;
             }
@@ -72,4 +118,42 @@ function formatURL(url) {
 
     return res;
 }
+
+function encrypt(string, secret) {
+    return CryptoJS.AES.encrypt(string, secret).toString();
+}
+
+// Returns JSON String if password match else null
+function decrypt(hashedString, secret) {
+    let result = null;
+    let string = null;
+    let decryptBytes = CryptoJS.AES.decrypt(hashedString, secret);
+    try {
+        string = decryptBytes.toString(CryptoJS.enc.Utf8)
+    } catch {}
+
+    if (string) {
+        result = string;
+        try {
+            JSON.parse(string)
+        } catch {
+            result = null;
+        }
+    }
+
+    return result;
+}
+
+function encryptAndSave(string, secret) {
+    let success = false;
+    _encryptedSessions = encrypt(string, secret);
+
+    if (_encryptedSessions) {
+        local.set({encryptedSessions: _encryptedSessions});
+        success = true;
+    }
+
+    return success
+}
+
 

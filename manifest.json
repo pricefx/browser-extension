@@ -6,7 +6,7 @@
   "version": "2020.1.1",
   "default_locale": "en",
   "background":{
-    "scripts":["background.js"]
+    "scripts":["cryptojs.js", "background.js"]
   },
   "browser_action": {
     "default_popup": "popup.html",
@@ -29,7 +29,15 @@
   "content_scripts": [
     {
       "run_at": "document_end",
-      "matches": ["https://*/priceFxWeb.html*", "https://*/classic/priceFxWeb.html*", "https://*.pricefx.eu/app/*", "https://*.pricefx.eu/unity/*", "*://*/sfdc/" ],
+      "matches": [
+        "https://*/priceFxWeb.html*",
+        "https://*/classic/priceFxWeb.html*",
+        "https://*.pricefx.eu/app/*",
+        "https://*.pricefx.com/app/*",
+        "https://*.pricefx.eu/unity/*",
+        "https://*.pricefx.com/unity/*",
+        "*://*/sfdc/"
+      ],
       "js": ["content-script.js"]
     }
   ],

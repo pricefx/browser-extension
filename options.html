@@ -63,8 +63,7 @@
     <div>
       <ul class="header">
         <li class="header">
-          <div class="message"></div>
-
+          <img src="pricefx_logo_black_transparent_93x39.png" alt="full logo">
         </li>
         <li class="header">
           <a href="popup.html" class="svg" id="back"  style="width: 28px; height: 28px;display:none; transform: rotate(180deg);">
@@ -81,61 +80,69 @@
       </ul>
     </div>
     <div class="info" id="info" style="display: block">
-    <h3>PFX QuickLogon Chrome Plugin Options</h3>
-
-    <ol>
-      <li>Add rows for each login per partition</li>
-      <li>Navigate to Pricefx login page</li>
-      <li>Choose from saved sessions on the left side</li>
-    </ol>
-    <ul>
-      <li>If you accidentally delete a row, refresh the page without saving 😉</li>
-      <li>⚠ Passwords are now hidden, but are still stored in plain text!</li>
-    </ul>
-    <br/><br/>
-    </div>
 
     <table border="0" id="session-data">
+      <thead>
+        <tr>
+          <th>
+            Domain
+          </th>
+          <th>
+            Partition
+          </th>
+          <th>
+            Username
+          </th>
+          <th>
+            Password
+          </th>
+          <th>
+            Environment Colour
+          </th>
+          <th></th>
+        </tr>
+    </thead>
       <tbody id="session-data-body">
-      <tr>
-        <th>
-          Domain
-        </th>
-        <th>
-          Partition
-        </th>
-        <th>
-          Username
-        </th>
-        <th>
-          Password
-        </th>
-        <th>
-          Environment Colour
-        </th>
-        <th></th>
-      </tr>
       </tbody>
     </table>
     <br/>
 
     <button class="add">Add</button>
+    <hr/>
 
-    <br/>
+    <div id="options">
 
-    <h3>Miscellaneous options</h3>
+      <h3>Miscellaneous options</h3>
 
-    <input type="checkbox" id="adblock"/> Hide showcase (enable ad-block)<br/><br/><br/>
+      <input type="checkbox" id="adblock"/> Hide showcase (enable ad-block)<br/><br/><br/>
 
-    <label for="classic-uri">Classic URI</label>
-    <input type="text" id="classic-uri"/> <br/><br/>
-    <label for="unity-uri">Unity URI</label>
-    <input type="text" id="unity-uri"/> <br/><br/>
+      <label for="classic-uri">Classic URI</label>
+      <input type="text" id="classic-uri"/> <br/><br/>
+      <label for="unity-uri">Unity URI</label>
+      <input type="text" id="unity-uri"/> <br/><br/>
+    </div>
 
     <hr/>
-    <button class="submit">Save</button>
-    <button class="reset">Reset</button>
-    <button class="json">Show JSON</button> (Without passwords)
+    <p></p>
+    <div id="pw-prompt" style="display: block">
+      <div style="border: red solid 1px; display: inline-block;padding: 12px 12px">
+        <div id="password-input" style="margin-top: 18px">
+          <label for="password-1">Master Password:</label>
+          <input type="password" id="password-1"/> <br/><br/>
+        </div>
+        <div id="password-input-confirm" style="display:block">
+          <label for="password-2">Confirm Master Password:</label>
+          <input type="password" id="password-2"/> <br/><br/>
+        </div>
+        <!--        <button id="encrypt-password-submit">Encrypt</button>-->
+        <!--        <p>⚠ Encryption password must be entered once per browser session</p>-->
+      <button class="submit">Save</button>
+      </div>
+    </div>
+      <p></p>
+      <button class="reset">Reset</button>
+      <button class="json">Show JSON</button>
+
 
     <table border="0" id="json-data" style="display:none">
       <tbody id="json-data-body">
@@ -152,13 +159,15 @@
       </tr>
       <tr>
         <td>
-          <button id="copy-settings">Copy to clipboard</button>
-          <button id="save-json">Save settings from JSON</button>
+          <button id="copy-settings">Copy to clipboard 📋</button>
+          <button id="load-json">Load from JSON</button> (Don't forget to save)
         </td>
       </tr>
       </tbody>
     </table>
+    </div>
 
     <script src="options.js"></script>
+
   </body>
 </html>
