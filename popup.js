@@ -47,6 +47,21 @@ function draw() {
     }
 }
 
+function updateUris(items) {
+    if (items.autoLaunchUris) {
+        classicUri = items.autoLaunchUris.classic ? items.autoLaunchUris.classic : classicUri;
+        unityUri = items.autoLaunchUris.unity ? items.autoLaunchUris.unity : unityUri;
+    }
+}
+
+function sortKeys(settingsMap) {
+    const ordered = {};
+    Object.keys(settingsMap).sort().forEach(key => {
+        ordered[key] = settingsMap[key];
+    });
+    return ordered;
+}   
+
 function hoistWildcardUrls(settingsMap) {
     const wildcard = "*";
     if (settingsMap[wildcard] && settingsMap[wildcard].length > 0) {
@@ -59,7 +74,7 @@ function hoistWildcardUrls(settingsMap) {
 
 function drawAutoLoginLinks(sessions) {
     let groupedSessions = groupByUrl(sessions);
-    groupedSessions = hoistWildcardUrls(groupedSessions);
+    groupedSessions = sortKeys(groupedSessions);
     let tableBody = document.getElementById("auto-launch-table-body");
 
     for (const key in groupedSessions) {
