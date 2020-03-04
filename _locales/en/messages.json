@@ -1,8 +1,8 @@
 {
     "extName":{
-        "message": "Pfx Plugin"
+        "message": "Pricefx Browser Extension"
     },
     "extDescription":{
-        "message": "This extension will provide quick logon to Pfx application"
+        "message": "Pricefx auto-login password vault"
     }
 }

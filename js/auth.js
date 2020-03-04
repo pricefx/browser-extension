@@ -7,6 +7,11 @@ const warning = document.getElementById("warning");
 
 encryptSubmit.addEventListener('click', handleDecryptSubmit);
 password.addEventListener('focus', resetWarning);
+window.addEventListener('keypress', function (e) {
+    if (e.key === "Enter") {
+        handleDecryptSubmit()
+    }
+});
 
 function message(msg) {
     var message = document.querySelector('.message');
@@ -31,14 +36,11 @@ function handleDecryptSubmit() {
 
         sendMessage(request, null, (res) => {
             if (res) {
-                setTimeout(() => {
-                    if (res._decryptedSessions) {
-                        window.history.back();
-                    } else {
-                        warning.innerHTML = "Password incorrect!";
-                    }
-
-                }, 500)
+                if (res._decryptedSessions) {
+                    window.history.back();
+                } else {
+                    warning.innerHTML = "Password incorrect!";
+                }
             }
         })
     } else {

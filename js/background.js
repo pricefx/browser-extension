@@ -1,9 +1,12 @@
 const {local} = chrome.storage;
+const {sendMessage, query} = chrome.tabs;
+const {setBadgeText, setBadgeBackgroundColor} = chrome.browserAction;
+
 let clearSession = false;
 let data = null;
 let _decryptedSessions = null;
 let _encryptedSessions = null;
-chrome.browserAction.setBadgeBackgroundColor({color: "#d84f9d"})
+setBadgeBackgroundColor({color: "#dc50a9"});
 
 chrome.runtime.onMessage.addListener(
     async function (request, sender, sendResponse) {
@@ -23,21 +26,21 @@ chrome.runtime.onMessage.addListener(
         } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
             if (clearSession) {
                 clearSession = false;
-                chrome.tabs.query({active: true, currentWindow: true}, tabs => {
+                query({active: true, currentWindow: true}, tabs => {
                     const request = {
                         "message": "CLEAR_PFX_SESSION"
                     };
-                    chrome.tabs.sendMessage(tabs[0].id, request);
+                    sendMessage(tabs[0].id, request);
                 });
             }
         } else if (request.message === "PAGE_READY_FOR_LOGIN") {
             if (data) {
-                chrome.tabs.query({active: true, currentWindow: true}, tabs => {
+                query({active: true, currentWindow: true}, tabs => {
                     const request = {
-                        "message": "do_login",
+                        "message": "DO_LOGIN",
                         ...data
                     };
-                    chrome.tabs.sendMessage(tabs[0].id, request, response => {
+                    sendMessage(tabs[0].id, request, response => {
                         if (response.done)
                             data = null;
                     });
@@ -45,7 +48,11 @@ chrome.runtime.onMessage.addListener(
             }
         } else if (request.message === "GET_SESSIONS") {
             if (request.password && _encryptedSessions) {
-                _decryptedSessions = decrypt(_encryptedSessions, request.password)
+                _decryptedSessions = decrypt(_encryptedSessions, request.password);
+
+                if (_decryptedSessions)
+                    setLockBadge(false);
+
             }
 
             sendResponse({
@@ -55,8 +62,8 @@ chrome.runtime.onMessage.addListener(
 
         } else if (request.message === "DEAUTH") {
             _decryptedSessions = null;
-
-            sendResponse({deauth: true})
+            setLockBadge(true);
+            success = true;
 
         } else if (request.message === "ENCRYPT") {
             if (!_encryptedSessions || request.overwrite) {
@@ -65,7 +72,6 @@ chrome.runtime.onMessage.addListener(
             } else {
                 let isMatch = decrypt(_encryptedSessions, request.password);
                 success = isMatch ? encryptAndSave(request.sessions, request.password) : false;
-
             }
 
             if (success) {
@@ -76,8 +82,11 @@ chrome.runtime.onMessage.addListener(
             local.set({encryptedSessions: null});
             _encryptedSessions = null;
             _decryptedSessions = null;
+            setLockBadge(false);
             success = true
 
+        } else if (request.message === "UPDATE_BADGE") {
+            setBadgeText({"text": request.number.toString(), "tabId": sender.tab.id});
         }
 
         sendResponse({success})
@@ -86,7 +95,8 @@ chrome.runtime.onMessage.addListener(
 
 local.get('encryptedSessions', ({encryptedSessions}) => {
     if (encryptedSessions) {
-        _encryptedSessions = encryptedSessions
+        _encryptedSessions = encryptedSessions;
+        setLockBadge(true);
     }
 });
 
@@ -130,7 +140,8 @@ function decrypt(hashedString, secret) {
     let decryptBytes = CryptoJS.AES.decrypt(hashedString, secret);
     try {
         string = decryptBytes.toString(CryptoJS.enc.Utf8)
-    } catch {}
+    } catch {
+    }
 
     if (string) {
         result = string;
@@ -154,6 +165,17 @@ function encryptAndSave(string, secret) {
     }
 
     return success
+}
+
+function setLockBadge(set) {
+    if (set) {
+        setBadgeBackgroundColor({color: "#e65958"});
+        setBadgeText({"text": "Lock"})
+
+    } else {
+        setBadgeBackgroundColor({color: "#dc50a9"});
+        setBadgeText({"text": ""})
+    }
 }
 
 
