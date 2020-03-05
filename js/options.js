@@ -36,11 +36,11 @@ function init() {
         document.activeElement.blur();
     }
 
-    sendMessage({"message": "GET_SESSIONS"}, null, (res) => {
-        if (res._decryptedSessions) {
+    sendMessage({"message": "GET_SESSIONS"}, (res) => {
+        if (res && res._decryptedSessions) {
             _decryptedSessions = res._decryptedSessions;
 
-        } else if (res._encryptedSessions) {
+        } else if (res && res._encryptedSessions) {
             window.location = "/html//auth.html"
         }
 
@@ -132,19 +132,19 @@ function saveChanges() {
             overwrite: false
         };
 
-        sendMessage(request, null, (res) => {
-            if (!res.success) {
+        sendMessage(request, (res) => {
+            if (res && !res.success) {
                 const confirmation = confirm("WARNING: New password does not match previously used master password.\nWould you like to OVERWRITE the master password ?");
                 if (confirmation) {
                     request.overwrite = true;
-                    sendMessage(request, null, (res) => {
-                        if (res.success) {
+                    sendMessage(request, (res) => {
+                        if (res && res.success) {
                             message("success", "Configuration Saved!");
                             init();
                         }
                     })
                 }
-            } else if (res.success) {
+            } else if (res && res.success) {
                 message("success", "Configuration Saved!");
                 init();
             }

@@ -82,8 +82,8 @@ function checkLoginPage() {
             sendMessage({"message": "PAGE_READY_FOR_LOGIN"})
 
         } else if (isLoginPage && !_decryptedSessions) {
-            sendMessage({"message": "GET_SESSIONS"}, null, (res) => {
-                if (res._decryptedSessions) {
+            sendMessage({"message": "GET_SESSIONS"}, (res) => {
+                if (res && res._decryptedSessions) {
                     _decryptedSessions = res._decryptedSessions;
                     let sessions = groupByUrl(JSON.parse(_decryptedSessions));
                     let contextSessions = sessions[window.location.hostname];
@@ -152,7 +152,7 @@ function applyEnvironmentColour(count = 0) {
 
 function addListener() {
     onMessage.addListener(
-        async function (request, sender, sendResponse) {
+        function (request, sender, sendResponse) {
             if (request.message === "DO_LOGIN") {
                 const {partition, username, password, colour} = request;
                 doLogin(username, partition, password, colour);

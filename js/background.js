@@ -9,7 +9,7 @@ let _encryptedSessions = null;
 setBadgeBackgroundColor({color: "#dc50a9"});
 
 chrome.runtime.onMessage.addListener(
-    async function (request, sender, sendResponse) {
+    function (request, sender, sendResponse) {
         let success = false;
 
         if (request.message === "LAUNCH_NEW_WINDOW") {
@@ -20,8 +20,13 @@ chrome.runtime.onMessage.addListener(
                 data.url = prompt("Enter Url:");
 
             let isfullUrl = ["priceFxWeb", "classic", "app", "unity"].some(string => data.url.includes(string));
-            let fullUrl = isfullUrl ? data.url : formatURL(data.url) + await getUri(request.ui);
-            window.open(fullUrl);
+
+            if (isfullUrl) {
+                chrome.tabs.create({url: data.url});
+            } else {
+                let fullUrl = formatURL(data.url)
+                getUri(request.ui).then(res => chrome.tabs.create({url: fullUrl + res}))
+            }
 
         } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
             if (clearSession) {

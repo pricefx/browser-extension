@@ -25,7 +25,10 @@
         "32": "images/pricefx_32.png",
         "128": "images/pricefx_128.png"
     },
-    "options_page": "html/options.html",
+    "options_ui": {
+        "page": "html/options.html",
+        "open_in_tab": true
+    },
     "content_scripts": [
         {
             "run_at": "document_end",
@@ -47,7 +50,6 @@
     "permissions": [
         "storage",
         "activeTab",
-        "declarativeContent",
         "tabs"
     ],
     "web_accessible_resources": [

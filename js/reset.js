@@ -35,7 +35,7 @@ function handleResetSubmit() {
     if (reset.value === "RESET") {
         let request = {message: "RESET"};
 
-        sendMessage(request, null, (res) => {
+        sendMessage(request, (res) => {
             if (res && res.success) {
                 window.location = "/html/popup.html"
             }
