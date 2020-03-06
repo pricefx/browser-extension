@@ -118,9 +118,13 @@ function checkPfxContext() {
             if (!chrome.runtime.lastError) {
                 if (res && res.echo && _decryptedSessions) {
                     let sessions = groupByUrl(JSON.parse(_decryptedSessions));
-
                     let domain = res.domain;
                     let contextSessions = sessions[domain];
+
+                    if (sessions["*"]) {
+                        for (let session of sessions["*"].reverse())
+                            contextSessions.unshift(session);
+                    }
 
                     if (contextSessions && contextSessions.length > 0)
                         drawContextLoginLinks(contextSessions);

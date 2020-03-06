@@ -88,6 +88,11 @@ function checkLoginPage() {
                     let sessions = groupByUrl(JSON.parse(_decryptedSessions));
                     let contextSessions = sessions[window.location.hostname];
 
+                    if (sessions["*"]) {
+                        for (let session of sessions["*"])
+                            contextSessions.unshift(session);
+                    }
+
                     if (contextSessions && contextSessions.length) {
                         sendMessage({message: "UPDATE_BADGE", number: contextSessions.length})
                     }
