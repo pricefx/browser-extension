@@ -8,6 +8,20 @@ let _decryptedSessions = null;
 let _encryptedSessions = null;
 setBadgeBackgroundColor({color: "#dc50a9"});
 
+local.get('encryptedSessions', ({encryptedSessions}) => {
+    if (encryptedSessions) {
+        _encryptedSessions = encryptedSessions;
+        setLockBadge(true);
+    }
+});
+
+chrome.runtime.onInstalled.addListener(function (object) {
+    if (!_encryptedSessions)
+        chrome.tabs.create({url: "/html/options.html"}, function (tab) {
+            console.log("Pricefx Auto-login Vault installed, opening settings...");
+        });
+});
+
 chrome.runtime.onMessage.addListener(
     function (request, sender, sendResponse) {
         let success = false;
@@ -97,13 +111,6 @@ chrome.runtime.onMessage.addListener(
         sendResponse({success})
     }
 );
-
-local.get('encryptedSessions', ({encryptedSessions}) => {
-    if (encryptedSessions) {
-        _encryptedSessions = encryptedSessions;
-        setLockBadge(true);
-    }
-});
 
 async function getUri(ui) {
     let classicUriValue = "/classic/priceFxWeb.html";
