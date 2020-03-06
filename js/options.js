@@ -68,13 +68,13 @@ function validatePassword() {
     let password = null;
 
     if (pw1.value === "") {
-        alert("Encryption password required to save configuration");
+        message("error", "Encryption password required to save configuration");
 
     } else if (pw1.value !== pw2.value) {
-        alert("Passwords do not match!");
+        message("error", "Passwords do not match!");
 
     } else if (pw1.value.length < 8) {
-        alert("Minimum password length is 8");
+        message("error", "Minimum password length is 8");
 
     } else {
         password = pw1.value;
@@ -134,8 +134,8 @@ function saveChanges() {
 
         sendMessage(request, null, (res) => {
             if (!res.success) {
-                const confirmation = confirm("WARNING: New password does not match previously used master password.\nWould you like to OVERWRITE the master password ?");
-                if (confirmation) {
+                const overwriteWarning = "WARNING:\nNew password does not match previously used master password.\nWould you like to OVERWRITE the old master password ?";
+                if (confirm(overwriteWarning)) {
                     request.overwrite = true;
                     sendMessage(request, null, (res) => {
                         if (res.success) {
@@ -342,4 +342,3 @@ function getHexColor(colorStr) {
     document.body.removeChild(a);
     return (colors.length >= 3) ? '#' + (((1 << 24) + (colors[0] << 16) + (colors[1] << 8) + colors[2]).toString(16).substr(1)) : false;
 }
-

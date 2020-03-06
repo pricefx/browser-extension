@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
-    <title>Pricefx auto-login password vault</title>
+    <title>PFX Vault Options</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="shortcut icon" href="/images/pricefx_32_grey_options.png">
 </head>
 <body>
     <div class="status-message-hidden" id="status"></div>
@@ -73,8 +74,8 @@
                                 <div class="checkbox-label checkbox">
                                     <label class="ant-checkbox-wrapper">
                                         <span class="ant-checkbox">
-                                          <input type="checkbox" class="ant-checkbox-input" id="ad-block">
-                                          <span class="ant-checkbox-inner"></span>
+                                            <input type="checkbox" class="ant-checkbox-input" id="ad-block">
+                                            <span class="ant-checkbox-inner"></span>
                                         </span>
                                         <span>Ad-Block</span>
                                     </label>
@@ -111,18 +112,17 @@
                         </tbody>
                     </table>
 
-                    <div style="margin-top: 24px; border: #4677A1 solid 1px; border-radius: 4px; max-width: 300px">
+                    <div style="margin-top: 24px; border: #4677A1 solid 1px; border-radius: 4px; max-width: 300px; display: inline-block">
                         <div id="password-input"
-                             style="display: flex;  padding: 12px 12px 0 0; align-items: center; justify-content: flex-end;">
-                            <label for="password-1" style="margin-right: 8px">Master Password:</label>
-                            <input class="ant-input" type="password" id="password-1"/>
+                             style="display: flex;  padding: 12px 12px 0 12px; align-items: center; justify-content: flex-start;">
+                            <input class="ant-input" placeholder="Master password" type="password" id="password-1"/>
                         </div>
                         <div id="password-input-confirm"
-                             style="display: flex; padding: 12px 12px 0 0;align-items: center; justify-content: flex-end;">
-                            <label for="password-2" style="margin-right: 8px">Confirm Password:</label>
-                            <input class="ant-input" type="password" id="password-2"/> <br/><br/>
+                             style="display: flex; padding: 12px 12px 0 12px;align-items: center; justify-content: flex-start;">
+                            <input class="ant-input" placeholder="Confirm password" type="password" id="password-2"/>
+                            <br/><br/>
                         </div>
-                        <div style="padding: 12px;display: flex; justify-content: center;">
+                        <div style="padding: 12px;display: flex; justify-content: flex-end;">
                             <button class="submit ant-btn ant-btn-primary">Save</button>
                         </div>
                     </div>
