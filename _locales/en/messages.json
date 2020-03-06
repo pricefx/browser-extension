@@ -1,8 +1,8 @@
 {
     "extName":{
-        "message": "Pricefx Browser Extension"
+        "message": "Pricefx Auto-Login Vault"
     },
     "extDescription":{
-        "message": "Pricefx auto-login password vault"
+        "message": "Development tool allowing quick login to stored partitions, secure password vault & environment theming"
     }
 }
