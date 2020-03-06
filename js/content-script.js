@@ -86,7 +86,12 @@ function checkLoginPage() {
                 if (res && res._decryptedSessions) {
                     _decryptedSessions = res._decryptedSessions;
                     let sessions = groupByUrl(JSON.parse(_decryptedSessions));
-                    let contextSessions = sessions[window.location.hostname];
+                    let contextSessions = sessions[window.location.hostname] || [];
+
+                    if (sessions["*"]) {
+                        for (let session of sessions["*"])
+                            contextSessions.unshift(session);
+                    }
 
                     if (sessions["*"]) {
                         for (let session of sessions["*"])
