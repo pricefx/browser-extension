@@ -15,11 +15,14 @@ local.get('encryptedSessions', ({encryptedSessions}) => {
     }
 });
 
-chrome.runtime.onInstalled.addListener(function (object) {
-    if (!_encryptedSessions)
-        chrome.tabs.create({url: "/html/options.html"}, function (tab) {
-            console.log("Pricefx Auto-login Vault installed, opening settings...");
-        });
+chrome.runtime.onInstalled.addListener(() => {
+    local.get('encryptedSessions', ({encryptedSessions}) => {
+        if (!encryptedSessions) {
+            chrome.tabs.create({url: "/html/options.html"}, tab => {
+                console.log("Pricefx Auto-login Vault installed, opening settings...");
+            });
+        }
+    })
 });
 
 chrome.runtime.onMessage.addListener(
