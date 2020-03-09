@@ -193,4 +193,11 @@ function setLockBadge(set) {
     }
 }
 
-
+chrome.management.getSelf(res => {
+    if (res.installType === "development")
+        chrome.browserAction.setIcon({
+            path : {
+                "16": "images/pricefx_16_dev.png",
+            }
+        });
+});
