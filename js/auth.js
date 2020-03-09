@@ -34,10 +34,10 @@ function handleDecryptSubmit() {
             password: password.value
         };
 
-        sendMessage(request, null, (res) => {
+        sendMessage(request, (res) => {
             if (res) {
                 if (res._decryptedSessions) {
-                    window.history.back();
+                    window.location.href = "/html/popup.html"
                 } else {
                     warning.innerHTML = "Password incorrect!";
                 }

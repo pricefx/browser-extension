@@ -11,14 +11,14 @@ init();
 function init() {
     addListeners();
 
-    sendMessage({"message": "GET_SESSIONS"}, null, (res) => {
-        if (res._decryptedSessions) {
+    sendMessage({"message": "GET_SESSIONS"}, (res) => {
+        if (res && res._decryptedSessions) {
             _decryptedSessions = res._decryptedSessions;
 
             draw();
             checkPfxContext();
 
-        } else if (res._encryptedSessions) {
+        } else if (res && res._encryptedSessions) {
             window.location = "/html/auth.html"
         }
 
@@ -28,9 +28,9 @@ function init() {
 
 function addListeners() {
     deauth.addEventListener("click", () => {
-        sendMessage({message: "DEAUTH"}, null, (res) => {
+        sendMessage({message: "DEAUTH"}, (res) => {
             // if decrypted session json cleared, reload popup
-            if (res.success) {
+            if (res && res.success) {
                 init();
             }
         })
@@ -103,18 +103,18 @@ function drawAutoLoginLinks(sessions) {
         const data = button.getAttribute("data");
 
         button.addEventListener("click", () => {
-            chrome.runtime.sendMessage({
+            sendMessage({
                 "message": "LAUNCH_NEW_WINDOW",
                 data,
                 ui
-            });
+            }, () => window.close());
         })
     }
 }
 
 function checkPfxContext() {
     chrome.tabs.query({'active': true, 'lastFocusedWindow': true}, tabs => {
-        chrome.tabs.sendMessage(tabs[0].id, {"message": "ECHO"}, null, res => {
+        chrome.tabs.sendMessage(tabs[0].id, {"message": "ECHO"}, res => {
             if (!chrome.runtime.lastError) {
                 if (res && res.echo && _decryptedSessions) {
                     let sessions = groupByUrl(JSON.parse(_decryptedSessions));

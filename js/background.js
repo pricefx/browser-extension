@@ -15,15 +15,18 @@ local.get('encryptedSessions', ({encryptedSessions}) => {
     }
 });
 
-chrome.runtime.onInstalled.addListener(function (object) {
-    if (!_encryptedSessions)
-        chrome.tabs.create({url: "/html/options.html"}, function (tab) {
-            console.log("Pricefx Auto-login Vault installed, opening settings...");
-        });
+chrome.runtime.onInstalled.addListener(() => {
+    local.get('encryptedSessions', ({encryptedSessions}) => {
+        if (!encryptedSessions) {
+            chrome.tabs.create({url: "/html/options.html"}, tab => {
+                console.log("Pricefx Auto-login Vault installed, opening settings...");
+            });
+        }
+    })
 });
 
 chrome.runtime.onMessage.addListener(
-    async function (request, sender, sendResponse) {
+    function (request, sender, sendResponse) {
         let success = false;
 
         if (request.message === "LAUNCH_NEW_WINDOW") {
@@ -34,8 +37,13 @@ chrome.runtime.onMessage.addListener(
                 data.url = prompt("Enter Url:");
 
             let isfullUrl = ["priceFxWeb", "classic", "app", "unity"].some(string => data.url.includes(string));
-            let fullUrl = isfullUrl ? data.url : formatURL(data.url) + await getUri(request.ui);
-            window.open(fullUrl);
+
+            if (isfullUrl) {
+                chrome.tabs.create({url: data.url});
+            } else {
+                let fullUrl = formatURL(data.url)
+                getUri(request.ui).then(res => chrome.tabs.create({url: fullUrl + res}))
+            }
 
         } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
             if (clearSession) {
