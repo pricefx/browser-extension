@@ -149,10 +149,24 @@ button {
     color: #fff;
 }
 
-.ant-btn-primary:hover, .ant-btn-primary:focus {
-    color: #fff;
-    background-color: #1A9CEA;
-    border-color: #1A9CEA;
+.ant-btn-link {
+    color: #2cb5e8;
+    background-color: transparent;
+    border-color: transparent;
+    -webkit-box-shadow: none;
+    box-shadow: none;
+}
+
+.ant-btn-link:hover {
+    color: #2cb5e8;
+    background-color: transparent;
+    border-color: #2cb5e8;
+}
+
+.ant-btn-link:focus {
+    color: #2cb5e8;
+    background-color: transparent;
+    border-color: transparent;
 }
 
 .ant-input {

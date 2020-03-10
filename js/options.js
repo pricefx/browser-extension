@@ -1,6 +1,7 @@
 const {local} = chrome.storage;
 const {sendMessage} = chrome.runtime;
 
+const confluenceURL = "https://pricefx.atlassian.net/wiki/spaces/LEARN/pages/61898838/Pricefx+Auto-Launch+Vault+Browser+Extension#PricefxAuto-LaunchVault(BrowserExtension)-Configuration";
 const resetButton = document.querySelector('button.reset');
 const submitButton = document.querySelector('button.submit');
 const addButton = document.querySelector('button.add');
@@ -16,6 +17,7 @@ const defaultUnityUriValue = "/app/#/login";
 const adblock = document.getElementById('ad-block');
 const classicUriInput = document.getElementById('classic-uri');
 const unityUriInput = document.getElementById('unity-uri');
+const confluenceLink = document.getElementById('confluence-link');
 
 submitButton.addEventListener('click', saveChanges);
 resetButton.addEventListener('click', reset);
@@ -24,6 +26,7 @@ toggleJsonButton.addEventListener('click', () => toggleJson());
 loadJson.addEventListener('click', loadFromJson);
 copyJson.addEventListener('click', copyJsonToClipboard);
 adblock.addEventListener('change', () => toggleOrSetAdblock());
+confluenceLink.addEventListener('click', () => window.open(confluenceURL));
 
 let _decryptedSessions = null;
 
