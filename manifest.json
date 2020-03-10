@@ -6,7 +6,7 @@
     "default_locale": "en",
     "background": {
         "scripts": [
-            "js/lib/cryptojs.js",
+            "js/crypto.js",
             "js/background.js"
         ]
     },

@@ -25,8 +25,7 @@ chrome.runtime.onInstalled.addListener(() => {
     })
 });
 
-chrome.runtime.onMessage.addListener(
-    function (request, sender, sendResponse) {
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         let success = false;
 
         if (request.message === "LAUNCH_NEW_WINDOW") {
@@ -70,17 +69,26 @@ chrome.runtime.onMessage.addListener(
             }
         } else if (request.message === "GET_SESSIONS") {
             if (request.password && _encryptedSessions) {
-                _decryptedSessions = decrypt(_encryptedSessions, request.password);
+                decrypt(_encryptedSessions, request.password).then(res => {
+                    if (res) {
+                        _decryptedSessions = res;
+                        setLockBadge(false);
+                        sendResponse({
+                            _encryptedSessions,
+                            _decryptedSessions
+                        })
+                    } else {
+                        sendResponse({success: false})
+                    }
+                });
+                return true;
 
-                if (_decryptedSessions)
-                    setLockBadge(false);
-
+            } else {
+                sendResponse({
+                    _encryptedSessions,
+                    _decryptedSessions
+                })
             }
-
-            sendResponse({
-                _encryptedSessions,
-                _decryptedSessions
-            })
 
         } else if (request.message === "DEAUTH") {
             _decryptedSessions = null;
@@ -89,16 +97,28 @@ chrome.runtime.onMessage.addListener(
 
         } else if (request.message === "ENCRYPT") {
             if (!_encryptedSessions || request.overwrite) {
-                success = encryptAndSave(request.sessions, request.password);
+                encryptAndSave(request.sessions, request.password).then(success => {
+                    if (success) {
+                        _decryptedSessions = request.sessions;
+                        sendResponse({success})
+                    }
+                });
 
             } else {
-                let isMatch = decrypt(_encryptedSessions, request.password);
-                success = isMatch ? encryptAndSave(request.sessions, request.password) : false;
+                decrypt(_encryptedSessions, request.password).then(res => {
+                    if (res) {
+                        encryptAndSave(request.sessions, request.password).then(success => {
+                            if (success) {
+                                _decryptedSessions = request.sessions;
+                                sendResponse({success})
+                            }
+                        });
+                    } else {
+                        sendResponse({success: false})
+                    }
+                });
             }
-
-            if (success) {
-                _decryptedSessions = request.sessions;
-            }
+            return true;
 
         } else if (request.message === "RESET") {
             local.set({encryptedSessions: null});
@@ -144,35 +164,9 @@ function formatURL(url) {
     return res;
 }
 
-function encrypt(string, secret) {
-    return CryptoJS.AES.encrypt(string, secret).toString();
-}
-
-// Returns JSON String if password match else null
-function decrypt(hashedString, secret) {
-    let result = null;
-    let string = null;
-    let decryptBytes = CryptoJS.AES.decrypt(hashedString, secret);
-    try {
-        string = decryptBytes.toString(CryptoJS.enc.Utf8)
-    } catch {
-    }
-
-    if (string) {
-        result = string;
-        try {
-            JSON.parse(string)
-        } catch {
-            result = null;
-        }
-    }
-
-    return result;
-}
-
-function encryptAndSave(string, secret) {
+async function encryptAndSave(string, secret) {
     let success = false;
-    _encryptedSessions = encrypt(string, secret);
+    _encryptedSessions = await encrypt(string, secret);
 
     if (_encryptedSessions) {
         local.set({encryptedSessions: _encryptedSessions});
