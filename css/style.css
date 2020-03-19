@@ -133,14 +133,19 @@ button {
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.045);
 }
 
+.ant-btn-secondary {
+    color: #2cb5e8;
+    border-color: #2cb5e8;
+}
+
 .ant-btn:hover, .ant-btn:focus {
     color: #1A9CEA;
     background-color: #fff;
     border-color: #1A9CEA;
 }
 
-.ml20 {
-    margin-left: 20px;
+.option-button-ml {
+    margin-left: 12px;
 }
 
 .ant-btn-danger-custom:hover, .ant-btn-danger-custom:focus {
