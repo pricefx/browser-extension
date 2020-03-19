@@ -1,24 +1,32 @@
 const {local} = chrome.storage;
-const {sendMessage, query} = chrome.tabs;
-const {setBadgeText, setBadgeBackgroundColor} = chrome.browserAction;
+const {sendMessage, query, create} = chrome.tabs;
+const {setBadgeText, setBadgeBackgroundColor, setIcon, setTitle, getTitle} = chrome.browserAction;
 
 let clearSession = false;
 let data = null;
 let _decryptedSessions = null;
 let _encryptedSessions = null;
 setBadgeBackgroundColor({color: "#dc50a9"});
+let environment;
 
 local.get('encryptedSessions', ({encryptedSessions}) => {
     if (encryptedSessions) {
         _encryptedSessions = encryptedSessions;
-        setLockBadge(true);
+        chrome.management.getSelf(({installType}) => {
+            environment = installType;
+            setLockedIcon(true);
+            if (isDev(environment))
+                getTitle({}, title => {
+                    setTitle({title: `[DEV] ${title}`})
+                })
+        })
     }
 });
 
 chrome.runtime.onInstalled.addListener(() => {
     local.get('encryptedSessions', ({encryptedSessions}) => {
         if (!encryptedSessions) {
-            chrome.tabs.create({url: "/html/options.html"}, tab => {
+            create({url: "/html/options.html"}, tab => {
                 console.log("Pricefx Auto-login Vault installed, opening settings...");
             });
         }
@@ -39,10 +47,10 @@ chrome.runtime.onMessage.addListener(
             let isfullUrl = ["priceFxWeb", "classic", "app", "unity"].some(string => data.url.includes(string));
 
             if (isfullUrl) {
-                chrome.tabs.create({url: data.url});
+                create({url: data.url});
             } else {
                 let fullUrl = formatURL(data.url)
-                getUri(request.ui).then(res => chrome.tabs.create({url: fullUrl + res}))
+                getUri(request.ui).then(res => create({url: fullUrl + res}))
             }
 
         } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
@@ -84,7 +92,7 @@ chrome.runtime.onMessage.addListener(
 
         } else if (request.message === "DEAUTH") {
             _decryptedSessions = null;
-            setLockBadge(true);
+            setLockedIcon(true);
             success = true;
 
         } else if (request.message === "ENCRYPT") {
@@ -104,7 +112,7 @@ chrome.runtime.onMessage.addListener(
             local.set({encryptedSessions: null});
             _encryptedSessions = null;
             _decryptedSessions = null;
-            setLockBadge(false);
+            setLockedIcon(false);
             success = true
 
         } else if (request.message === "UPDATE_BADGE") {
@@ -182,22 +190,29 @@ function encryptAndSave(string, secret) {
     return success
 }
 
-function setLockBadge(set) {
-    if (set) {
-        setBadgeBackgroundColor({color: "#e65958"});
-        setBadgeText({"text": "Lock"})
-
+function setLockedIcon(locked) {
+    let prod = environment !== "development";
+    let iconPath
+    if (isDev(environment)) {
+        if (locked) {
+            iconPath = "images/pricefx_16_dev_locked.png"
+        } else {
+            iconPath = "images/pricefx_16_dev.png"
+        }
     } else {
-        setBadgeBackgroundColor({color: "#dc50a9"});
-        setBadgeText({"text": ""})
+        if (locked) {
+            iconPath = "images/pricefx_16_locked.png"
+        } else {
+            iconPath = "images/pricefx_16.png"
+        }
     }
+    setIcon({
+        path : {
+            "16": iconPath,
+        }
+    });
 }
 
-chrome.management.getSelf(res => {
-    if (res.installType === "development")
-        chrome.browserAction.setIcon({
-            path : {
-                "16": "images/pricefx_16_dev.png",
-            }
-        });
-});
+function isDev(env) {
+    return env === "development"
+}

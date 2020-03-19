@@ -54,5 +54,11 @@
     ],
     "web_accessible_resources": [
         "html/options.html"
-    ]
+    ],
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "chrome-plugin@pricefx.com",
+            "update_url": "https://pricefx-browser-extension.netlify.com/updates.json"
+        }
+    }
 }
