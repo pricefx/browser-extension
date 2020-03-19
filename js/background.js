@@ -1,5 +1,5 @@
 const {local} = chrome.storage;
-const {sendMessage, query, create} = chrome.tabs;
+const {sendMessage, query, create, update} = chrome.tabs;
 const {setBadgeText, setBadgeBackgroundColor, setIcon, setTitle, getTitle} = chrome.browserAction;
 
 let clearSession = false;
@@ -8,6 +8,7 @@ let _decryptedSessions = null;
 let _encryptedSessions = null;
 setBadgeBackgroundColor({color: "#dc50a9"});
 let environment;
+let tabArray = [];
 
 local.get('encryptedSessions', ({encryptedSessions}) => {
     if (encryptedSessions) {
@@ -65,15 +66,13 @@ chrome.runtime.onMessage.addListener(
             }
         } else if (request.message === "PAGE_READY_FOR_LOGIN") {
             if (data) {
-                query({active: true, currentWindow: true}, tabs => {
-                    const request = {
-                        "message": "DO_LOGIN",
-                        ...data
-                    };
-                    sendMessage(tabs[0].id, request, response => {
-                        if (response.done)
-                            data = null;
-                    });
+                const request = {
+                    "message": "DO_LOGIN",
+                    ...data
+                };
+                sendMessage(sender.tab.id, request, response => {
+                    if (response.done)
+                        data = null;
                 });
             }
         } else if (request.message === "GET_SESSIONS") {
@@ -81,7 +80,7 @@ chrome.runtime.onMessage.addListener(
                 _decryptedSessions = decrypt(_encryptedSessions, request.password);
 
                 if (_decryptedSessions)
-                    setLockBadge(false);
+                    setLockedIcon(false);
 
             }
 
@@ -116,7 +115,15 @@ chrome.runtime.onMessage.addListener(
             success = true
 
         } else if (request.message === "UPDATE_BADGE") {
+            if (sender && sender.tab && sender.tab.id && tabArray.indexOf(sender.tab.id) === -1)
+                tabArray.push(sender.tab.id)
             setBadgeText({"text": request.number.toString(), "tabId": sender.tab.id});
+
+        } else if (request.message === "RELOAD_TAB") {
+            if (sender.tab.id) {
+                update(sender.tab.id, {url: request.url})
+                success = true
+            }
         }
 
         sendResponse({success})
@@ -186,28 +193,22 @@ function encryptAndSave(string, secret) {
         local.set({encryptedSessions: _encryptedSessions});
         success = true;
     }
-
     return success
 }
 
 function setLockedIcon(locked) {
-    let prod = environment !== "development";
+    const dev = isDev(environment)
     let iconPath
-    if (isDev(environment)) {
-        if (locked) {
-            iconPath = "images/pricefx_16_dev_locked.png"
-        } else {
-            iconPath = "images/pricefx_16_dev.png"
-        }
+    if (locked) {
+        for (let id of tabArray)  // clear all tab badges
+            setBadgeText({text: "", tabId: id})
+
+        iconPath = dev ? "images/pricefx_16_dev_locked.png" : "images/pricefx_16_locked.png"
     } else {
-        if (locked) {
-            iconPath = "images/pricefx_16_locked.png"
-        } else {
-            iconPath = "images/pricefx_16.png"
-        }
+        iconPath = dev ? "images/pricefx_16_dev.png" : "images/pricefx_16.png"
     }
     setIcon({
-        path : {
+        path: {
             "16": iconPath,
         }
     });
