@@ -1,4 +1,3 @@
-const {local} = chrome.storage;
 const {sendMessage} = chrome.runtime;
 
 const encryptSubmit = document.querySelector('button#encrypt-password-submit');

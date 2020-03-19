@@ -1,4 +1,3 @@
-const {local} = chrome.storage;
 const {sendMessage} = chrome.runtime;
 let unityUri = "/app/#/login";
 let classicUri = "/classic/priceFxWeb.html";

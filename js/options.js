@@ -1,4 +1,4 @@
-const {local} = chrome.storage;
+const {sync} = chrome.storage;
 const {sendMessage} = chrome.runtime;
 
 const confluenceURL = "https://pricefx.atlassian.net/wiki/spaces/LEARN/pages/61898838/Pricefx+Auto-Launch+Vault+Browser+Extension#PricefxAuto-LaunchVault(BrowserExtension)-Configuration";
@@ -125,8 +125,8 @@ function saveChanges() {
             unity: document.getElementById('unity-uri').value.trim()
         };
 
-        local.set({'autoLaunchUris': autoLaunchSettings});
-        local.set({'adblock': adblock.checked});
+        sync.set({'autoLaunchUris': autoLaunchSettings});
+        sync.set({'adblock': adblock.checked});
 
         let request = {
             "message": "ENCRYPT",
@@ -171,14 +171,14 @@ function loadChanges() {
         addRow({}, 0);
     }
 
-    local.get('adblock', ({adblock}) => {
+    sync.get('adblock', ({adblock}) => {
         if (adblock) {
             document.getElementById('ad-block').checked = adblock;
             toggleOrSetAdblock(true)
         }
     });
 
-    local.get('autoLaunchUris', ({autoLaunchUris}) => {
+    sync.get('autoLaunchUris', ({autoLaunchUris}) => {
         let classicUriValue = defaultClassicUriValue;
         let unityUriValue = defaultUnityUriValue;
 

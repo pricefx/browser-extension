@@ -1,11 +1,11 @@
-const {local} = chrome.storage;
+const {sync} = chrome.storage;
 const {sendMessage, onMessage} = chrome.runtime;
 let readyFlag = false;
 let isLoginPage = false;
 let _decryptedSessions = null;
 
 //adblock
-local.get("adblock", items => {
+sync.get("adblock", items => {
     if (items.adblock) {
         const removeElementById = id => {
             const element = document.getElementById(id);
