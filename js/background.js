@@ -1,4 +1,4 @@
-const {local} = chrome.storage;
+const {sync} = chrome.storage;
 const {sendMessage, query, create, update} = chrome.tabs;
 const {setBadgeText, setBadgeBackgroundColor, setIcon, setTitle, getTitle} = chrome.browserAction;
 
@@ -10,7 +10,7 @@ setBadgeBackgroundColor({color: "#dc50a9"});
 let environment;
 let tabArray = [];
 
-local.get('encryptedSessions', ({encryptedSessions}) => {
+sync.get('encryptedSessions', ({encryptedSessions}) => {
     if (encryptedSessions) {
         _encryptedSessions = encryptedSessions;
         chrome.management.getSelf(({installType}) => {
@@ -25,7 +25,7 @@ local.get('encryptedSessions', ({encryptedSessions}) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => {
-    local.get('encryptedSessions', ({encryptedSessions}) => {
+    sync.get('encryptedSessions', ({encryptedSessions}) => {
         if (!encryptedSessions) {
             create({url: "/html/options.html"}, tab => {
                 console.log("Pricefx Auto-login Vault installed, opening settings...");
@@ -108,7 +108,7 @@ chrome.runtime.onMessage.addListener(
             }
 
         } else if (request.message === "RESET") {
-            local.set({encryptedSessions: null});
+            sync.set({encryptedSessions: null});
             _encryptedSessions = null;
             _decryptedSessions = null;
             setLockedIcon(false);
@@ -135,7 +135,7 @@ async function getUri(ui) {
     let unityUriValue = "/app/#/login";
 
     return new Promise(resolve => {
-        local.get('autoLaunchUris', items => {
+        sync.get('autoLaunchUris', items => {
             if (items.autoLaunchUris) {
                 classicUriValue = items.autoLaunchUris.classic ? items.autoLaunchUris.classic : classicUriValue;
                 unityUriValue = items.autoLaunchUris.unity ? items.autoLaunchUris.unity : unityUriValue;
@@ -190,7 +190,7 @@ function encryptAndSave(string, secret) {
     _encryptedSessions = encrypt(string, secret);
 
     if (_encryptedSessions) {
-        local.set({encryptedSessions: _encryptedSessions});
+        sync.set({encryptedSessions: _encryptedSessions});
         success = true;
     }
     return success
