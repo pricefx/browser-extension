@@ -17,11 +17,22 @@ if [[ $REPLY =~ ^[Yy]$ ]]
 then
   echo "Packing $VERSION ..."
 
-  FILEPATH="./release/$VERSION.zip"
+  FILEPATH="./release/firefox/$VERSION.zip"
   rm $FILEPATH &>/dev/null
-  mkdir -p release/;
+  mkdir -p release/firefox/;
   zip -r $FILEPATH * --exclude *.sh *.zip *.iml release/
+  echo "=> Built package for Firefox, to: $FILEPATH"
+
+  FILEPATH="./release/chrome/$VERSION.zip"
+  rm $FILEPATH &>/dev/null
+  mkdir -p release/chrome/;
+  mv manifest.json manifestjson.temp
+  jq -M 'del(.browser_specific_settings)' manifestjson.temp > manifest.json
+  zip -r $FILEPATH * --exclude *.sh *.zip *.iml *.temp release/
+  mv manifestjson.temp manifest.json
   echo "=> Built package for Chrome Web Store, to: $FILEPATH"
+
+  read -p "Press enter to continue"
   echo ""
   if [ -f "$FILE" ]; then
     source .env
