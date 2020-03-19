@@ -204,7 +204,7 @@ function reset() {
 }
 
 function add() {
-    const newRowIndex = document.getElementsByClassName("settingsRow").length + 1;
+    const newRowIndex = getIndexAfterLastRow();
     const urlElement = addRow({}, newRowIndex);
     urlElement.childNodes[0].focus();
 }
@@ -302,8 +302,10 @@ function clearJsonTextarea() {
 }
 
 function addRow(rowData, index) {
+    const {url, partition, username, password, colour} = rowData;
     let rowID = `row-${index}`;
     let deleteButtonID = `delete-button-${index}`;
+    let copyButtonID = `copy-button-${index}`;
 
     const row = tableBody.insertRow(-1);
     const cell1 = row.insertCell(0);
@@ -312,24 +314,39 @@ function addRow(rowData, index) {
     const cell4 = row.insertCell(3);
     const cell5 = row.insertCell(4);
     const cell6 = row.insertCell(5);
+    const cell7 = row.insertCell(6);
 
     row.id = rowID;
     row.className = "settingsRow";
-    cell1.innerHTML = `<input class="ant-input row-cell" name="url" value="${rowData.url || ""}"/>`;
-    cell2.innerHTML = `<input class="ant-input row-cell input-120" name="partition" value="${rowData.partition || ""}"/>`;
-    cell3.innerHTML = `<input class="ant-input row-cell input-120" name="username" value="${rowData.username || ""}"/>`;
+    cell1.innerHTML = `<input class="ant-input row-cell" name="url" value="${url || ""}"/>`;
+    cell2.innerHTML = `<input class="ant-input row-cell input-120" name="partition" value="${partition || ""}"/>`;
+    cell3.innerHTML = `<input class="ant-input row-cell input-120" name="username" value="${username || ""}"/>`;
     cell4.innerHTML = `<input class="ant-input row-cell" type="password" name="password" style="width:80px"/>`;
-    cell4.childNodes[0].value = rowData.password || "";
-    cell5.innerHTML = `<input class="ant-input row-cell color-picker" type="color" name="colour" value="${getHexColor(rowData.colour)}" style="width:100%"/>`;
-    cell6.innerHTML = `<button id="${deleteButtonID}" class="delete-button ant-btn ant-btn-danger-custom ml20 row-cell">X</button>`;
+    cell4.childNodes[0].value = password || "";
+    cell5.innerHTML = `<input class="ant-input row-cell color-picker" type="color" name="colour" value="${getHexColor(colour)}" style="width:100%"/>`;
+    cell6.innerHTML = `<button id="${deleteButtonID}" class="delete-button ant-btn ant-btn-danger-custom option-button-ml row-cell">
+<svg viewBox="64 64 896 896" focusable="false" class="" data-icon="delete" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M360 184h-8c4.4 0 8-3.6 8-8v8h304v-8c0 4.4 3.6 8 8 8h-8v72h72v-80c0-35.3-28.7-64-64-64H352c-35.3 0-64 28.7-64 64v80h72v-72zm504 72H160c-17.7 0-32 14.3-32 32v32c0 4.4 3.6 8 8 8h60.4l24.7 523c1.6 34.1 29.8 61 63.9 61h454c34.2 0 62.3-26.8 63.9-61l24.7-523H888c4.4 0 8-3.6 8-8v-32c0-17.7-14.3-32-32-32zM731.3 840H292.7l-24.2-512h487l-24.2 512z"></path></svg>
+</button>`;
+    cell7.innerHTML = `<button id="${copyButtonID}" class="copy-button ant-btn option-button-ml row-cell">
+    <svg viewBox="64 64 896 896" focusable="false" class="" data-icon="copy" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M832 64H296c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h496v688c0 4.4 3.6 8 8 8h56c4.4 0 8-3.6 8-8V96c0-17.7-14.3-32-32-32zM704 192H192c-17.7 0-32 14.3-32 32v530.7c0 8.5 3.4 16.6 9.4 22.6l173.3 173.3c2.2 2.2 4.7 4 7.4 5.5v1.9h4.2c3.5 1.3 7.2 2 11 2H704c17.7 0 32-14.3 32-32V224c0-17.7-14.3-32-32-32zM350 856.2L263.9 770H350v86.2zM664 888H414V746c0-22.1-17.9-40-40-40H232V264h432v624z"></path></svg>
+</button>`;
 
     document.getElementById(deleteButtonID).addEventListener("click", () => removeElement(rowID));
+    document.getElementById(copyButtonID).addEventListener("click", () => duplicateElement(rowData));
     return cell1;
 }
 
 function removeElement(elementId) {
     const element = document.getElementById(elementId);
     element.parentNode.removeChild(element);
+}
+
+function duplicateElement(data) {
+    addRow(data, getIndexAfterLastRow());
+}
+
+function getIndexAfterLastRow() {
+    return document.getElementsByClassName("settingsRow").length + 1;
 }
 
 //Convert css color name to hex
