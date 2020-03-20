@@ -8,6 +8,6 @@ Features:
 * Showcase hiding (ad-block)
 * Password configuration encryption
 ---
-### Installation & Usage
+### Installation, Configuration & Usage
 
-https://pricefx.atlassian.net/wiki/spaces/LEARN/pages/61898838/PFX+Chrome+plugin
+https://pricefx.atlassian.net/wiki/spaces/LEARN/pages/61898838/Pricefx+Auto-Launch+Vault+Browser+Extension
