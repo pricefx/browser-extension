@@ -1,24 +1,33 @@
-const {local} = chrome.storage;
-const {sendMessage, query} = chrome.tabs;
-const {setBadgeText, setBadgeBackgroundColor} = chrome.browserAction;
+const {sync} = chrome.storage;
+const {sendMessage, query, create, update} = chrome.tabs;
+const {setBadgeText, setBadgeBackgroundColor, setIcon, setTitle, getTitle} = chrome.browserAction;
 
 let clearSession = false;
 let data = null;
 let _decryptedSessions = null;
 let _encryptedSessions = null;
 setBadgeBackgroundColor({color: "#dc50a9"});
+let environment;
+let tabArray = [];
 
-local.get('encryptedSessions', ({encryptedSessions}) => {
+sync.get('encryptedSessions', ({encryptedSessions}) => {
     if (encryptedSessions) {
         _encryptedSessions = encryptedSessions;
-        setLockBadge(true);
+        chrome.management.getSelf(({installType}) => {
+            environment = installType;
+            setLockedIcon(true);
+            if (isDev(environment))
+                getTitle({}, title => {
+                    setTitle({title: `[DEV] ${title}`})
+                })
+        })
     }
 });
 
 chrome.runtime.onInstalled.addListener(() => {
-    local.get('encryptedSessions', ({encryptedSessions}) => {
+    sync.get('encryptedSessions', ({encryptedSessions}) => {
         if (!encryptedSessions) {
-            chrome.tabs.create({url: "/html/options.html"}, tab => {
+            create({url: "/html/options.html"}, tab => {
                 console.log("Pricefx Auto-login Vault installed, opening settings...");
             });
         }
@@ -38,10 +47,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             let isfullUrl = ["priceFxWeb", "classic", "app", "unity"].some(string => data.url.includes(string));
 
             if (isfullUrl) {
-                chrome.tabs.create({url: data.url});
+                create({url: data.url});
             } else {
                 let fullUrl = formatURL(data.url)
-                getUri(request.ui).then(res => chrome.tabs.create({url: fullUrl + res}))
+                getUri(request.ui).then(res => create({url: fullUrl + res}))
             }
 
         } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
@@ -56,15 +65,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             }
         } else if (request.message === "PAGE_READY_FOR_LOGIN") {
             if (data) {
-                query({active: true, currentWindow: true}, tabs => {
-                    const request = {
-                        "message": "DO_LOGIN",
-                        ...data
-                    };
-                    sendMessage(tabs[0].id, request, response => {
-                        if (response.done)
-                            data = null;
-                    });
+                const request = {
+                    "message": "DO_LOGIN",
+                    ...data
+                };
+                sendMessage(sender.tab.id, request, response => {
+                    if (response.done)
+                        data = null;
                 });
             }
         } else if (request.message === "GET_SESSIONS") {
@@ -72,7 +79,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 decrypt(_encryptedSessions, request.password).then(res => {
                     if (res) {
                         _decryptedSessions = res;
-                        setLockBadge(false);
+                        setLockedIcon(false);
                         sendResponse({
                             _encryptedSessions,
                             _decryptedSessions
@@ -92,7 +99,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
         } else if (request.message === "DEAUTH") {
             _decryptedSessions = null;
-            setLockBadge(true);
+            setLockedIcon(true);
             success = true;
 
         } else if (request.message === "ENCRYPT") {
@@ -121,14 +128,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             return true;
 
         } else if (request.message === "RESET") {
-            local.set({encryptedSessions: null});
+            sync.set({encryptedSessions: null});
             _encryptedSessions = null;
             _decryptedSessions = null;
-            setLockBadge(false);
+            setLockedIcon(false);
             success = true
 
         } else if (request.message === "UPDATE_BADGE") {
+            if (sender && sender.tab && sender.tab.id && tabArray.indexOf(sender.tab.id) === -1)
+                tabArray.push(sender.tab.id)
             setBadgeText({"text": request.number.toString(), "tabId": sender.tab.id});
+
+        } else if (request.message === "RELOAD_TAB") {
+            if (sender.tab.id) {
+                update(sender.tab.id, {url: request.url})
+                success = true
+            }
         }
 
         sendResponse({success})
@@ -140,7 +155,7 @@ async function getUri(ui) {
     let unityUriValue = "/app/#/login";
 
     return new Promise(resolve => {
-        local.get('autoLaunchUris', items => {
+        sync.get('autoLaunchUris', items => {
             if (items.autoLaunchUris) {
                 classicUriValue = items.autoLaunchUris.classic ? items.autoLaunchUris.classic : classicUriValue;
                 unityUriValue = items.autoLaunchUris.unity ? items.autoLaunchUris.unity : unityUriValue;
@@ -169,29 +184,30 @@ async function encryptAndSave(string, secret) {
     _encryptedSessions = await encrypt(string, secret);
 
     if (_encryptedSessions) {
-        local.set({encryptedSessions: _encryptedSessions});
+        sync.set({encryptedSessions: _encryptedSessions});
         success = true;
     }
-
     return success
 }
 
-function setLockBadge(set) {
-    if (set) {
-        setBadgeBackgroundColor({color: "#e65958"});
-        setBadgeText({"text": "Lock"})
+function setLockedIcon(locked) {
+    const dev = isDev(environment)
+    let iconPath
+    if (locked) {
+        for (let id of tabArray)  // clear all tab badges
+            setBadgeText({text: "", tabId: id})
 
+        iconPath = dev ? "images/pricefx_16_dev_locked.png" : "images/pricefx_16_locked.png"
     } else {
-        setBadgeBackgroundColor({color: "#dc50a9"});
-        setBadgeText({"text": ""})
+        iconPath = dev ? "images/pricefx_16_dev.png" : "images/pricefx_16.png"
     }
+    setIcon({
+        path: {
+            "16": iconPath,
+        }
+    });
 }
 
-chrome.management.getSelf(res => {
-    if (res.installType === "development")
-        chrome.browserAction.setIcon({
-            path : {
-                "16": "images/pricefx_16_dev.png",
-            }
-        });
-});
+function isDev(env) {
+    return env === "development"
+}

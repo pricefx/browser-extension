@@ -1,11 +1,12 @@
-const {local} = chrome.storage;
+const {sync} = chrome.storage;
 const {sendMessage, onMessage} = chrome.runtime;
 let readyFlag = false;
 let isLoginPage = false;
 let _decryptedSessions = null;
+let loaderTimeout = null;
 
 //adblock
-local.get("adblock", items => {
+sync.get("adblock", items => {
     if (items.adblock) {
         const removeElementById = id => {
             const element = document.getElementById(id);
@@ -27,46 +28,88 @@ local.get("adblock", items => {
     }
 });
 
-function doLogin(username, partition, password, colour) {
-
-    if (partition == "*") {
+async function doLogin(username, partition, password, colour) {
+    let classic = isClassicUI();
+    if (partition === "*") {
         partition = prompt("Please enter partition name", "");
     }
+    let authData = btoa(partition + "/" + username + ":" + password)
 
-    document.getElementsByName("username")[0].value = username;
-    document.getElementsByName("partition")[0].value = partition;
+    let usernameElement = document.getElementsByName("username")[0]
+    let partitionElement = document.getElementsByName("partition")[0]
+    let passwordElement = document.getElementsByName("password")[0]
+
     try {
-        document.getElementsByName("password")[0].value = password;
+        usernameElement.value = username;
+        partitionElement.value = partition;
+        passwordElement.value = password;
+
+        if (!classic) {
+            const elements = [usernameElement, partitionElement, passwordElement];
+            // Must interact with form fields otherwise form is submitted empty
+            // This was necessary previously, but with new login method, if login fails user can retry manually
+            for (let el of elements) {
+                const event = document.createEvent('HTMLEvents');
+                event.initEvent('input', true, true);
+                el.dispatchEvent(event);
+            }
+        }
+
     } catch (err) {
     }
 
-    if (isClassicUI()) {
-        // Auto-Login
-        const enterKeyPress = new KeyboardEvent("keypress", {bubbles: true, cancelable: true, keyCode: 13});
-        const loginButton = document.querySelector('input[name="password"]');
-        let res = loginButton.dispatchEvent(enterKeyPress);
-        document.getElementsByClassName("buttonRounded")[0].textContent = "⏳";
+    toggleLoader(true, classic)
+
+    let url = window.location.origin + "/pricefx/" + partition + "/login/extended"
+    const response = await fetch(url, {
+        method: 'POST',
+        mode: 'cors',
+        cache: 'no-cache',
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'authorization': `Basic ${authData}`,
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "cache-control": "no-cache",
+            "pragma": "no-cache",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "same-origin"
+        }
+    });
+    let json = await response.json();
+
+    if (json && json.response && !json.response.errors && json.response.csrfToken) {
+        let auth = {
+            authenticated: {
+                authenticator: "authenticator:pricefx",
+                csrfToken: json.response.csrfToken.split("").reverse().join("") + "a",
+                partition
+            }
+        }
+        let prevSession = localStorage.getItem("pfx_auth_session");
+        if (prevSession) {
+            let prevSessionObj = JSON.parse(prevSession)
+            if (prevSessionObj.authenticated && prevSessionObj.authenticated.csrfToken) {
+                const {partition} = prevSessionObj.authenticated
+                localStorage.setItem("pfx_auth_session_" + partition, prevSession);
+            }
+        }
+        let authString = JSON.stringify(auth);
+        localStorage.setItem("pfx_auth_session", authString);
+        localStorage.setItem("pfx_auth_session_" + partition, authString);
+
+        let urlWithoutHash = location.protocol + '//' + location.host + location.pathname
+        sendMessage({message: "RELOAD_TAB", url: urlWithoutHash}, () => {
+            if (colour) {
+                sessionStorage.setItem("environmentColour", colour);
+                applyEnvironmentColour();
+            }
+        })
 
     } else {
-        const elements = [
-            ...document.getElementsByName("username"),
-            ...document.getElementsByName("partition"),
-            ...document.getElementsByName("password")
-        ];
-        // Must interact with form fields otherwise form is submitted empty
-        for (let el of elements) {
-            const event = document.createEvent('HTMLEvents');
-            event.initEvent('input', true, true);
-            el.dispatchEvent(event);
-        }
-        const loginButton = document.getElementById("pfxui-login__submit-button");
-        loginButton.click();
-        loginButton.textContent = " ‎ ‎ ⏳ ‎ ‎ ";
-    }
-
-    if (colour) {
-        sessionStorage.setItem("environmentColour", colour);
-        applyEnvironmentColour();
+        toggleLoader(false, classic)
     }
 }
 
@@ -85,9 +128,7 @@ function checkLoginPage() {
             sendMessage({"message": "GET_SESSIONS"}, (res) => {
                 if (res && res._decryptedSessions) {
                     _decryptedSessions = res._decryptedSessions;
-                    let sessions = groupByUrl(JSON.parse(_decryptedSessions));
-                    let contextSessions = sessions[window.location.hostname];
-
+                    let contextSessions = filterByDomain(window.location.hostname, JSON.parse(_decryptedSessions));
                     if (contextSessions && contextSessions.length) {
                         sendMessage({message: "UPDATE_BADGE", number: contextSessions.length})
                     }
@@ -159,7 +200,7 @@ function addListener() {
                 sendResponse({done: true})
 
             } else if (request.message === "CLEAR_PFX_SESSION") {
-                localStorage.clear();
+                localStorage.setItem("pfx_auth_session", "");
 
             } else if (request.message === "ECHO") {
                 sendResponse({echo: isLoginPage, domain: window.location.hostname})
@@ -169,7 +210,50 @@ function addListener() {
 
     // notify background.js that content-script running
     sendMessage({"message": "CONTENT_SCRIPT_RUNNING"})
+}
 
+function toggleLoader(show, isClassic) {
+    if (loaderTimeout) clearTimeout(loaderTimeout)
+    let loader = document.getElementById("loader")
+    let unitySubmitButton = document.getElementById("pfxui-login__submit-button")
+
+    if (isClassic) { // Classic
+        if (!loader) {
+            loader = document.createElement("div")
+            loader.id = "loader"
+            loader.style = "display: block; position: absolute; height: 58%; width: 100%; background-color: white; z-index: 999999; cursor: default;"
+            loader.innerHTML = '<div class="loader">Loading...</div>'
+            let classicLoginBox = document.getElementsByClassName("windowBody")[0]
+            if (classicLoginBox && classicLoginBox.childNodes.length > 1) {
+                classicLoginBox.childNodes[1].insertBefore(loader, classicLoginBox.childNodes[1].childNodes[0])
+            }
+        }
+    } else { // Unity
+        if (!loader) {
+            if (unitySubmitButton) {
+                let loader = document.createElement("div");
+                loader.style.height = "3rem"
+                loader.id = "loader"
+                loader.innerHTML = `
+                    <div role="status" class="slds-spinner slds-spinner_medium slds-spinner_brand" style="display: inherit">
+                        <div class="slds-spinner__dot-a" style="display: inherit"></div>
+                        <div class="slds-spinner__dot-b" style="display: inherit"></div>
+                    </div>
+                `
+                unitySubmitButton.parentElement.insertBefore(loader, unitySubmitButton)
+            }
+        }
+    }
+    if (loader)
+        loader.style.display = show ? "block" : "none"
+    if (unitySubmitButton)
+        unitySubmitButton.style.display = show ? "none" : "block"
+
+    if (show) {
+        loaderTimeout = setTimeout(() => {
+            toggleLoader(false, isClassic)
+        }, 10000)
+    }
 }
 
 (() => {
@@ -178,5 +262,4 @@ function addListener() {
         applyEnvironmentColour();
         addListener();
     }, 100)
-
 })();

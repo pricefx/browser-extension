@@ -1,4 +1,3 @@
-const {local} = chrome.storage;
 const {sendMessage} = chrome.runtime;
 let unityUri = "/app/#/login";
 let classicUri = "/classic/priceFxWeb.html";
@@ -72,7 +71,7 @@ function drawAutoLoginLinks(sessions) {
             const row = tableBody.insertRow();
             const cell1 = row.insertCell(0);
             cell1.colSpan = 3;
-            cell1.innerHTML = key;
+            cell1.textContent = key;
             cell1.className = "domain-row";
 
             if (!firstDomainLabel) {
@@ -89,9 +88,11 @@ function drawAutoLoginLinks(sessions) {
 
                 let data = btoa(JSON.stringify(setting));
 
-                cell1.innerHTML = `<button type="image" class="button classic-button auto-launch-button" data="${data}" src="classic_32.png" style="color: #4677A1;padding: 4px 4px">Classic</button>`;
-                cell2.innerHTML = `<button type="image" class="button unity-button auto-launch-button" data="${data}" src="unity_32.png" style="color: #47b8e6;padding: 4px 8px">Unity</button>`;
-                cell3.innerText = `${partition} / ${username}`;
+                let classicButton = `<button type="image" class="button classic-button auto-launch-button" data="${data}" src="classic_32.png" style="color: #4677A1;padding: 4px 4px">Classic</button>`;
+                cell1.appendChild(stringToElement(classicButton)[0]);
+                let unityButton = `<button type="image" class="button unity-button auto-launch-button" data="${data}" src="unity_32.png" style="color: #47b8e6;padding: 4px 8px">Unity</button>`;
+                cell2.appendChild(stringToElement(unityButton)[0]);
+                cell3.textContent = partition + " / " + username;
                 cell3.className = "auto-launch-label";
                 cell3.style.backgroundImage = `linear-gradient(to top, ${colour}66 34%, transparent 34%, transparent 100%`;
             }
@@ -117,11 +118,7 @@ function checkPfxContext() {
         chrome.tabs.sendMessage(tabs[0].id, {"message": "ECHO"}, res => {
             if (!chrome.runtime.lastError) {
                 if (res && res.echo && _decryptedSessions) {
-                    let sessions = groupByUrl(JSON.parse(_decryptedSessions));
-
-                    let domain = res.domain;
-                    let contextSessions = sessions[domain];
-
+                    let contextSessions = filterByDomain(res.domain, JSON.parse(_decryptedSessions));
                     if (contextSessions && contextSessions.length > 0)
                         drawContextLoginLinks(contextSessions);
                 }
@@ -141,12 +138,13 @@ function drawContextLoginLinks(sessions) {
         let data = btoa(JSON.stringify(session));
 
         cell1.colSpan = 2;
-        cell1.innerHTML = `<button class="button auto-launch-button context-login-button" data="${data}">Login</button>`;
+        let contextLoginButton = `<button class="button auto-launch-button context-login-button" data="${data}">Login</button>`;
+        cell1.appendChild(stringToElement(contextLoginButton)[0]);
         cell1.className = "domain-row";
         cell1.style.textAlign = "center";
 
         cell2.className = "auto-launch-label";
-        cell2.innerText = `${session.partition} / ${session.username}`;
+        cell2.textContent = session.partition + " / " + session.username;
         cell2.style.backgroundImage = `linear-gradient(to top, ${session.colour}66 34%, transparent 34%, transparent 100%`;
 
         finalRow = index;
@@ -170,4 +168,10 @@ function drawContextLoginLinks(sessions) {
             window.close();
         })
     }
+}
+
+function stringToElement(string) {
+    const parser = new DOMParser();
+    const parsed = parser.parseFromString(string, "text/html");
+    return parsed.getElementsByTagName("body");
 }
