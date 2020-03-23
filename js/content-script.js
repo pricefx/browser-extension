@@ -30,7 +30,7 @@ sync.get("adblock", items => {
 
 async function doLogin(username, partition, password, colour) {
     let classic = isClassicUI();
-    if (partition == "*") {
+    if (partition === "*") {
         partition = prompt("Please enter partition name", "");
     }
     let authData = btoa(partition + "/" + username + ":" + password)
@@ -39,9 +39,9 @@ async function doLogin(username, partition, password, colour) {
     let partitionElement = document.getElementsByName("partition")[0]
     let passwordElement = document.getElementsByName("password")[0]
 
-    usernameElement.value = username;
-    partitionElement.value = partition;
     try {
+        usernameElement.value = username;
+        partitionElement.value = partition;
         passwordElement.value = password;
 
         if (!classic) {
