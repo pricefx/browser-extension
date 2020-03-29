@@ -51,6 +51,20 @@ function init() {
     })
 }
 
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.message === "ENCRYPT_CALLBACK") {
+        if (request.success) {
+            message("success", "Configuration Saved!");
+            init();
+        } else {
+            let error = JSON.parse(request.error).message
+            message("error", error, 8000);
+            console.error(error)
+        }
+    }
+    return false
+})
+
 function toggleOrSetAdblock(set = false) {
     let checkedClass = "ant-checkbox-checked";
     if (set || adblock.checked) {
@@ -119,14 +133,15 @@ function saveChanges() {
         }
 
         const sessions = JSON.stringify(data);
-
         const autoLaunchSettings = {
             classic: document.getElementById('classic-uri').value.trim(),
             unity: document.getElementById('unity-uri').value.trim()
         };
 
-        sync.set({'autoLaunchUris': autoLaunchSettings});
-        sync.set({'adblock': adblock.checked});
+        sync.set({
+            autoLaunchUris: autoLaunchSettings,
+            adblock: adblock.checked
+        });
 
         let request = {
             "message": "ENCRYPT",
@@ -139,17 +154,11 @@ function saveChanges() {
             if (res && !res.success) {
                 const overwriteMasterPassword = confirm("WARNING: New password does not match previously used master password.\nWould you like to OVERWRITE the master password ?");
                 if (overwriteMasterPassword) {
-                    request.overwrite = true;
-                    sendMessage(request, (res) => {
-                        if (res && res.success) {
-                            message("success", "Configuration Saved!");
-                            init();
-                        }
+                    sendMessage({
+                        ...request,
+                        overwrite: true
                     })
                 }
-            } else if (res && res.success) {
-                message("success", "Configuration Saved!");
-                init();
             }
         });
     }

@@ -1,30 +1,35 @@
 const {sync} = chrome.storage;
 const {sendMessage, query, create, update} = chrome.tabs;
 const {setBadgeText, setBadgeBackgroundColor, setIcon, setTitle, getTitle} = chrome.browserAction;
+const {sendMessage: runtimeSendMessage, lastError, onInstalled, onMessage} = chrome.runtime
+
 
 let clearSession = false;
 let data = null;
 let _decryptedSessions = null;
 let _encryptedSessions = null;
-setBadgeBackgroundColor({color: "#dc50a9"});
 let environment;
 let tabArray = [];
+let tempSessions;
 
-sync.get('encryptedSessions', ({encryptedSessions}) => {
-    if (encryptedSessions) {
-        _encryptedSessions = encryptedSessions;
-        chrome.management.getSelf(({installType}) => {
-            environment = installType;
-            setLockedIcon(true);
-            if (isDev(environment))
-                getTitle({}, title => {
-                    setTitle({title: `[DEV] ${title}`})
-                })
-        })
-    }
-});
+setBadgeBackgroundColor({color: "#dc50a9"});
+setDevEnv()
+init()
 
-chrome.runtime.onInstalled.addListener(() => {
+function init() {
+    sync.get(["chunkKeys", "encryptedSessions"], ({chunkKeys, encryptedSessions}) => {
+        let data = null
+        if (chunkKeys && chunkKeys.length > 0 && encryptedSessions) {
+            sync.get(chunkKeys, data => {
+                let joinedChunks = Object.values(data).join("")
+                encryptedSessions.encrypted = JSON.parse(joinedChunks)
+            })
+        }
+        _encryptedSessions = encryptedSessions
+    });
+}
+
+onInstalled.addListener(() => {
     sync.get('encryptedSessions', ({encryptedSessions}) => {
         if (!encryptedSessions) {
             create({url: "/html/options.html"}, tab => {
@@ -34,7 +39,7 @@ chrome.runtime.onInstalled.addListener(() => {
     })
 });
 
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+onMessage.addListener((request, sender, sendResponse) => {
         let success = false;
 
         if (request.message === "LAUNCH_NEW_WINDOW") {
@@ -78,7 +83,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             if (request.password && _encryptedSessions) {
                 decrypt(_encryptedSessions, request.password).then(res => {
                     if (res) {
-                        _decryptedSessions = res;
+                        _decryptedSessions = decompressFromArray(res)
                         setLockedIcon(false);
                         sendResponse({
                             _encryptedSessions,
@@ -103,20 +108,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             success = true;
 
         } else if (request.message === "ENCRYPT") {
+            request.sessions = compressToArray(request.sessions)
             if (!_encryptedSessions || request.overwrite) {
                 encryptAndSave(request.sessions, request.password).then(success => {
                     if (success) {
-                        _decryptedSessions = request.sessions;
+                        _decryptedSessions = decompressFromArray(request.sessions)
                         sendResponse({success})
                     }
                 });
+                return true;
 
             } else {
                 decrypt(_encryptedSessions, request.password).then(res => {
                     if (res) {
                         encryptAndSave(request.sessions, request.password).then(success => {
                             if (success) {
-                                _decryptedSessions = request.sessions;
+                                _decryptedSessions = decompressFromArray(request.sessions)
                                 sendResponse({success})
                             }
                         });
@@ -124,11 +131,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                         sendResponse({success: false})
                     }
                 });
+                return true;
             }
-            return true;
 
         } else if (request.message === "RESET") {
-            sync.set({encryptedSessions: null});
+            let chunkKeys = []
+            for (let i = 0; i < 27; i++) { // max storage 100kb, chucks are 4kb = max chunks 25
+                chunkKeys.push("encryptChunk_" + String.fromCharCode(65 + i))
+            }
+            sync.remove(["encryptedSessions", "chunkKeys"].concat(chunkKeys));
             _encryptedSessions = null;
             _decryptedSessions = null;
             setLockedIcon(false);
@@ -144,6 +155,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 update(sender.tab.id, {url: request.url})
                 success = true
             }
+        } else if (request.message === "INIT") {
+            init()
+
         }
 
         sendResponse({success})
@@ -157,8 +171,8 @@ async function getUri(ui) {
     return new Promise(resolve => {
         sync.get('autoLaunchUris', items => {
             if (items.autoLaunchUris) {
-                classicUriValue = items.autoLaunchUris.classic ? items.autoLaunchUris.classic : classicUriValue;
-                unityUriValue = items.autoLaunchUris.unity ? items.autoLaunchUris.unity : unityUriValue;
+                classicUriValue = items.autoLaunchUris.classic || classicUriValue;
+                unityUriValue = items.autoLaunchUris.unity || unityUriValue;
             }
             resolve(ui === "classic" ? classicUriValue : unityUriValue);
         });
@@ -184,7 +198,46 @@ async function encryptAndSave(string, secret) {
     _encryptedSessions = await encrypt(string, secret);
 
     if (_encryptedSessions) {
-        sync.set({encryptedSessions: _encryptedSessions});
+        let _success = false
+        let byteCount = JSON.stringify(_encryptedSessions.encrypted).length
+        console.log("JSON data size (bytes):", byteCount)
+        storageMax = sync.QUOTA_BYTES ? sync.QUOTA_BYTES - 2400 : 100000 // = 100000
+        chunkSize = sync.QUOTA_BYTES_PER_ITEM ? sync.QUOTA_BYTES_PER_ITEM - 4000 : null // return null for firefox
+
+        if (_encryptedSessions.encrypted && byteCount < storageMax) {
+            let dataToSync = null
+
+            if (chunkSize !== null && byteCount > chunkSize) { // encryped data larger than chrome allows to be stored in a single key -> chunk data
+                let chunked = chunkObject("encryptChunk", _encryptedSessions.encrypted, chunkSize)
+                chunked.chunkKeys = Object.keys(chunked)
+                let enc = {..._encryptedSessions}
+                delete enc.encrypted
+                dataToSync = {encryptedSessions: enc, ...chunked}
+            } else {
+                dataToSync = {encryptedSessions: _encryptedSessions, chunkKeys: null}
+            }
+            sync.set(dataToSync, () => {
+                if (lastError) {
+                    console.error("chrome.runtime.lastError:", lastError)
+                } else {
+                    _success = true
+                }
+                runtimeSendMessage({
+                    "message": "ENCRYPT_CALLBACK",
+                    success: _success,
+                    error: JSON.stringify(lastError)
+                })
+            });
+
+        } else {
+            runtimeSendMessage({
+                "message": "ENCRYPT_CALLBACK",
+                success: _success,
+                error: JSON.stringify({message: `Encrypted sessions exceed max sync storage (max = ${storageMax / 1000} kb)`})
+            })
+
+        }
+
         success = true;
     }
     return success
@@ -210,4 +263,63 @@ function setLockedIcon(locked) {
 
 function isDev(env) {
     return env === "development"
+}
+
+function setDevEnv() {
+    chrome.management.getSelf(({installType}) => {
+        environment = installType;
+        setLockedIcon(true);
+        if (isDev(environment))
+            getTitle({}, title => {
+                setTitle({title: `[DEV] ${title}`})
+            })
+    })
+}
+
+function chunkObject(keyName, objectToStore, chunkSize) {
+    let jsonstr = JSON.stringify(objectToStore);
+    let i = 0;
+    let storageObj = {};
+
+    // split jsonstr into chunks and store them in an object indexed by `keyName_X`
+    while (jsonstr.length > 0) {
+        let key = keyName + "_" + String.fromCharCode(65 + i++);
+        let variableChunkSize = chunkSize
+
+        // trim down segment as it will be passed to JSON.stringify() again at storage time by sync.set()
+        let segment = jsonstr.substr(0, chunkSize);
+        while (JSON.stringify(segment).length >= chunkSize)
+            segment = jsonstr.substr(0, --variableChunkSize);
+
+        storageObj[key] = segment;
+        jsonstr = jsonstr.substr(variableChunkSize);
+    }
+    return storageObj
+}
+
+function decompressFromArray(sessions) {
+    const mapping = ["url", "partition", "username", "password", "colour"]
+    let returnAsString = typeof sessions === "string"
+    if (returnAsString)
+        sessions = JSON.parse(sessions)
+
+    if (sessions[0] instanceof Array)
+        sessions = sessions.map(session => {
+            let obj = {};
+            mapping.forEach((key, i) => obj[key] = session[i]);
+            return obj
+        })
+
+    return returnAsString ? JSON.stringify(sessions) : sessions
+}
+
+function compressToArray(sessions) {
+    let returnAsString = typeof sessions === "string"
+    if (returnAsString)
+        sessions = JSON.parse(sessions)
+
+    if (sessions[0] instanceof Object)
+        sessions = sessions.map(session => Object.values(session))
+
+    return returnAsString ? JSON.stringify(sessions) : sessions
 }
