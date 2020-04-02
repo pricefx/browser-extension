@@ -1,7 +1,7 @@
 const {sync} = chrome.storage;
 const {sendMessage} = chrome.runtime;
 
-const confluenceURL = "https://pricefx.atlassian.net/wiki/spaces/LEARN/pages/61898838/Pricefx+Auto-Launch+Vault+Browser+Extension#PricefxAuto-LaunchVault(BrowserExtension)-Configuration";
+const confluenceURL = "https://pricefx.atlassian.net/wiki/spaces/KB/pages/61898838/Pricefx+Auto-Launch+Vault+Browser+Extension";
 const resetButton = document.querySelector('button.reset');
 const submitButton = document.querySelector('button.submit');
 const addButton = document.querySelector('button.add');
@@ -44,7 +44,7 @@ function init() {
             _decryptedSessions = res._decryptedSessions;
 
         } else if (res && res._encryptedSessions) {
-            window.location = "/html//auth.html"
+            window.location = "/html/auth.html"
         }
 
         loadChanges();
