@@ -3,6 +3,10 @@ const {sendMessage, query, create, update} = chrome.tabs;
 const {setBadgeText, setBadgeBackgroundColor, setIcon, setTitle, getTitle} = chrome.browserAction;
 const {sendMessage: runtimeSendMessage, lastError, onInstalled, onMessage} = chrome.runtime
 
+// firefox does not require chunking sync data
+const storageMax = sync.QUOTA_BYTES ? sync.QUOTA_BYTES - 2400 : 100000
+const chunkSize = sync.QUOTA_BYTES_PER_ITEM ? parseInt(sync.QUOTA_BYTES_PER_ITEM / 2) : null
+const maxChunkCount = chunkSize ? Math.ceil(storageMax / chunkSize) : null
 
 let clearSession = false;
 let data = null;
@@ -105,6 +109,7 @@ onMessage.addListener((request, sender, sendResponse) => {
         } else if (request.message === "DEAUTH") {
             _decryptedSessions = null;
             setLockedIcon(true);
+            init()
             success = true;
 
         } else if (request.message === "ENCRYPT") {
@@ -135,11 +140,15 @@ onMessage.addListener((request, sender, sendResponse) => {
             }
 
         } else if (request.message === "RESET") {
-            let chunkKeys = []
-            for (let i = 0; i < 27; i++) { // max storage 100kb, chucks are 4kb = max chunks 25
-                chunkKeys.push("encryptChunk_" + String.fromCharCode(65 + i))
+            let keysToRemove = ["encryptedSessions", "chunkKeys"]
+            if (maxChunkCount) {
+                let chunkKeys = []
+                for (let i = 0; i < maxChunkCount; i++) {
+                    chunkKeys.push("encryptChunk_" + String.fromCharCode(65 + i))
+                }
+                keysToRemove.concat(chunkKeys)
             }
-            sync.remove(["encryptedSessions", "chunkKeys"].concat(chunkKeys));
+            sync.remove(keysToRemove);
             _encryptedSessions = null;
             _decryptedSessions = null;
             setLockedIcon(false);
@@ -200,9 +209,6 @@ async function encryptAndSave(string, secret) {
     if (_encryptedSessions) {
         let _success = false
         let byteCount = JSON.stringify(_encryptedSessions.encrypted).length
-        console.log("JSON data size (bytes):", byteCount)
-        storageMax = sync.QUOTA_BYTES ? sync.QUOTA_BYTES - 2400 : 100000 // = 100000
-        chunkSize = sync.QUOTA_BYTES_PER_ITEM ? sync.QUOTA_BYTES_PER_ITEM - 4000 : null // return null for firefox
 
         if (_encryptedSessions.encrypted && byteCount < storageMax) {
             let dataToSync = null
