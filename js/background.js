@@ -9,20 +9,21 @@ const chunkSize = sync.QUOTA_BYTES_PER_ITEM ? parseInt(sync.QUOTA_BYTES_PER_ITEM
 const maxChunkCount = chunkSize ? Math.ceil(storageMax / chunkSize) : null
 
 let clearSession = false;
-let data = null;
+let data = {};
 let _decryptedSessions = null;
 let _encryptedSessions = null;
 let environment;
 let tabArray = [];
-let tempSessions;
+let classicUriValue = "/classic/priceFxWeb.html";
+let unityUriValue = "/app/#/login";
 
 setBadgeBackgroundColor({color: "#dc50a9"});
 setDevEnv()
 init()
 
 function init() {
+    getUris()
     sync.get(["chunkKeys", "encryptedSessions"], ({chunkKeys, encryptedSessions}) => {
-        let data = null
         if (chunkKeys && chunkKeys.length > 0 && encryptedSessions) {
             sync.get(chunkKeys, data => {
                 let joinedChunks = Object.values(data).join("")
@@ -30,6 +31,16 @@ function init() {
             })
         }
         _encryptedSessions = encryptedSessions
+
+        chrome.management.getSelf(({installType}) => {
+            environment = installType;
+            setLockedIcon(true);
+            if (isDev(environment))
+                getTitle({}, title => {
+                    if (!title.includes("[DEV]"))
+                        setTitle({title: `[DEV] ${title}`})
+                })
+        })
     });
 }
 
@@ -45,21 +56,28 @@ onInstalled.addListener(() => {
 
 onMessage.addListener((request, sender, sendResponse) => {
         let success = false;
+        let tabId = sender && sender.tab ? sender.tab.id : null
+        let tempData = {}
 
         if (request.message === "LAUNCH_NEW_WINDOW") {
             clearSession = true;
-            data = JSON.parse(atob(request.data));
+            tempData = JSON.parse(atob(request.data));
 
-            if (data.url === "*")
-                data.url = prompt("Enter Url:");
+            if (tempData.url === "*")
+                tempData.url = prompt("Enter Url:");
 
-            let isfullUrl = ["priceFxWeb", "classic", "app", "unity"].some(string => data.url.includes(string));
+            let isfullUrl = ["priceFxWeb", "classic", "app", "unity"].some(string => tempData.url.includes(string));
 
             if (isfullUrl) {
-                create({url: data.url});
+                create({url: tempData.url});
             } else {
-                let fullUrl = formatURL(data.url)
-                getUri(request.ui).then(res => create({url: fullUrl + res}))
+                let fullUrl = formatURL(tempData.url)
+                let uri = request.ui === "classic" ? classicUriValue : unityUriValue
+                create({url: fullUrl + uri}, tab => {
+                    if (tab) {
+                        data[tab.id] = tempData
+                    }
+                })
             }
 
         } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
@@ -73,14 +91,14 @@ onMessage.addListener((request, sender, sendResponse) => {
                 });
             }
         } else if (request.message === "PAGE_READY_FOR_LOGIN") {
-            if (data) {
+            if (data[tabId]) {
                 const request = {
                     "message": "DO_LOGIN",
-                    ...data
+                    ...data[tabId]
                 };
-                sendMessage(sender.tab.id, request, response => {
+                sendMessage(tabId, request, response => {
                     if (response.done)
-                        data = null;
+                        delete data[tabId]
                 });
             }
         } else if (request.message === "GET_SESSIONS") {
@@ -98,14 +116,12 @@ onMessage.addListener((request, sender, sendResponse) => {
                     }
                 });
                 return true;
-
             } else {
                 sendResponse({
                     _encryptedSessions,
                     _decryptedSessions
                 })
             }
-
         } else if (request.message === "DEAUTH") {
             _decryptedSessions = null;
             setLockedIcon(true);
@@ -118,6 +134,7 @@ onMessage.addListener((request, sender, sendResponse) => {
                 encryptAndSave(request.sessions, request.password).then(success => {
                     if (success) {
                         _decryptedSessions = decompressFromArray(request.sessions)
+                        getUris()
                         sendResponse({success})
                     }
                 });
@@ -129,6 +146,7 @@ onMessage.addListener((request, sender, sendResponse) => {
                         encryptAndSave(request.sessions, request.password).then(success => {
                             if (success) {
                                 _decryptedSessions = decompressFromArray(request.sessions)
+                                getUris()
                                 sendResponse({success})
                             }
                         });
@@ -155,13 +173,14 @@ onMessage.addListener((request, sender, sendResponse) => {
             success = true
 
         } else if (request.message === "UPDATE_BADGE") {
-            if (sender && sender.tab && sender.tab.id && tabArray.indexOf(sender.tab.id) === -1)
-                tabArray.push(sender.tab.id)
-            setBadgeText({"text": request.number.toString(), "tabId": sender.tab.id});
+            if (tabId && tabArray.indexOf(tabId) === -1)
+                tabArray.push(tabId)
+
+            setBadgeText({"text": request.number.toString(), tabId});
 
         } else if (request.message === "RELOAD_TAB") {
-            if (sender.tab.id) {
-                update(sender.tab.id, {url: request.url})
+            if (tabId) {
+                update(tabId, {url: request.url})
                 success = true
             }
         } else if (request.message === "INIT") {
@@ -172,21 +191,6 @@ onMessage.addListener((request, sender, sendResponse) => {
         sendResponse({success})
     }
 );
-
-async function getUri(ui) {
-    let classicUriValue = "/classic/priceFxWeb.html";
-    let unityUriValue = "/app/#/login";
-
-    return new Promise(resolve => {
-        sync.get('autoLaunchUris', items => {
-            if (items.autoLaunchUris) {
-                classicUriValue = items.autoLaunchUris.classic || classicUriValue;
-                unityUriValue = items.autoLaunchUris.unity || unityUriValue;
-            }
-            resolve(ui === "classic" ? classicUriValue : unityUriValue);
-        });
-    })
-}
 
 function formatURL(url) {
     const protocol = "https://";
@@ -328,4 +332,13 @@ function compressToArray(sessions) {
         sessions = sessions.map(session => Object.values(session))
 
     return returnAsString ? JSON.stringify(sessions) : sessions
+}
+
+function getUris() {
+    sync.get('autoLaunchUris', ({autoLaunchUris}) => {
+        if (autoLaunchUris) {
+            classicUriValue = autoLaunchUris.classic
+            unityUriValue = autoLaunchUris.unity
+        }
+    });
 }
