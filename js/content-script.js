@@ -5,7 +5,6 @@ let isLoginPage = false;
 let _decryptedSessions = null;
 let loaderTimeout = null;
 
-//adblock
 sync.get("adblock", items => {
     if (items.adblock) {
         const removeElementById = id => {
@@ -80,11 +79,12 @@ async function doLogin(username, partition, password, colour) {
     });
     let json = await response.json();
 
-    if (json && json.response && !json.response.errors && json.response.csrfToken) {
+    if (json && json.response && !json.response.errors) {
+        let csrfToken = json.response.csrfToken ? json.response.csrfToken.split("").reverse().join("") + "a" : null
         let auth = {
             authenticated: {
                 authenticator: "authenticator:pricefx",
-                csrfToken: json.response.csrfToken.split("").reverse().join("") + "a",
+                csrfToken,
                 partition
             }
         }
@@ -99,6 +99,8 @@ async function doLogin(username, partition, password, colour) {
         let authString = JSON.stringify(auth);
         localStorage.setItem("pfx_auth_session", authString);
         localStorage.setItem("pfx_auth_session_" + partition, authString);
+
+        sessionStorage.setItem("pfx_partition", partition);
 
         let urlWithoutHash = location.protocol + '//' + location.host + location.pathname
         sendMessage({message: "RELOAD_TAB", url: urlWithoutHash}, () => {
