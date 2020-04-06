@@ -1,12 +1,14 @@
 const {sync} = chrome.storage;
 const {sendMessage, onMessage} = chrome.runtime;
+const envLoopCount = 10
+const envLoopWait = 3000
 let readyFlag = false;
 let isLoginPage = false;
 let _decryptedSessions = null;
 let loaderTimeout = null;
 
-sync.get("adblock", items => {
-    if (items.adblock) {
+sync.get('adblock', ({adblock}) => {
+    if (adblock) {
         const removeElementById = id => {
             const element = document.getElementById(id);
             if (element) {
@@ -162,10 +164,10 @@ function applyEnvironmentColour(count = 0) {
                         element => (element.style.backgroundColor = colour)
                     );
 
-                } else if (count < 5) {
+                } else if (count < envLoopCount) {
                     applyEnvironmentColour(count + 1);
                 }
-            }, 3000)
+            }, envLoopWait)
 
         } else {
             setTimeout(() => {
@@ -184,11 +186,11 @@ function applyEnvironmentColour(count = 0) {
                     unityAppHeader.style.borderBottom = `${colour} solid 4px`;
                     document.getElementById("root").style.borderBottom = `${colour} solid 8px`;
 
-                } else if (count < 5) {
+                } else if (count < envLoopCount) {
                     applyEnvironmentColour(count + 1);
                 }
 
-            }, 3000)
+            }, envLoopWait)
         }
     }
 }
