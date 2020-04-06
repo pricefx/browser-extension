@@ -26,7 +26,7 @@ toggleJsonButton.addEventListener('click', () => toggleJson());
 loadJson.addEventListener('click', loadFromJson);
 copyJson.addEventListener('click', copyJsonToClipboard);
 adblock.addEventListener('change', () => toggleOrSetAdblock());
-confluenceLink.addEventListener('click', () => window.open(confluenceURL));
+confluenceLink.addEventListener('mouseup', openConfluencePage);
 
 let _decryptedSessions = null;
 
@@ -251,6 +251,7 @@ function loadFromJson() {
         message("success", "JSON config loaded", 2500, () =>
             message("warn", "You have unsaved changes!", 2500)
         );
+        window.scrollTo(0, document.body.clientHeight)
 
     } catch (e) {
         // "SyntaxError" is also thrown if JSON.parse() tries to parse invalid JSON
@@ -370,4 +371,9 @@ function getHexColor(colorStr) {
 
     document.body.removeChild(a);
     return (colors.length >= 3) ? '#' + (((1 << 24) + (colors[0] << 16) + (colors[1] << 8) + colors[2]).toString(16).substr(1)) : false;
+}
+
+function openConfluencePage(e) {
+    if (e && e.button <= 1) // 0 = Left click, 1 = Middle click
+        window.open(confluenceURL)
 }
