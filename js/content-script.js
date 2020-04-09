@@ -1,13 +1,14 @@
 const {sync} = chrome.storage;
 const {sendMessage, onMessage} = chrome.runtime;
+const envLoopCount = 10
+const envLoopWait = 3000
 let readyFlag = false;
 let isLoginPage = false;
 let _decryptedSessions = null;
 let loaderTimeout = null;
 
-//adblock
-sync.get("adblock", items => {
-    if (items.adblock) {
+sync.get('adblock', ({adblock}) => {
+    if (adblock) {
         const removeElementById = id => {
             const element = document.getElementById(id);
             if (element) {
@@ -80,11 +81,12 @@ async function doLogin(username, partition, password, colour) {
     });
     let json = await response.json();
 
-    if (json && json.response && !json.response.errors && json.response.csrfToken) {
+    if (json && json.response && !json.response.errors) {
+        let csrfToken = json.response.csrfToken ? json.response.csrfToken.split("").reverse().join("") + "a" : null
         let auth = {
             authenticated: {
                 authenticator: "authenticator:pricefx",
-                csrfToken: json.response.csrfToken.split("").reverse().join("") + "a",
+                csrfToken,
                 partition
             }
         }
@@ -99,6 +101,8 @@ async function doLogin(username, partition, password, colour) {
         let authString = JSON.stringify(auth);
         localStorage.setItem("pfx_auth_session", authString);
         localStorage.setItem("pfx_auth_session_" + partition, authString);
+
+        sessionStorage.setItem("pfx_partition", partition);
 
         let urlWithoutHash = location.protocol + '//' + location.host + location.pathname
         sendMessage({message: "RELOAD_TAB", url: urlWithoutHash}, () => {
@@ -160,10 +164,10 @@ function applyEnvironmentColour(count = 0) {
                         element => (element.style.backgroundColor = colour)
                     );
 
-                } else if (count < 5) {
+                } else if (count < envLoopCount) {
                     applyEnvironmentColour(count + 1);
                 }
-            }, 3000)
+            }, envLoopWait)
 
         } else {
             setTimeout(() => {
@@ -182,11 +186,11 @@ function applyEnvironmentColour(count = 0) {
                     unityAppHeader.style.borderBottom = `${colour} solid 4px`;
                     document.getElementById("root").style.borderBottom = `${colour} solid 8px`;
 
-                } else if (count < 5) {
+                } else if (count < envLoopCount) {
                     applyEnvironmentColour(count + 1);
                 }
 
-            }, 3000)
+            }, envLoopWait)
         }
     }
 }

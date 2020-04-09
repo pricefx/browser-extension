@@ -1,7 +1,7 @@
 const {sync} = chrome.storage;
 const {sendMessage} = chrome.runtime;
 
-const confluenceURL = "https://pricefx.atlassian.net/wiki/spaces/LEARN/pages/61898838/Pricefx+Auto-Launch+Vault+Browser+Extension#PricefxAuto-LaunchVault(BrowserExtension)-Configuration";
+const confluenceURL = "https://pricefx.atlassian.net/wiki/spaces/KB/pages/61898838/Pricefx+Auto-Launch+Vault+Browser+Extension";
 const resetButton = document.querySelector('button.reset');
 const submitButton = document.querySelector('button.submit');
 const addButton = document.querySelector('button.add');
@@ -26,7 +26,7 @@ toggleJsonButton.addEventListener('click', () => toggleJson());
 loadJson.addEventListener('click', loadFromJson);
 copyJson.addEventListener('click', copyJsonToClipboard);
 adblock.addEventListener('change', () => toggleOrSetAdblock());
-confluenceLink.addEventListener('click', () => window.open(confluenceURL));
+confluenceLink.addEventListener('mouseup', openConfluencePage);
 
 let _decryptedSessions = null;
 
@@ -44,12 +44,26 @@ function init() {
             _decryptedSessions = res._decryptedSessions;
 
         } else if (res && res._encryptedSessions) {
-            window.location = "/html//auth.html"
+            window.location = "/html/auth.html"
         }
 
         loadChanges();
     })
 }
+
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.message === "ENCRYPT_CALLBACK") {
+        if (request.success) {
+            message("success", "Configuration Saved!");
+            init();
+        } else {
+            let error = JSON.parse(request.error).message
+            message("error", error, 8000);
+            console.error(error)
+        }
+    }
+    return false
+})
 
 function toggleOrSetAdblock(set = false) {
     let checkedClass = "ant-checkbox-checked";
@@ -119,14 +133,15 @@ function saveChanges() {
         }
 
         const sessions = JSON.stringify(data);
-
         const autoLaunchSettings = {
             classic: document.getElementById('classic-uri').value.trim(),
             unity: document.getElementById('unity-uri').value.trim()
         };
 
-        sync.set({'autoLaunchUris': autoLaunchSettings});
-        sync.set({'adblock': adblock.checked});
+        sync.set({
+            autoLaunchUris: autoLaunchSettings,
+            adblock: adblock.checked
+        });
 
         let request = {
             "message": "ENCRYPT",
@@ -139,17 +154,11 @@ function saveChanges() {
             if (res && !res.success) {
                 const overwriteMasterPassword = confirm("WARNING: New password does not match previously used master password.\nWould you like to OVERWRITE the master password ?");
                 if (overwriteMasterPassword) {
-                    request.overwrite = true;
-                    sendMessage(request, (res) => {
-                        if (res && res.success) {
-                            message("success", "Configuration Saved!");
-                            init();
-                        }
+                    sendMessage({
+                        ...request,
+                        overwrite: true
                     })
                 }
-            } else if (res && res.success) {
-                message("success", "Configuration Saved!");
-                init();
             }
         });
     }
@@ -242,6 +251,7 @@ function loadFromJson() {
         message("success", "JSON config loaded", 2500, () =>
             message("warn", "You have unsaved changes!", 2500)
         );
+        window.scrollTo(0, document.body.clientHeight)
 
     } catch (e) {
         // "SyntaxError" is also thrown if JSON.parse() tries to parse invalid JSON
@@ -361,4 +371,9 @@ function getHexColor(colorStr) {
 
     document.body.removeChild(a);
     return (colors.length >= 3) ? '#' + (((1 << 24) + (colors[0] << 16) + (colors[1] << 8) + colors[2]).toString(16).substr(1)) : false;
+}
+
+function openConfluencePage(e) {
+    if (e && e.button <= 1) // 0 = Left click, 1 = Middle click
+        window.open(confluenceURL)
 }
