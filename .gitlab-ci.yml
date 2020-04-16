@@ -1,0 +1,22 @@
+image: debian:10-slim
+
+before_script:
+  - hostname
+  - whoami
+  - env
+
+stages:
+  - deploy
+
+deploy-browser-extension:
+  stage: deploy
+  artifacts:
+    paths:
+      - browser-extension
+  environment:
+    name: browser-extension
+    url: https://browser-extension.pricefx.eu/
+  when: manual
+  script:
+    - mkdir browser-extension
+    - echo "<html><body><h1>Hola</h1></body></html>" > browser-extension/index.html
