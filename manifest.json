@@ -2,7 +2,7 @@
     "manifest_version": 2,
     "name": "__MSG_extName__",
     "description": "__MSG_extDescription__",
-    "version": "2020.3.1",
+    "version": "2020.3.1.2",
     "default_locale": "en",
     "background": {
         "scripts": [
@@ -59,7 +59,7 @@
     "browser_specific_settings": {
         "gecko": {
             "id": "chrome-plugin@pricefx.com",
-            "update_url": "https://pricefx-browser-extension.netlify.com/updates.json"
+            "update_url": "https://browser-extension.pricefx.eu/updates.json"
         }
     }
 }

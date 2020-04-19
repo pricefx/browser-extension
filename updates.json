@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "chrome-plugin@pricefx.com": {
+      "updates": [
+        {
+          "version": "2020.3.0",
+          "update_link": "https://pricefx-browser-extension.netlify.com/pricefx_auto_login_vault-2020.3.0-an+fx.xpi"
+        }
+      ]
+    }
+  }
+}

@@ -1,22 +1,112 @@
-image: debian:10-slim
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" && $CI_COMMIT_TAG == null'
+
+image: node:12.16.2
 
 before_script:
   - hostname
   - whoami
   - env
+  - apt-get update -y && apt-get install -yqq jq zip unzip openssh-client
+  - export VERSION=$(cat manifest.json | jq -r .version)
 
 stages:
+  - build
+  - upload
   - deploy
+  - commit
+
+build-archive:
+  stage: build
+  artifacts:
+    paths:
+      - build
+  script:
+    - ls
+    - mkdir build/
+    - zip -r build/${VERSION}.zip * --exclude package-lock.json *.sh *.zip *.iml *.md build/\* node_modules/\*
+    - ls build/
+
+publish-chrome:
+  stage: upload
+  rules:
+    - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]chrome\]/i'
+      when: never
+    - when: on_success
+  environment:
+    name: browser-extension
+  script:
+    - echo "+++ TODO Chrome stage +++"
+
+sign-firefox:
+  stage: upload
+  rules:
+    - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]firefox\]/i'
+      when: never
+    - when: on_success
+  artifacts:
+    paths:
+      - signed
+  environment:
+    name: browser-extension
+  script:
+    - npm i --global web-ext
+    - mkdir build/unzipped/
+    - unzip build/${VERSION}.zip -d build/unzipped
+    - mkdir signed/
+    - web-ext sign --source-dir=build/unzipped/ --artifacts-dir=signed/ --id="chrome-plugin@pricefx.com" --channel=unlisted --api-key=$FIREFOX_WEB_EXT_API_KEY --api-secret=$FIREFOX_WEB_EXT_API_SECRET
+    - ls
+    - ls build/
+    - ls build/unzipped
+    - ls signed/
 
 deploy-browser-extension:
   stage: deploy
+  rules:
+    - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]firefox\]/i'
+      when: never
+    - when: on_success
+  needs: ["sign-firefox"]
   artifacts:
     paths:
       - browser-extension
   environment:
     name: browser-extension
     url: https://browser-extension.pricefx.eu/
-  when: manual
   script:
+    - ls
+    - jq ".addons[\"chrome-plugin@pricefx.com\"].updates += [{\"version\":\"${VERSION}\",\"update_link\":\"https://browser-extension.pricefx.eu/pricefx_auto_login_vault-${VERSION}.xpi\"}]" updates.json > updates.json.tmp && cp updates.json.tmp updates.json
     - mkdir browser-extension
-    - echo "<html><body><h1>Hola</h1></body></html>" > browser-extension/index.html
+    - cp updates.json browser-extension/updates.json
+    - cp signed/pricefx_auto_login_vault-${VERSION}-an+fx.xpi browser-extension/pricefx_auto_login_vault-${VERSION}.xpi
+    - cp signed/pricefx_auto_login_vault-${VERSION}-an+fx.xpi browser-extension/pricefx_auto_login_vault-latest.xpi
+
+commit-update-json:
+  stage: commit
+  rules:
+    - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]firefox\]/i'
+      when: never
+    - when: on_success
+  needs: ["deploy-browser-extension"]
+  script:
+    - ls browser-extension/
+    - eval $(ssh-agent -s)
+    - echo "$CI_RUNNER_PRIVATE_DEPLOY_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo -e "Host pricefx666\nStrictHostKeyChecking no\nHostName gitlab.pricefx.eu\nUser git\nPort 666" >> ~/.ssh/config
+    - echo -e "$CI_RUNNER_PRIVATE_DEPLOY_KEY" >> ~/.ssh/id_ed25519
+    - echo -e "IdentityFile ~/.ssh/id_ed25519" >> ~/.ssh/config
+    - git config user.name "gitlab ci runner"
+    - git config user.email "chrome-plugin@pricefx.com"
+    - git checkout $CI_COMMIT_BRANCH
+    - git reset --hard origin/$CI_COMMIT_BRANCH
+#    - git tag $VERSION -f
+#    - git push git@pricefx666:tools/browser-extension.git $VERSION
+    - cp browser-extension/updates.json ./updates.json
+    - git diff
+    - git add updates.json
+    - git commit -m "update updates.json [skip ci]"
+    - git config --global http.sslVerify false
+    - git push git@pricefx666:tools/browser-extension.git
