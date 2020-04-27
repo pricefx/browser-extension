@@ -82,7 +82,9 @@ async function doLogin(username, partition, password, colour) {
     let json = await response.json();
 
     if (json && json.response && !json.response.errors) {
-        let csrfToken = json.response.csrfToken ? json.response.csrfToken.split("").reverse().join("") + "a" : null
+        let csrfToken = json.response.csrfToken
+            ? json.response.csrfToken.split("").reverse().join("") + "a"
+            : null
         let auth = {
             authenticated: {
                 authenticator: "authenticator:pricefx",
@@ -104,7 +106,7 @@ async function doLogin(username, partition, password, colour) {
 
         sessionStorage.setItem("pfx_partition", partition);
 
-        let urlWithoutHash = location.protocol + '//' + location.host + location.pathname
+        let urlWithoutHash = location.protocol + '//' + location.host + location.pathname + location.search
         sendMessage({message: "RELOAD_TAB", url: urlWithoutHash}, () => {
             if (colour) {
                 sessionStorage.setItem("environmentColour", colour);
