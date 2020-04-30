@@ -512,7 +512,6 @@ textarea {
 .checkbox {
     display: flex;
     align-items: flex-end;
-    width: 100px;
 }
 
 .tooltip {
