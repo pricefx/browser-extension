@@ -39,7 +39,8 @@
                 "https://*.pricefx.com/app/*",
                 "https://*.pricefx.eu/unity/*",
                 "https://*.pricefx.com/unity/*",
-                "*://*/sfdc/"
+                "*://*/sfdc/",
+                "http://localhost/*"
             ],
             "js": [
                 "js/content-script.js",

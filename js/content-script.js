@@ -134,7 +134,7 @@ function checkLoginPage() {
             sendMessage({"message": "GET_SESSIONS"}, (res) => {
                 if (res && res._decryptedSessions) {
                     _decryptedSessions = res._decryptedSessions;
-                    let contextSessions = filterByDomain(window.location.hostname, JSON.parse(_decryptedSessions));
+                    let contextSessions = filterByDomain(window.location.host, JSON.parse(_decryptedSessions));
                     if (contextSessions && contextSessions.length) {
                         sendMessage({message: "UPDATE_BADGE", number: contextSessions.length})
                     }
@@ -209,7 +209,7 @@ function addListener() {
                 localStorage.setItem("pfx_auth_session", "");
 
             } else if (request.message === "ECHO") {
-                sendResponse({echo: isLoginPage, domain: window.location.hostname})
+                sendResponse({echo: isLoginPage, domain: window.location.host})
             }
         }
     );

@@ -8,8 +8,11 @@ function groupByUrl(xs) {
 }
 
 function removeProtocol(url) {
-    const protocol = "https://";
-    return url.includes(protocol) ? url.slice(protocol.length) : url;
+    const protocols = ["https://", "http://"];
+    for (let protocol of protocols) {
+        url = url.includes(protocol) ? url.slice(protocol.length) : url
+    }
+    return url
 }
 
 function removeTrailingSlash(url) {
@@ -38,7 +41,7 @@ function filterByDomain(tabHostname, sessions) {
             if (savedUrl.test(tabHostname)) {
                 partialWildcardSessions.push(session);
             }
-        } else if (savedUrl === tabHostname) { //non wildcard URLs
+        } else if (tabHostname.indexOf(savedUrl) === 0) { //non wildcard URLs
             matchedSessions.push(session);
         }
     }

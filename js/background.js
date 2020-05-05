@@ -66,19 +66,13 @@ onMessage.addListener((request, sender, sendResponse) => {
             if (tempData.url === "*")
                 tempData.url = prompt("Enter Url:");
 
-            let isfullUrl = ["priceFxWeb", "classic", "app", "unity"].some(string => tempData.url.includes(string));
-
-            if (isfullUrl) {
-                create({url: tempData.url});
-            } else {
-                let fullUrl = formatURL(tempData.url)
-                let uri = request.ui === "classic" ? classicUriValue : unityUriValue
-                create({url: fullUrl + uri}, tab => {
-                    if (tab) {
-                        data[tab.id] = tempData
-                    }
-                })
-            }
+            let fullUrl = formatURL(tempData.url)
+            let uri = request.ui === "classic" ? tempData.classicUri || classicUriValue : tempData.unityUri || unityUriValue
+            create({url: fullUrl + uri}, tab => {
+                if (tab) {
+                    data[tab.id] = tempData
+                }
+            })
 
         } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
             if (clearSession) {
@@ -308,7 +302,7 @@ function chunkObject(keyName, objectToStore, chunkSize) {
 }
 
 function decompressFromArray(sessions) {
-    const mapping = ["url", "partition", "username", "password", "colour"]
+    const mapping = ["url", "partition", "username", "password", "colour", "classicUri", "unityUri"]
     let returnAsString = typeof sessions === "string"
     if (returnAsString)
         sessions = JSON.parse(sessions)
@@ -316,7 +310,7 @@ function decompressFromArray(sessions) {
     if (sessions[0] instanceof Array)
         sessions = sessions.map(session => {
             let obj = {};
-            mapping.forEach((key, i) => obj[key] = session[i]);
+            mapping.forEach((key, i) => obj[key] = session[i] || "");
             return obj
         })
 
