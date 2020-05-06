@@ -149,42 +149,57 @@ function validatePassword() {
     return password;
 }
 
+function dataFromRow(row, dupeCheck = []) {
+        let rowData = {};
+
+        for (let cell of row.cells) {
+            let inputElement = cell.children[0];
+            if (inputElement && inputElement.nodeName === "INPUT") {
+                rowData[cell.children[0].name] = cell.children[0].value;
+            }
+        }
+        if (rowData.classicUri === "" && rowData.unityUri === "") {
+            delete rowData.classicUri
+            delete rowData.unityUri
+        }
+
+        if (Object.keys(rowData).length > 0) {
+            //if url + partition + username are empty -> omit row
+            if (rowData.url !== "" || rowData.partition !== "" || rowData.username !== "") {
+                const sessionKey = rowData.url + rowData.partition + rowData.username;
+
+                let result = {
+                    rowData
+                }
+
+                if (dupeCheck.indexOf(sessionKey) < 0) {
+                    result.dupeCheck = rowData.url + rowData.partition + rowData.username
+                }
+
+                return result
+            }
+        }
+
+}
+
 function saveChanges() {
     const password = validatePassword();
     if (password) {
         const tbody = document.getElementById('session-data-body');
-        let dupeCheck = [];
+        let duplicatesList = [];
         let data = [];
 
         for (let row of tbody.rows) {
-            let rowData = {};
-
-            for (let cell of row.cells) {
-                let inputElement = cell.children[0];
-                if (inputElement && inputElement.nodeName === "INPUT") {
-                    rowData[cell.children[0].name] = cell.children[0].value;
-                }
-            }
-            if (rowData.classicUri === "" && rowData.unityUri === "") {
-                delete rowData.classicUri
-                delete rowData.unityUri
-            }
-
-            if (Object.keys(rowData).length > 0) {
-                //if url + partition + username are empty -> omit row
-                if (rowData.url !== "" || rowData.partition !== "" || rowData.username !== "") {
-                    const sessionKey = rowData.url + rowData.partition + rowData.username;
-
-                    if (dupeCheck.indexOf(sessionKey) >= 0) {
-                        message("error", `Error, Duplicate entries for [${rowData.url}] [${rowData.partition}] [${rowData.username}]`, 8000)
-                        return null;
-                    }
-                    dupeCheck.push(rowData.url + rowData.partition + rowData.username)
-                    data.push(rowData);
-                }
+            const {rowData, dupeCheck} = dataFromRow(row, duplicatesList)
+            if (!dupeCheck) {
+                message("error", `Error, Duplicate entries for [${rowData.url}] [${rowData.partition}] [${rowData.username}]`, 8000)
+                return
+            } else {
+                duplicatesList.push(dupeCheck)
+                data.push(rowData)
             }
         }
-        console.log("data:", data)
+
         const sessions = JSON.stringify(data);
         const autoLaunchSettings = {
             classic: document.getElementById('classic-uri').value.trim(),
@@ -384,7 +399,6 @@ function clearJsonTextarea() {
 
 function addRow(rowData, index) {
     const {url, partition, username, password, colour, classicUri, unityUri} = rowData;
-    let rowID = `row-${index}`;
     let deleteButtonID = `delete-button-${index}`;
     let copyButtonID = `copy-button-${index}`;
 
@@ -399,7 +413,7 @@ function addRow(rowData, index) {
     const cell8 = row.insertCell(7);
     const cell9 = row.insertCell(8);
 
-    row.id = rowID;
+    row.id = `row-${index}`;
     row.className = "settingsRow";
     cell1.innerHTML = `<input class="ant-input row-cell" name="url" value="${url || ""}"/>`;
     cell2.innerHTML = `<input class="ant-input row-cell input-120" name="partition" value="${partition || ""}"/>`;
@@ -428,8 +442,8 @@ function addRow(rowData, index) {
 
     }
 
-    document.getElementById(deleteButtonID).addEventListener("click", () => removeElement(rowID));
-    document.getElementById(copyButtonID).addEventListener("click", () => duplicateElement(rowData));
+    document.getElementById(deleteButtonID).addEventListener("click", () => removeElement(row.id));
+    document.getElementById(copyButtonID).addEventListener("click", () => duplicateElement(row.id));
     return cell1;
 }
 
@@ -438,8 +452,9 @@ function removeElement(elementId) {
     element.parentNode.removeChild(element);
 }
 
-function duplicateElement(data) {
-    addRow(data, getIndexAfterLastRow());
+function duplicateElement(rowId) {
+    const {rowData} = dataFromRow(document.getElementById(rowId))
+    addRow(rowData, getIndexAfterLastRow());
 }
 
 function getIndexAfterLastRow() {
