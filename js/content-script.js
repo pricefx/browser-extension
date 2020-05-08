@@ -198,21 +198,19 @@ function applyEnvironmentColour(count = 0) {
 }
 
 function addListener() {
-    onMessage.addListener(
-        function (request, sender, sendResponse) {
-            if (request.message === "DO_LOGIN") {
-                const {partition, username, password, colour} = request;
-                doLogin(username, partition, password, colour);
-                sendResponse({done: true})
+    onMessage.addListener((request, sender, sendResponse) => {
+        if (request.message === "DO_LOGIN") {
+            const {partition, username, password, colour} = request;
+            doLogin(username, partition, password, colour);
+            sendResponse({done: true})
 
-            } else if (request.message === "CLEAR_PFX_SESSION") {
-                localStorage.setItem("pfx_auth_session", "");
+        } else if (request.message === "CLEAR_PFX_SESSION") {
+            localStorage.setItem("pfx_auth_session", "");
 
-            } else if (request.message === "ECHO") {
-                sendResponse({echo: isLoginPage, domain: window.location.host})
-            }
+        } else if (request.message === "ECHO") {
+            sendResponse({echo: isLoginPage, domain: window.location.host})
         }
-    );
+    });
 
     // notify background.js that content-script running
     sendMessage({"message": "CONTENT_SCRIPT_RUNNING"})
