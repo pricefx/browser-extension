@@ -37,7 +37,8 @@ publish-chrome:
   environment:
     name: browser-extension
   script:
-    - echo "+++ TODO Chrome stage +++"
+    - npm i -g chrome-webstore-upload-cli
+    - webstore upload --source build/${VERSION}.zip --extension-id $CHROME_APP_ID --client-id $CHROME_CLIENT_ID --client-secret $CHROME_CLIENT_SECRET --refresh-token $CHROME_REFRESH_TOKEN --auto-publish
 
 sign-firefox:
   stage: upload
