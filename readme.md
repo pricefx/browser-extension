@@ -10,4 +10,4 @@ Features:
 ---
 ### Installation, Configuration & Usage
 
-https://pricefx.atlassian.net/wiki/spaces/LEARN/pages/61898838/Pricefx+Auto-Launch+Vault+Browser+Extension
+https://pricefx.atlassian.net/wiki/spaces/KB/pages/61898838/Pricefx+Auto-Launch+Vault+Browser+Extension

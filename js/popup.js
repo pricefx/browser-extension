@@ -1,9 +1,10 @@
 const {sendMessage} = chrome.runtime;
+
+const deauth = document.getElementById("deauth");
 let unityUri = "/app/#/login";
 let classicUri = "/classic/priceFxWeb.html";
 let _decryptedSessions = null;
-const deauth = document.getElementById("deauth");
-
+let multiLaunch = false
 
 init();
 
@@ -20,9 +21,7 @@ function init() {
         } else if (res && res._encryptedSessions) {
             window.location = "/html/auth.html"
         }
-
     })
-
 }
 
 function addListeners() {
@@ -34,6 +33,11 @@ function addListeners() {
             }
         })
     });
+    window.addEventListener("keyup", event => {
+        if (multiLaunch && event.key === "Control" || event.key === "Meta") {
+            window.close()
+        }
+    })
 }
 
 function draw() {
@@ -103,12 +107,38 @@ function drawAutoLoginLinks(sessions) {
         const ui = button.classList.contains("classic-button") ? "classic" : "unity";
         const data = button.getAttribute("data");
 
-        button.addEventListener("click", () => {
+        button.addEventListener("click", e => {
+            const { shiftKey, ctrlKey, metaKey } = e
+            const event = {
+                shiftKey,
+                ctrlKey,
+                metaKey
+            }
+            multiLaunch = ctrlKey
             sendMessage({
                 "message": "LAUNCH_NEW_WINDOW",
                 data,
-                ui
-            }, () => window.close());
+                ui,
+                event
+            }, () => {
+                if (!e.ctrlKey && !e.metaKey)
+                    window.close()
+            });
+        })
+
+        button.addEventListener("mousedown", e => {
+            e.preventDefault()
+            if (e.button === 1) {
+                const event = {
+                    ctrlKey: true
+                }
+                sendMessage({
+                    "message": "LAUNCH_NEW_WINDOW",
+                    data,
+                    ui,
+                    event
+                });
+            }
         })
     }
 }

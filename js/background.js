@@ -68,11 +68,24 @@ onMessage.addListener((request, sender, sendResponse) => {
 
             let fullUrl = formatURL(tempData.url)
             let uri = request.ui === "classic" ? tempData.classicUri || classicUriValue : tempData.unityUri || unityUriValue
-            create({url: fullUrl + uri}, tab => {
-                if (tab) {
-                    data[tab.id] = tempData
-                }
-            })
+
+            if (request.event.shiftKey)
+                chrome.extension.isAllowedIncognitoAccess(isAllowed => {
+                    if (isAllowed)
+                        chrome.windows.create({url: fullUrl + uri, incognito: request.event.shiftKey}, win => {
+                            if (win.tabs) {
+                                data[win.tabs[0].id] = tempData
+                            }
+                        })
+                    else
+                        alert("Before auto-launch into incognito/private is permitted, this extension must be granted incognito permission.")
+                })
+            else
+                create({url: fullUrl + uri, active: !request.event.ctrlKey && !request.event.metaKey}, tab => {
+                    if (tab) {
+                        data[tab.id] = tempData
+                    }
+                })
 
         } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
             if (clearSession) {
