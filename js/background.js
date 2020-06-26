@@ -66,7 +66,7 @@ onMessage.addListener((request, sender, sendResponse) => {
             if (tempData.url === "*")
                 tempData.url = prompt("Enter Url:");
 
-            let fullUrl = formatURL(tempData.url)
+            let fullUrl = addHTTPSIfNotDefined(tempData.url)
             let uri = request.ui === "classic" ? tempData.classicUri || classicUriValue : tempData.unityUri || unityUriValue
 
             if (request.event.shiftKey)
@@ -199,18 +199,17 @@ onMessage.addListener((request, sender, sendResponse) => {
     }
 );
 
-function formatURL(url) {
-    const protocol = "https://";
-    let res = url;
+function addHTTPSIfNotDefined(url) {
+    const protocols = ["https://", "http://"];
 
-    if (!url.includes(protocol))
-        res = protocol + url;
+    if (!protocols.some(protocol => url.includes(protocol)))
+        url = protocols[0] + url;
 
     // strip trailing slash
-    if (res.charAt(res.length - 1) === "/")
-        res = res.slice(0, res.length - 1);
+    if (url.charAt(url.length - 1) === "/")
+        url = url.slice(0, url.length - 1);
 
-    return res;
+    return url;
 }
 
 async function encryptAndSave(string, secret) {
