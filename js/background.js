@@ -66,19 +66,26 @@ onMessage.addListener((request, sender, sendResponse) => {
             if (tempData.url === "*")
                 tempData.url = prompt("Enter Url:");
 
-            let isfullUrl = ["priceFxWeb", "classic", "app", "unity"].some(string => tempData.url.includes(string));
+            let fullUrl = addHTTPSIfNotDefined(tempData.url)
+            let uri = request.ui === "classic" ? tempData.classicUri || classicUriValue : tempData.unityUri || unityUriValue
 
-            if (isfullUrl) {
-                create({url: tempData.url});
-            } else {
-                let fullUrl = formatURL(tempData.url)
-                let uri = request.ui === "classic" ? classicUriValue : unityUriValue
-                create({url: fullUrl + uri}, tab => {
+            if (request.event.shiftKey)
+                chrome.extension.isAllowedIncognitoAccess(isAllowed => {
+                    if (isAllowed)
+                        chrome.windows.create({url: fullUrl + uri, incognito: request.event.shiftKey}, win => {
+                            if (win.tabs) {
+                                data[win.tabs[0].id] = tempData
+                            }
+                        })
+                    else
+                        alert("Before auto-launch into incognito/private is permitted, this extension must be granted incognito permission.")
+                })
+            else
+                create({url: fullUrl + uri, active: !request.event.ctrlKey && !request.event.metaKey}, tab => {
                     if (tab) {
                         data[tab.id] = tempData
                     }
                 })
-            }
 
         } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
             if (clearSession) {
@@ -192,18 +199,17 @@ onMessage.addListener((request, sender, sendResponse) => {
     }
 );
 
-function formatURL(url) {
-    const protocol = "https://";
-    let res = url;
+function addHTTPSIfNotDefined(url) {
+    const protocols = ["https://", "http://"];
 
-    if (!url.includes(protocol))
-        res = protocol + url;
+    if (!protocols.some(protocol => url.includes(protocol)))
+        url = protocols[0] + url;
 
     // strip trailing slash
-    if (res.charAt(res.length - 1) === "/")
-        res = res.slice(0, res.length - 1);
+    if (url.charAt(url.length - 1) === "/")
+        url = url.slice(0, url.length - 1);
 
-    return res;
+    return url;
 }
 
 async function encryptAndSave(string, secret) {
@@ -308,7 +314,7 @@ function chunkObject(keyName, objectToStore, chunkSize) {
 }
 
 function decompressFromArray(sessions) {
-    const mapping = ["url", "partition", "username", "password", "colour"]
+    const mapping = ["url", "partition", "username", "password", "colour", "classicUri", "unityUri"]
     let returnAsString = typeof sessions === "string"
     if (returnAsString)
         sessions = JSON.parse(sessions)
@@ -316,7 +322,7 @@ function decompressFromArray(sessions) {
     if (sessions[0] instanceof Array)
         sessions = sessions.map(session => {
             let obj = {};
-            mapping.forEach((key, i) => obj[key] = session[i]);
+            mapping.forEach((key, i) => obj[key] = session[i] || "");
             return obj
         })
 

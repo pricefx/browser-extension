@@ -37,7 +37,8 @@ publish-chrome:
   environment:
     name: browser-extension
   script:
-    - echo "+++ TODO Chrome stage +++"
+    - npm i -g chrome-webstore-upload-cli
+    - webstore upload --source build/${VERSION}.zip --extension-id $CHROME_APP_ID --client-id $CHROME_CLIENT_ID --client-secret $CHROME_CLIENT_SECRET --refresh-token $CHROME_REFRESH_TOKEN --auto-publish
 
 sign-firefox:
   stage: upload
@@ -102,8 +103,8 @@ commit-update-json:
     - git config user.email "chrome-plugin@pricefx.com"
     - git checkout $CI_COMMIT_BRANCH
     - git reset --hard origin/$CI_COMMIT_BRANCH
-#    - git tag $VERSION -f
-#    - git push git@pricefx666:tools/browser-extension.git $VERSION
+    - git tag $VERSION -f
+    - git push git@pricefx666:tools/browser-extension.git $VERSION
     - cp browser-extension/updates.json ./updates.json
     - git diff
     - git add updates.json
