@@ -45,6 +45,7 @@ let _decryptedSessions = null;
 init();
 
 function init() {
+    displayVersion(document.getElementById("version"))
     pw1.value = "";
     pw2.value = "";
     if ("activeElement" in document) {
@@ -110,7 +111,6 @@ function toggleOrSetIndividualUris(set = false) {
             _decryptedSessions = JSON.stringify(sessionObj)
             textarea.value = JSON.stringify(sessionObj, null, 2)
             loadChanges(false)
-            console.log("sessionObj:", sessionObj)
         }
         setColumnHeaders(["Copy", "Delete", "", ""])
     }
@@ -158,22 +158,18 @@ function dataFromRow(row, dupeCheck = []) {
                 rowData[cell.children[0].name] = cell.children[0].value;
             }
         }
-        if (rowData.classicUri === "" && rowData.unityUri === "") {
-            delete rowData.classicUri
-            delete rowData.unityUri
-        }
 
         if (Object.keys(rowData).length > 0) {
             //if url + partition + username are empty -> omit row
             if (rowData.url !== "" || rowData.partition !== "" || rowData.username !== "") {
-                const sessionKey = rowData.url + rowData.partition + rowData.username;
+                const sessionKey = rowData.url + rowData.partition + rowData.username + (rowData.classicUri || "classicIsEmpty") + (rowData.unityUri || "unityIsEmpty");
 
                 let result = {
                     rowData
                 }
 
                 if (dupeCheck.indexOf(sessionKey) < 0) {
-                    result.dupeCheck = rowData.url + rowData.partition + rowData.username
+                    result.dupeCheck = sessionKey
                 }
 
                 return result

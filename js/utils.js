@@ -1,9 +1,10 @@
-function groupByUrl(xs) {
+function groupByUrl(rows, filter) {
     const key = "url";
-    return xs.reduce(function (rv, x) {
-        const domain = extractHostname(x[key]);
-        (rv[domain] = rv[domain] || []).push(x);
-        return rv;
+    return rows.reduce((grouped, row) => {
+        const domain = extractHostname(row[key]);
+        if (!filter || row[key].toLowerCase().includes(filter.toLowerCase()) || row.partition.toLowerCase().includes(filter.toLowerCase()))
+            (grouped[domain] = grouped[domain] || []).push(row)
+        return grouped;
     }, {});
 }
 
@@ -47,4 +48,9 @@ function filterByDomain(tabHostname, sessions) {
     }
     return wildcardSessions.concat(partialWildcardSessions.concat(matchedSessions))
 
+}
+
+function displayVersion(element) {
+    const manifestData = chrome.runtime.getManifest();
+    element.innerHTML = manifestData.version
 }

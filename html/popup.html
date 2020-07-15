@@ -3,6 +3,27 @@
 <head>
     <meta charset="utf-8"/>
     <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* width */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        /* Track */
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        /* Handle */
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+        }
+
+        /* Handle on hover */
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
 </head>
 <body class="popup">
     <div class="flex-container">
@@ -20,7 +41,11 @@
             </a>
         </div>
         <div style="flex-grow: 8">
-            <img src="/images/pricefx_logo_black_transparent_93x39.png" alt="full logo">
+            <div id="filter-input-div"
+                 style="display: flex;  padding: 0 12px 4px 12px; align-items: center; justify-content: center;">
+                <input class="ant-input" placeholder="🔍 Search" type="text" id="filter-input" autofocus/>
+            </div>
+            <div id="version"></div>
         </div>
         <div style="flex-grow: 1">
             <a href="options.html" target="_blank" class="svg" style="width: 24px; height: 24px">
@@ -46,7 +71,7 @@
         </div>
     </div>
 
-    <script src="/js/popup.js"></script>
     <script src="/js/utils.js"></script>
+    <script src="/js/popup.js"></script>
 </body>
 </html>
