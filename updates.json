@@ -13,6 +13,10 @@
         {
           "version": "2020.4.0",
           "update_link": "https://browser-extension.pricefx.eu/pricefx_auto_login_vault-2020.4.0.xpi"
+        },
+        {
+          "version": "2020.5.0",
+          "update_link": "https://browser-extension.pricefx.eu/pricefx_auto_login_vault-2020.5.0.xpi"
         }
       ]
     }
