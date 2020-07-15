@@ -3,6 +3,7 @@ body {
     font-family: sans-serif;
     margin: 0;
     background: #f6f8f9;
+    font-size: 14px;
 }
 
 body.popup {
@@ -447,7 +448,7 @@ textarea {
 
 .container {
     margin: auto;
-    padding: 10px;
+    padding: 0 10px 10px 10px;
 }
 
 .auto-launch-button {
@@ -501,7 +502,6 @@ textarea {
     margin-bottom: 24px;
     border-radius: 4px;
     min-width: 250px;
-    /*margin-top: 24px;*/
 }
 
 .mtb12 {
@@ -601,4 +601,19 @@ textarea {
 
 #svg-lock {
     display: none;
+}
+
+#version {
+    font-size: 0.8em;
+    color: #c0c1c1
+}
+
+::placeholder {
+    color: rgba(0, 0, 0, 0.4);
+}
+
+@-moz-document url-prefix() {
+    ::placeholder {
+        color: rgba(0, 0, 0, 1);
+    }
 }

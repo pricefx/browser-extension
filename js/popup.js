@@ -1,22 +1,27 @@
 const {sendMessage} = chrome.runtime;
 
 const deauth = document.getElementById("deauth");
+const filterInput = document.getElementById("filter-input");
 let unityUri = "/app/#/login";
 let classicUri = "/classic/priceFxWeb.html";
 let _decryptedSessions = null;
 let multiLaunch = false
+let sessionObj
+let contextSessions
 
 init();
 
 function init() {
     addListeners();
+    displayVersion(document.getElementById("version"))
 
     sendMessage({"message": "GET_SESSIONS"}, (res) => {
         if (res && res._decryptedSessions) {
             _decryptedSessions = res._decryptedSessions;
-
             draw();
             checkPfxContext();
+            filterInput.focus()
+            setPopupWidth()
 
         } else if (res && res._encryptedSessions) {
             window.location = "/html/auth.html"
@@ -38,15 +43,19 @@ function addListeners() {
             window.close()
         }
     })
+    filterInput.addEventListener("input", () => {
+        draw(filterInput.value)
+        drawContextLoginLinks(filterLogins(contextSessions, filterInput.value))
+    })
 }
 
-function draw() {
+function draw(filter) {
     if (_decryptedSessions) {
-        const sessionObj = JSON.parse(_decryptedSessions);
+        sessionObj = sessionObj || JSON.parse(_decryptedSessions);
         if (sessionObj.length > 0) {
             document.getElementById("no-options").classList.add("hidden");
             document.getElementById("options").classList.remove("hidden");
-            drawAutoLoginLinks(sessionObj);
+            drawAutoLoginLinks(sessionObj, filter);
         }
     } else {
         document.getElementById("deauth-div").style = "min-width: 24px";
@@ -64,10 +73,11 @@ function sortKeys(settingsMap) {
     return ordered;
 }
 
-function drawAutoLoginLinks(sessions) {
-    let groupedSessions = groupByUrl(sessions);
+function drawAutoLoginLinks(sessions, filter) {
+    let groupedSessions = groupByUrl(sessions, filter);
     groupedSessions = sortKeys(groupedSessions);
     let tableBody = document.getElementById("auto-launch-table-body");
+    tableBody.innerHTML = ""
 
     let firstDomainLabel = true;
     for (const key in groupedSessions) {
@@ -84,7 +94,7 @@ function drawAutoLoginLinks(sessions) {
             firstDomainLabel = false;
 
             for (const setting of groupedSessions[key]) {
-                const {partition, username, colour} = setting;
+                const {partition, username, colour, classicUri, unityUri} = setting;
                 const row = tableBody.insertRow();
                 const cell1 = row.insertCell(0);
                 const cell2 = row.insertCell(1);
@@ -93,12 +103,23 @@ function drawAutoLoginLinks(sessions) {
                 let data = btoa(JSON.stringify(setting));
 
                 let classicButton = `<button type="image" class="button classic-button auto-launch-button" data="${data}" src="classic_32.png" style="color: #4677A1;padding: 4px 4px">Classic</button>`;
-                cell1.appendChild(stringToElement(classicButton)[0]);
+                let classicButtonElement = stringToElement(classicButton)
+                cell1.appendChild(classicButtonElement)
+
                 let unityButton = `<button type="image" class="button unity-button auto-launch-button" data="${data}" src="unity_32.png" style="color: #47b8e6;padding: 4px 8px">Unity</button>`;
-                cell2.appendChild(stringToElement(unityButton)[0]);
-                cell3.textContent = partition + " / " + username;
+                let unityButtonElement = stringToElement(unityButton)
+                cell2.appendChild(unityButtonElement);
+
+                cell3.textContent = partition + " / " + username
                 cell3.className = "auto-launch-label";
                 cell3.style.backgroundImage = `linear-gradient(to top, ${colour}66 34%, transparent 34%, transparent 100%`;
+
+                if (classicUri) {
+                    showUriLabel(classicButtonElement, cell3, classicUri)
+                }
+                if (unityUri) {
+                    showUriLabel(unityButtonElement, cell3, unityUri)
+                }
             }
         }
     }
@@ -148,9 +169,10 @@ function checkPfxContext() {
         chrome.tabs.sendMessage(tabs[0].id, {"message": "ECHO"}, res => {
             if (!chrome.runtime.lastError) {
                 if (res && res.echo && _decryptedSessions) {
-                    let contextSessions = filterByDomain(res.domain, JSON.parse(_decryptedSessions));
-                    if (contextSessions && contextSessions.length > 0)
+                    contextSessions = filterByDomain(res.domain, JSON.parse(_decryptedSessions));
+                    if (contextSessions?.length > 0) {
                         drawContextLoginLinks(contextSessions);
+                    }
                 }
             }
         });
@@ -169,7 +191,7 @@ function drawContextLoginLinks(sessions) {
 
         cell1.colSpan = 2;
         let contextLoginButton = `<button class="button auto-launch-button context-login-button" data="${data}">Login</button>`;
-        cell1.appendChild(stringToElement(contextLoginButton)[0]);
+        cell1.appendChild(stringToElement(contextLoginButton));
         cell1.className = "domain-row";
         cell1.style.textAlign = "center";
 
@@ -203,5 +225,32 @@ function drawContextLoginLinks(sessions) {
 function stringToElement(string) {
     const parser = new DOMParser();
     const parsed = parser.parseFromString(string, "text/html");
-    return parsed.getElementsByTagName("body");
+    return parsed.getElementsByTagName("body")[0];
+}
+
+function setPopupWidth() {
+    setTimeout(() => {
+        let width = document.body.clientWidth
+        document.body.style.width = width + "px"
+    }, 500)
+}
+
+function filterLogins(sessions, filter) {
+    if (filter) {
+        sessions = sessions.filter(session =>
+            session.url.toLowerCase().includes(filter.toLowerCase()) || session.partition.toLowerCase().includes(filter.toLowerCase())
+        )
+    }
+    return sessions
+}
+
+function showUriLabel(element, labelElement, hoverText) {
+    let label = labelElement.textContent
+    element.addEventListener("mouseover", () => {
+        labelElement.textContent = hoverText
+    })
+    element.addEventListener("mouseout", () => {
+        labelElement.textContent = label
+
+    })
 }

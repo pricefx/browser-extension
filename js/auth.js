@@ -12,6 +12,12 @@ window.addEventListener('keypress', function (e) {
     }
 });
 
+init()
+
+function init() {
+    displayVersion(document.getElementById("version"))
+}
+
 function message(msg) {
     var message = document.querySelector('.message');
     setTimeout(function () {
