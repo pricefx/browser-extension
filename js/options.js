@@ -1,12 +1,10 @@
 const {sync} = chrome.storage;
-const {sendMessage} = chrome.runtime;
+const {sendMessage, onMessage} = chrome.runtime;
 
 const confluenceURL = "https://pricefx.atlassian.net/wiki/spaces/KB/pages/61898838/Pricefx+Auto-Launch+Vault+Browser+Extension";
 const resetButton = document.querySelector('button.reset');
 const submitButton = document.querySelector('button.submit');
 const addButton = document.querySelector('button.add');
-const toggleJsonButton = document.querySelector('button.json');
-const toggleConfigButton = document.querySelector('button.advanced');
 const tableBody = document.getElementById('session-data-body');
 const textarea = document.querySelector('textarea');
 const loadJson = document.querySelector('button#load-json');
@@ -20,27 +18,32 @@ const individualUris = document.getElementById('individual-uris');
 const classicUriInput = document.getElementById('classic-uri');
 const unityUriInput = document.getElementById('unity-uri');
 const confluenceLink = document.getElementById('confluence-link');
-const extraOptions = document.getElementById('extra-options');
+const sideNavLinks = document.getElementsByClassName("sidenav-link")
+const jsonTable = document.getElementById("json-data")
+const partitionsTable = document.getElementById("partitions-table")
+const saveForm = document.getElementById("save-form")
+const uriOptions = document.getElementById("uri-options")
+const options = document.getElementById("options-div")
+const confirmPassword = document.getElementById("password-input-confirm")
 
 const checkedClass = "ant-checkbox-checked";
-const advancedConfigText = "Extra Options"
-let expandIcon = '<svg viewBox=\"64 64 896 896\" focusable=\"false\" class=\"\" data-icon=\"up\" width=\"1em\" height=\"1em\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M890.5 755.3L537.9 269.2c-12.8-17.6-39-17.6-51.7 0L133.5 755.3A8 8 0 00140 768h75c5.1 0 9.9-2.5 12.9-6.6L512 369.8l284.1 391.6c3 4.1 7.8 6.6 12.9 6.6h75c6.5 0 10.3-7.4 6.5-12.7z\"></path></svg>\n'
-let collapseIcon = '<svg viewBox="64 64 896 896" focusable="false" class="" data-icon="down" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z"></path></svg>'
-
-toggleConfigButton.innerHTML = advancedConfigText + " " + expandIcon
 
 submitButton.addEventListener('click', saveChanges);
 resetButton.addEventListener('click', reset);
 addButton.addEventListener('click', add);
-toggleJsonButton.addEventListener('click', () => toggleJson());
-toggleConfigButton.addEventListener('click', () => toggleConfig());
 loadJson.addEventListener('click', loadFromJson);
 copyJson.addEventListener('click', copyJsonToClipboard);
 adblock.addEventListener('change', () => toggleOrSetAdblock());
 individualUris.addEventListener('change', () => toggleOrSetIndividualUris());
 confluenceLink.addEventListener('mouseup', openConfluencePage);
+for (let link of sideNavLinks) {
+    link.addEventListener('click', handleOptionLink)
+}
 
 let _decryptedSessions = null;
+let mustConfirmPassword = false
+const storageMax = sync.QUOTA_BYTES ? sync.QUOTA_BYTES - 2400 : 100000
+const chunkSize = (sync.QUOTA_BYTES_PER_ITEM || 8192 ) / 2
 
 init();
 
@@ -62,9 +65,65 @@ function init() {
 
         loadChanges();
     })
+
+    let windowHash = window.location.hash.replace("#", "") || "partitions"
+    let link = [...sideNavLinks].find(x => x.name === windowHash)
+    link.classList.add("active-option-link")
+    doLinkAction(windowHash)
+    updateSpacedUsed()
 }
 
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+function updateSpacedUsed() {
+    sync.getBytesInUse(null, data => {
+        if (data !== undefined && data !== null) {
+            let percentUsed = (data / storageMax * 100).toFixed(1) + "%"
+            document.getElementById("barStatus").style.width = percentUsed
+            document.getElementById("storage-usage-text").innerText = " " + percentUsed
+        }
+    })
+}
+
+function handleOptionLink(e) {
+    for (let link of sideNavLinks) {
+        link.classList.remove("active-option-link")
+    }
+    e.target.classList.add("active-option-link")
+    doLinkAction(e.target.name)
+}
+
+function doLinkAction(link) {
+    const partitonElements = [partitionsTable, saveForm, uriOptions]
+    switch(link.toLowerCase()) {
+        case "partitions":
+            hideElements([jsonTable, options])
+            showElements(partitonElements)
+            break;
+        case "json":
+            showElements([jsonTable])
+            hideElements([...partitonElements, options])
+            break;
+        case "options":
+            hideElements([jsonTable])
+            hideElements(partitonElements)
+            showElements([options])
+            break;
+        default:
+    }
+}
+
+function showElements(e) {
+    for (let i of e) {
+        i.classList.remove("hidden")
+    }
+}
+
+function hideElements(e) {
+    for (let i of e) {
+        i.classList.add("hidden")
+    }
+}
+
+onMessage.addListener((request, sender, sendResponse) => {
     if (request.message === "ENCRYPT_CALLBACK") {
         if (request.success) {
             message("success", "Configuration Saved!");
@@ -83,6 +142,9 @@ function toggleOrSetAdblock(set = false) {
         adblock.parentElement.classList.add(checkedClass)
     } else {
         adblock.parentElement.classList.remove(checkedClass)
+    }
+    if (!set) {
+        sync.set({adblock: adblock.checked}, () => message("success", "Saved!", 1500))
     }
 }
 
@@ -136,7 +198,7 @@ function validatePassword() {
     if (pw1.value === "") {
         message("error", "Encryption password required to save configuration");
 
-    } else if (pw1.value !== pw2.value) {
+    } else if (pw1.value !== pw2.value && mustConfirmPassword) {
         message("error", "Passwords do not match!");
 
     } else if (pw1.value.length < 8) {
@@ -204,8 +266,7 @@ function saveChanges() {
         };
 
         sync.set({
-            autoLaunchUris: autoLaunchSettings,
-            adblock: adblock.checked
+            autoLaunchUris: autoLaunchSettings
         });
 
         let request = {
@@ -216,14 +277,21 @@ function saveChanges() {
         };
 
         sendMessage(request, res => {
-            if (res && !res.success) {
-                const overwriteMasterPassword = confirm("WARNING: New password does not match previously used master password.\nWould you like to OVERWRITE the master password ?");
-                if (overwriteMasterPassword) {
-                    sendMessage({
-                        ...request,
-                        overwrite: true
-                    })
-                }
+            if (res && !res.success && !mustConfirmPassword) {
+                showConfirmPassword()
+                pw2.focus()
+                message("warn", "Password does not match previously used master password, type again to OVERWRITE", 10000);
+            } else if (res && !res.success) {
+                sendMessage({
+                    ...request,
+                    overwrite: true
+                }, res => {
+                    if (res.success) updateSpacedUsed()
+                })
+                hideConfirmPassword()
+            } else {
+                updateSpacedUsed()
+                hideConfirmPassword()
             }
         });
     }
@@ -243,6 +311,7 @@ function loadChanges(refresh = true) {
     } else {
         message("warn", "Configuration Not Found");
         addRow({}, 0);
+        showConfirmPassword()
     }
 
     if (refresh) {
@@ -253,24 +322,25 @@ function loadChanges(refresh = true) {
             }
         });
 
-        sync.get('autoLaunchUris', ({autoLaunchUris}) => {
-            let classicUriValue = defaultClassicUriValue;
-            let unityUriValue = defaultUnityUriValue;
-
-            if (autoLaunchUris) {
-                classicUriValue = autoLaunchUris.classic ? autoLaunchUris.classic : classicUriValue;
-                unityUriValue = autoLaunchUris.unity ? autoLaunchUris.unity : unityUriValue;
-            }
-            if (autoLaunchUris.setIndividual) {
-                document.getElementById('individual-uris').checked = true
-                toggleOrSetIndividualUris(true)
-            }
-
-            classicUriInput.value = classicUriValue;
-            unityUriInput.value = unityUriValue;
-        });
+        populateUriInputs()
     }
+}
 
+function populateUriInputs() {
+    let classicUriValue = defaultClassicUriValue;
+    let unityUriValue = defaultUnityUriValue;
+    sync.get('autoLaunchUris', ({autoLaunchUris}) => {
+        if (autoLaunchUris) {
+            classicUriValue = autoLaunchUris.classic || classicUriValue;
+            unityUriValue = autoLaunchUris.unity || unityUriValue;
+        }
+        if (autoLaunchUris?.setIndividual) {
+            document.getElementById('individual-uris').checked = true
+            toggleOrSetIndividualUris(true)
+        }
+    });
+    classicUriInput.value = classicUriValue;
+    unityUriInput.value = unityUriValue;
 }
 
 function reset() {
@@ -280,7 +350,6 @@ function reset() {
     toggleOrSetAdblock();
     clearTable();
     clearJsonTextarea();
-    toggleJson(true);
     addRow({}, 0)
 }
 
@@ -288,28 +357,6 @@ function add() {
     const newRowIndex = getIndexAfterLastRow();
     const urlElement = addRow({}, newRowIndex);
     urlElement.childNodes[0].focus();
-}
-
-function toggleJson(set = false) {
-    const jsonTable = document.getElementById("json-data");
-
-    if (!set && jsonTable.classList.contains("hidden")) {
-        jsonTable.classList.remove("hidden");
-        toggleJsonButton.innerHTML = "Hide JSON";
-    } else {
-        jsonTable.classList.add("hidden");
-        toggleJsonButton.innerHTML = "Show JSON";
-    }
-}
-
-function toggleConfig() {
-    if (extraOptions.classList.contains("hidden")) {
-        extraOptions.classList.remove("hidden");
-        toggleConfigButton.innerHTML = advancedConfigText + " " + collapseIcon
-    } else {
-        extraOptions.classList.add("hidden");
-        toggleConfigButton.innerHTML = advancedConfigText + " " + expandIcon
-    }
 }
 
 function loadFromJson() {
@@ -327,13 +374,14 @@ function loadFromJson() {
         ) {
             throw {name: "SyntaxError"};
         }
+        document.getElementById("partitions").click()
 
         populateSettingsTable(sessionObj);
-        toggleJson();
+        populateUriInputs()
         message("success", "JSON config loaded", 2500, () =>
             message("warn", "You have unsaved changes!", 2500)
         );
-        window.scrollTo(0, document.body.clientHeight)
+        window.scrollTo(0, document.body.scrollHeight)
 
     } catch (e) {
         // "SyntaxError" is also thrown if JSON.parse() tries to parse invalid JSON
@@ -391,6 +439,18 @@ function clearTable() {
 
 function clearJsonTextarea() {
     textarea.value = "";
+}
+
+function showConfirmPassword() {
+    confirmPassword.classList.add("password-input")
+    confirmPassword.classList.remove("hidden")
+    mustConfirmPassword = true
+}
+
+function hideConfirmPassword() {
+    confirmPassword.classList.remove("password-input")
+    confirmPassword.classList.add("hidden")
+    mustConfirmPassword = false
 }
 
 function addRow(rowData, index) {
@@ -457,7 +517,7 @@ function getIndexAfterLastRow() {
     return document.getElementsByClassName("settingsRow").length + 1;
 }
 
-//Convert css color name to hex
+// Convert css color name to hex
 function getHexColor(colorStr) {
     if (!colorStr) return "#ffffff";
 
@@ -468,6 +528,8 @@ function getHexColor(colorStr) {
         .map(a => parseInt(a, 10));
 
     document.body.removeChild(a);
+
+    // https://stackoverflow.com/a/5624139
     return (colors.length >= 3) ? '#' + (((1 << 24) + (colors[0] << 16) + (colors[1] << 8) + colors[2]).toString(16).substr(1)) : false;
 }
 

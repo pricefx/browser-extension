@@ -4,12 +4,13 @@ const {setBadgeText, setBadgeBackgroundColor, setIcon, setTitle, getTitle} = chr
 const {sendMessage: runtimeSendMessage, lastError, onInstalled, onMessage} = chrome.runtime
 
 // firefox does not require chunking sync data
-const storageMax = sync.QUOTA_BYTES ? sync.QUOTA_BYTES - 2400 : 100000
-const chunkSize = sync.QUOTA_BYTES_PER_ITEM ? parseInt(sync.QUOTA_BYTES_PER_ITEM / 2) : null
-const maxChunkCount = chunkSize ? Math.ceil(storageMax / chunkSize) : null
+const storageMax = sync.QUOTA_BYTES || 102400 - 2400
+const chunkSize = (sync.QUOTA_BYTES_PER_ITEM || 8192) / 2
+const maxChunkCount = Math.ceil(storageMax / chunkSize)
 
 let clearSession = false;
 let data = {};
+let activeSessions = {};
 let _decryptedSessions = null;
 let _encryptedSessions = null;
 let environment;
@@ -34,7 +35,7 @@ function init() {
 
         chrome.management.getSelf(({installType}) => {
             environment = installType;
-            setLockedIcon(true);
+            setLockedIcon(Boolean(_encryptedSessions));
             if (isDev(environment))
                 getTitle({}, title => {
                     if (!title.includes("[DEV]"))
@@ -56,7 +57,7 @@ onInstalled.addListener(() => {
 
 onMessage.addListener((request, sender, sendResponse) => {
         let success = false;
-        let tabId = sender && sender.tab ? sender.tab.id : null
+        let tabId = sender?.tab?.id
         let tempData = {}
 
         if (request.message === "LAUNCH_NEW_WINDOW") {
@@ -67,9 +68,11 @@ onMessage.addListener((request, sender, sendResponse) => {
                 tempData.url = prompt("Enter Url:");
 
             let fullUrl = addHTTPSIfNotDefined(tempData.url)
-            let uri = request.ui === "classic" ? tempData.classicUri || classicUriValue : tempData.unityUri || unityUriValue
+            let uri = request.ui === "classic"
+                ? tempData.classicUri || classicUriValue
+                : tempData.unityUri || unityUriValue
 
-            if (request.event.shiftKey)
+            if (request.event.shiftKey) {
                 chrome.extension.isAllowedIncognitoAccess(isAllowed => {
                     if (isAllowed)
                         chrome.windows.create({url: fullUrl + uri, incognito: request.event.shiftKey}, win => {
@@ -80,12 +83,13 @@ onMessage.addListener((request, sender, sendResponse) => {
                     else
                         alert("Before auto-launch into incognito/private is permitted, this extension must be granted incognito permission.")
                 })
-            else
+            } else {
                 create({url: fullUrl + uri, active: !request.event.ctrlKey && !request.event.metaKey}, tab => {
                     if (tab) {
                         data[tab.id] = tempData
                     }
                 })
+            }
 
         } else if (request.message === "CONTENT_SCRIPT_RUNNING") {
             if (clearSession) {
@@ -103,9 +107,12 @@ onMessage.addListener((request, sender, sendResponse) => {
                     "message": "DO_LOGIN",
                     ...data[tabId]
                 };
+                const {url, partition, username, colour} = data[tabId]
                 sendMessage(tabId, request, response => {
-                    if (response.done)
+                    if (response.done) {
+                        activeSessions[btoa(extractHostname(url) + partition + "__" + username)] = {colour}
                         delete data[tabId]
+                    }
                 });
             }
         } else if (request.message === "GET_SESSIONS") {
@@ -165,15 +172,7 @@ onMessage.addListener((request, sender, sendResponse) => {
             }
 
         } else if (request.message === "RESET") {
-            let keysToRemove = ["encryptedSessions", "chunkKeys"]
-            if (maxChunkCount) {
-                let chunkKeys = []
-                for (let i = 0; i < maxChunkCount; i++) {
-                    chunkKeys.push("encryptChunk_" + String.fromCharCode(65 + i))
-                }
-                keysToRemove.concat(chunkKeys)
-            }
-            sync.remove(keysToRemove);
+            clearChunkedData(["encryptedSessions", "chunkKeys"])
             _encryptedSessions = null;
             _decryptedSessions = null;
             setLockedIcon(false);
@@ -193,6 +192,16 @@ onMessage.addListener((request, sender, sendResponse) => {
         } else if (request.message === "INIT") {
             init()
 
+        } else if (request.message === "VERIFY_ENVIRONMENT") {
+            if (request.data) {
+                const {url, partition, username} = request.data
+                const data = activeSessions[btoa(url + partition + "__" + username)]
+                    || JSON.parse(_decryptedSessions).find(s => s.url.includes(url) && s.partition === partition && s.username === username)
+
+                sendResponse({
+                    data
+                })
+            }
         }
 
         sendResponse({success})
@@ -221,22 +230,18 @@ async function encryptAndSave(string, secret) {
         let byteCount = JSON.stringify(_encryptedSessions.encrypted).length
 
         if (_encryptedSessions.encrypted && byteCount < storageMax) {
-            let dataToSync = null
+            let chunked = chunkObject("encryptChunk", _encryptedSessions.encrypted, chunkSize)
+            chunked.chunkKeys = Object.keys(chunked)
+            let enc = {..._encryptedSessions}
+            delete enc.encrypted
+            let dataToSync = {encryptedSessions: enc, ...chunked}
 
-            if (chunkSize !== null && byteCount > chunkSize) { // encryped data larger than chrome allows to be stored in a single key -> chunk data
-                let chunked = chunkObject("encryptChunk", _encryptedSessions.encrypted, chunkSize)
-                chunked.chunkKeys = Object.keys(chunked)
-                let enc = {..._encryptedSessions}
-                delete enc.encrypted
-                dataToSync = {encryptedSessions: enc, ...chunked}
-            } else {
-                dataToSync = {encryptedSessions: _encryptedSessions, chunkKeys: null}
-            }
             sync.set(dataToSync, () => {
                 if (lastError) {
                     console.error("chrome.runtime.lastError:", lastError)
                 } else {
                     _success = true
+                    clearChunkedData([], chunked.chunkKeys)
                 }
                 runtimeSendMessage({
                     "message": "ENCRYPT_CALLBACK",
@@ -343,8 +348,15 @@ function compressToArray(sessions) {
 function getUris() {
     sync.get('autoLaunchUris', ({autoLaunchUris}) => {
         if (autoLaunchUris) {
-            classicUriValue = autoLaunchUris.classic
-            unityUriValue = autoLaunchUris.unity
+            classicUriValue = autoLaunchUris.classic || classicUriValue
+            unityUriValue = autoLaunchUris.unity || unityUriValue
         }
     });
+}
+
+function clearChunkedData(extraKeysArr, keysToIgnore = []) {
+    sync.get(null, (data) => {
+        let keysToClear = Object.keys(data).filter(x => x.includes("encryptChunk_") && !keysToIgnore.includes(x))
+        sync.remove(keysToClear.concat(extraKeysArr))
+    })
 }
