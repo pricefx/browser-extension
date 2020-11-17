@@ -7,66 +7,86 @@
     <link rel="shortcut icon" href="/images/pricefx_32_grey_options.png">
 </head>
 <body>
-    <div class="status-message-hidden" id="status"></div>
-    <div class="container">
-        <div id="header">
-            <ul class="header">
-                <li class="header">
-                    <img src="/images/pricefx_logo_black_transparent_93x39.png" alt="full logo">
-                </li>
-                <li class="header">
-                    <a href="/html/popup.html" class="svg hidden" id="back" style="z-index: 2">
-                        <svg transform="rotate(180)" fill="#414243" xmlns="http://www.w3.org/2000/svg" width="20"
-                             height="20" viewBox="0 0 24 24">
-                            <path d="M8.122 24l-4.122-4 8-8-8-8 4.122-4 11.878 12z"/>
-                        </svg>
-                    </a>
-                </li>
-            </ul>
-            <div id="version" style="display: flex; justify-content: center; margin-bottom: 8px;"></div>
-            <div style="display: flex; justify-content: center; margin-bottom: 8px">
-                <button type="button" id="confluence-link" class="ant-btn ant-btn-link">
-                    <span>Instructions on Confluence</span>
-                    <span role="img" aria-label="link" class="anticon anticon-link"><svg viewBox="64 64 896 896" focusable="false" class="" data-icon="link" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z"></path></svg></span>
-                </button>
+    <div class="status-message-hidden sidenav-space" id="status"></div>
+    <div id="sidenav" class="sidenav" style="width: 250px; height: 100%; display: flex; flex-direction: column">
+        <div>
+            <div id="header">
+                <ul class="header">
+                    <li class="header">
+                        <img src="/images/pricefx_logo_grey_transparent_93x39.png" alt="full logo">
+                    </li>
+                    <li class="header">
+                        <a href="/html/popup.html" class="svg hidden" id="back" style="z-index: 2">
+                            <svg transform="rotate(180)" fill="#414243" xmlns="http://www.w3.org/2000/svg" width="20"
+                                 height="20" viewBox="0 0 24 24">
+                                <path d="M8.122 24l-4.122-4 8-8-8-8 4.122-4 11.878 12z"/>
+                            </svg>
+                        </a>
+                    </li>
+                </ul>
+                <div id="version" style="display: flex; justify-content: center; margin-bottom: 8px;"></div>
+                <div style="display: flex; justify-content: center; margin-bottom: 8px">
+                    <button type="button" id="confluence-link" class="ant-btn ant-btn-link">
+                        <span>Instructions on Confluence</span>
+                        <span role="img" aria-label="link" class="anticon anticon-link"><svg viewBox="64 64 896 896" focusable="false" class="" data-icon="link" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z"></path></svg></span>
+                    </button>
+                </div>
             </div>
         </div>
+        <div>
+            <a href="#partitions" class="sidenav-link" name="partitions" id="partitions">Partitions</a>
+            <a href="#json" class="sidenav-link" name="json" id="json">JSON</a>
+            <a href="#options" class="sidenav-link" name="options" id="options">Options</a>
+        </div>
+        <div style="flex-grow: 1">
+        </div>
+        <div style="margin: 12px; color: #eee">
+            <span >Sync Storage used:</span>
+            <span id="storage-usage-text"></span>
+        </div>
+        <div style="height: 80px; display: flex; justify-content: center">
+            <div id="progressBar" style="position: relative; width: 100%; max-width: 228px; height: 10px; background-color: #eee; border-radius: 5px;">
+                <div id="barStatus" style="position: absolute; width: 0%;height: 100%; background-color: #2cb5e8; border-radius: 5px"></div>
+            </div>
+        </div>
+    </div>
+    <div id="container" class="container sidenav-space" style="padding-top: 56px">
         <div class="info" id="info" style="display: flex; justify-content: center">
-            <div>
-                <table border="0" id="session-data">
-                    <thead>
-                    <tr>
-                        <th>
-                            Domain
-                        </th>
-                        <th>
-                            Partition
-                        </th>
-                        <th>
-                            Username
-                        </th>
-                        <th>
-                            Password
-                        </th>
-                        <th>
-                            Environment Colour
-                        </th>
-                        <th style="padding-left: 12px;" id="col-6-header">
-                            Copy
-                        </th>
-                        <th style="padding-left: 12px;" id="col-7-header">
-                            Delete
-                        </th>
-                        <th style="padding-left: 12px;" id="col-8-header">
-                        </th>
-                        <th style="padding-left: 12px;" id="col-9-header">
-                        </th>
-                    </tr>
-                    </thead>
-                    <tbody id="session-data-body">
-                    </tbody>
-                </table>
-                <div>
+            <div style="margin-bottom: 48px">
+                <div id="partitions-table" class="">
+                    <table border="0" id="session-data">
+                        <thead>
+                        <tr>
+                            <th>
+                                Domain
+                            </th>
+                            <th>
+                                Partition
+                            </th>
+                            <th>
+                                Username
+                            </th>
+                            <th>
+                                Password
+                            </th>
+                            <th>
+                                Colour
+                            </th>
+                            <th style="padding-left: 12px;" id="col-6-header">
+                                Copy
+                            </th>
+                            <th style="padding-left: 12px;" id="col-7-header">
+                                Delete
+                            </th>
+                            <th style="padding-left: 12px;" id="col-8-header">
+                            </th>
+                            <th style="padding-left: 12px;" id="col-9-header">
+                            </th>
+                        </tr>
+                        </thead>
+                        <tbody id="session-data-body">
+                        </tbody>
+                    </table>
                     <div style="margin-top: 14px">
                         <div style="display: flex;">
                             <div style="display: flex;">
@@ -76,15 +96,13 @@
                                         Add
                                     </button>
                                     <button class="reset ant-btn">Reset</button>
-                                    <button class="json ant-btn">Show JSON</button>
-                                    <button class="advanced ant-btn"></button>
                                 </div>
                             </div>
-
                         </div>
                     </div>
-                    <div id="extra-options" class="hidden">
-                        <div style="display: flex; margin-top: 12px;">
+                </div>
+                <div>
+                    <div id="options-div" class="options-div hidden">
                             <div class="checkbox-label checkbox">
                                 <label class="ant-checkbox-wrapper">
                                         <span class="ant-checkbox">
@@ -94,7 +112,7 @@
                                     <span>Ad-Block</span>
                                 </label>
                             </div>
-                            <div style="display: flex; align-items: flex-end; cursor: pointer">
+                            <div>
                                 <div class="tooltip">
                                     <svg xmlns="http://www.w3.org/2000/svg" id="info-icon" width="16px" height="16px"
                                          fill="#414243" viewBox="0 0 200 200">
@@ -102,13 +120,14 @@
                                               d="m100 0c-55.2 0-100 44.8-100 100-5.0495e-15 55.2 44.8 100 100 100s100-44.8 100-100-44.8-100-100-100zm0 12.812c48.13 0 87.19 39.058 87.19 87.188s-39.06 87.19-87.19 87.19-87.188-39.06-87.188-87.19 39.058-87.188 87.188-87.188zm1.47 21.25c-5.45 0.03-10.653 0.737-15.282 2.063-4.699 1.346-9.126 3.484-12.876 6.219-3.238 2.362-6.333 5.391-8.687 8.531-4.159 5.549-6.461 11.651-7.063 18.687-0.04 0.468-0.07 0.868-0.062 0.876 0.016 0.016 21.702 2.687 21.812 2.687 0.053 0 0.113-0.234 0.282-0.937 1.941-8.085 5.486-13.521 10.968-16.813 4.32-2.594 9.808-3.612 15.778-2.969 2.74 0.295 5.21 0.96 7.38 2 2.71 1.301 5.18 3.361 6.94 5.813 1.54 2.156 2.46 4.584 2.75 7.312 0.08 0.759 0.05 2.48-0.03 3.219-0.23 1.826-0.7 3.378-1.5 4.969-0.81 1.597-1.48 2.514-2.76 3.812-2.03 2.077-5.18 4.829-10.78 9.407-3.6 2.944-6.04 5.156-8.12 7.343-4.943 5.179-7.191 9.069-8.564 14.719-0.905 3.72-1.256 7.55-1.156 13.19 0.025 1.4 0.062 2.73 0.062 2.97v0.43h21.598l0.03-2.4c0.03-3.27 0.21-5.37 0.56-7.41 0.57-3.27 1.43-5 3.94-7.81 1.6-1.8 3.7-3.76 6.93-6.47 4.77-3.991 8.11-6.99 11.26-10.125 4.91-4.907 7.46-8.26 9.28-12.187 1.43-3.092 2.22-6.166 2.46-9.532 0.06-0.816 0.07-3.03 0-3.968-0.45-7.043-3.1-13.253-8.15-19.032-0.8-0.909-2.78-2.887-3.72-3.718-4.96-4.394-10.69-7.353-17.56-9.094-4.19-1.062-8.23-1.6-13.35-1.75-0.78-0.023-1.59-0.036-2.37-0.032zm-10.908 103.6v22h21.998v-22h-21.998z"/>
                                     </svg>
                                     <span>
-                                            <img src="/images/pfx-adblock.png" class="adblock-tooltip-image">
-                                            Enabling Ad-Block removes the pricefx showcase shown in red.
-                                        </span>
+                                        <img src="/images/pfx-adblock.png" class="adblock-tooltip-image">
+                                        Enabling Ad-Block removes the pricefx showcase shown in red.
+                                    </span>
                                 </div>
                             </div>
-                        </div>
-                        <div style="margin-top: 12px;">
+                    </div>
+                    <div id="uri-options" class="">
+                        <div style="margin-top: 32px;">
                             <div class="checkbox-label checkbox">
                                 <label class="ant-checkbox-wrapper">
                                         <span class="ant-checkbox">
@@ -135,7 +154,7 @@
                         <tbody id="json-data-body">
                         <tr>
                             <td>
-                                <textarea name="style_url" id="style_url" cols="80" rows="24" spellcheck="false" class="ant-input"></textarea>
+                                <textarea name="style_url" id="style_url" cols="80" rows="40" spellcheck="false" class="ant-input" style="height: unset"></textarea>
                             </td>
                         </tr>
                         <tr>
@@ -147,13 +166,11 @@
                         </tbody>
                     </table>
 
-                    <div style="margin-top: 24px; border: #4677A1 solid 1px; border-radius: 4px; max-width: 300px; display: inline-block">
-                        <div id="password-input"
-                             style="display: flex;  padding: 12px 12px 0 12px; align-items: center; justify-content: flex-start;">
+                    <div id="save-form" class="save-form">
+                        <div id="password-input" class="password-input">
                             <input class="ant-input" placeholder="Master password" type="password" id="password-1"/>
                         </div>
-                        <div id="password-input-confirm"
-                             style="display: flex; padding: 12px 12px 0 12px;align-items: center; justify-content: flex-start;">
+                        <div id="password-input-confirm" class="hidden">
                             <input class="ant-input" placeholder="Confirm password" type="password" id="password-2"/>
                             <br/><br/>
                         </div>
@@ -164,7 +181,6 @@
                 </div>
             </div>
         </div>
-
     </div>
     <script src="/js/utils.js"></script>
     <script src="/js/options.js"></script>

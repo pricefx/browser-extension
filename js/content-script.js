@@ -1,11 +1,16 @@
 const {sync} = chrome.storage;
 const {sendMessage, onMessage} = chrome.runtime;
-const envLoopCount = 10
-const envLoopWait = 3000
+
+// Attempt to apply environment colouring while page loads, for upto 60s
+const envLoopCount = 60
+const envLoopWait = 1000
+
 let readyFlag = false;
 let isLoginPage = false;
 let _decryptedSessions = null;
 let loaderTimeout = null;
+let partitionInfo = null
+const unityPartitionLabel = "unity-partition-label"
 
 sync.get('adblock', ({adblock}) => {
     if (adblock) {
@@ -29,7 +34,7 @@ sync.get('adblock', ({adblock}) => {
     }
 });
 
-async function doLogin(username, partition, password, colour) {
+async function emulateLogin(username, partition, password, colour) {
     let classic = isClassicUI();
     if (partition === "*") {
         partition = prompt("Please enter partition name", "");
@@ -155,7 +160,8 @@ function isClassicUI() {
 
 function applyEnvironmentColour(count = 0) {
     const colour = sessionStorage.getItem("environmentColour");
-    if (colour && ['#fff', '#ffffff', 'white', 'White'].indexOf(colour) < 0) {
+    const partition = sessionStorage.getItem("pfx_partition");
+    if (colour && !isColourWhite(colour)) {
         if (isClassicUI()) {
             setTimeout(() => {
                 const elements = document.getElementsByClassName("pfx-mainNav");
@@ -176,7 +182,7 @@ function applyEnvironmentColour(count = 0) {
                 const unityHeader = document.getElementById("pfx-page-header");
                 const unityAppHeader = document.getElementsByClassName("sharedAppHeader")[0];
 
-                if (unityHeader) {
+                if (unityHeader && partition) {
                     for (let el of unityHeader.childNodes) {
                         if (el.nodeName === "DIV") {
                             el.style.borderBottom = `${colour} solid 4px`;
@@ -184,7 +190,7 @@ function applyEnvironmentColour(count = 0) {
                         }
                     }
                     document.querySelector("body").style.borderBottom = `${colour} solid 8px`;
-                } else if (unityAppHeader) {
+                } else if (unityAppHeader && partition) {
                     unityAppHeader.style.borderBottom = `${colour} solid 4px`;
                     document.getElementById("root").style.borderBottom = `${colour} solid 8px`;
 
@@ -192,16 +198,44 @@ function applyEnvironmentColour(count = 0) {
                     applyEnvironmentColour(count + 1);
                 }
 
+                if (partition) {
+                    insertUnityPartitionLabel(colour, partition)
+                }
+            }, envLoopWait)
+        }
+    } else if (colour && !isClassicUI()) {
+        setTimeout(() => {
+            if (partition) {
+                let success = insertUnityPartitionLabel(colour, partition)
+                if (!success) {
+                    applyEnvironmentColour(count + 1);
+                }
+            } else if (count < envLoopCount) {
+                applyEnvironmentColour(count + 1);
+            }
+        }, envLoopWait)
+    } else if (!colour) {
+        if (partition) {
+            fetchPartitionInfo(partition).then(partitionInfo => verifyEnvColour(partition, partitionInfo.loginName))
+        } else {
+            setTimeout(() => {
+                applyEnvironmentColour(count + 1)
             }, envLoopWait)
         }
     }
 }
 
-function addListener() {
+function addListeners() {
+    window.addEventListener("hashchange", () => applyEnvironmentColour())
+
     onMessage.addListener((request, sender, sendResponse) => {
         if (request.message === "DO_LOGIN") {
             const {partition, username, password, colour} = request;
-            doLogin(username, partition, password, colour);
+            if (isClassicUI() && !document.hasFocus()) {
+                emulateLogin(username, partition, password, colour);
+            } else {
+                doLogin(username, partition, password, colour);
+            }
             sendResponse({done: true})
 
         } else if (request.message === "CLEAR_PFX_SESSION") {
@@ -260,10 +294,162 @@ function toggleLoader(show, isClassic) {
     }
 }
 
+function doLogin(username, partition, password, colour) {
+    let classic = isClassicUI();
+    if (partition == "*") {
+        partition = prompt("Please enter partition name", "");
+    }
+
+    let usernameElement = document.getElementsByName("username")[0]
+    let partitionElement = document.getElementsByName("partition")[0]
+    let passwordElement = document.getElementsByName("password")[0]
+
+    try {
+        usernameElement.value = username;
+        partitionElement.value = partition;
+        passwordElement.value = password;
+
+        if (classic) {
+            // Auto-Login
+            const enterKeyPress = new KeyboardEvent("keypress", {bubbles: true, cancelable: true, keyCode: 13});
+            const loginButton = document.querySelector('input[name="password"]');
+            loginButton.dispatchEvent(enterKeyPress);
+
+        } else {
+            const elements = [usernameElement, partitionElement, passwordElement];
+            // Must interact with form fields otherwise form is submitted empty
+            for (let el of elements) {
+                const event = document.createEvent('HTMLEvents');
+                event.initEvent('input', true, true);
+                el.dispatchEvent(event);
+            }
+            const loginButton = document.getElementById("pfxui-login__submit-button");
+            loginButton.click();
+        }
+        toggleLoader(true, classic)
+
+    } catch (err) {
+    }
+
+    if (colour) {
+        sessionStorage.setItem("environmentColour", colour);
+        applyEnvironmentColour();
+    }
+}
+
+// FIXME: workaround for ember modules - refactor method when unity is fully converted to react
+function insertUnityPartitionLabel(colour, partition) {
+    const labelElement = document.getElementById(unityPartitionLabel)
+    let newNode
+
+    let menu = document.querySelector("ul.ucMenu.ucMenu--position-right")
+    if (menu && menu.hasChildNodes() && !labelElement) {
+        let menuFirstChild = menu.childNodes[0]
+        newNode = menuFirstChild.cloneNode()
+        newNode.style.backgroundColor = isColourWhite(colour) ? "" : colour
+        newNode.style.cursor = "default"
+        if (isHexColourDark(colour)) {
+            newNode.style.color = "white"
+        }
+        newNode.innerHTML = `<p>${partition}</p>`
+        newNode.id = unityPartitionLabel
+        menu.insertBefore(newNode, menu.firstElementChild);
+    } else {
+        menu = document.querySelector("div.pfx-app-header__actions.slds-p-left_large")
+        if (menu && menu.hasChildNodes() && !labelElement) {
+            let menuFirstChild
+            for (let el of menu.childNodes) {
+                if (el.nodeName === "DIV") {
+                    menuFirstChild = el
+                    newNode = el.firstElementChild.cloneNode()
+                    newNode.style.cursor = "default"
+                    break;
+                }
+            }
+
+            if (newNode) {
+                if (isHexColourDark(colour)) {
+                    newNode.style.color = "white"
+                }
+                newNode.style.backgroundColor = colour
+                newNode.style.padding = "6px"
+                newNode.innerHTML = `<p>${partition}</p>`
+                newNode.id = unityPartitionLabel
+                menuFirstChild.insertBefore(newNode, menuFirstChild.firstElementChild)
+
+            }
+        }
+    }
+    if (document.getElementById(unityPartitionLabel) && newNode) {
+        fetchExtraInformation(newNode, partition)
+        return true
+    } else {
+        return false
+    }
+}
+
+async function fetchExtraInformation(node, partition) {
+    partitionInfo = await fetchPartitionInfo(partition)
+    let paragraphChildNode = node.childNodes[0]
+    paragraphChildNode.style.fontSize = "12px"
+    const extraInfo = partitionInfo?.loginName + " • Version: " + partitionInfo?.extendedData?.Release
+
+    if (partitionInfo) {
+        if (node.classList[0]?.includes("app-header")) {  //FIXME Remove hack for ember pages once all modules are released in react
+            const notificationBar = document.getElementsByClassName("slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_offline")[0]
+            notificationBar.onmouseover = notificationBar.onmouseout = function handler(event) {
+                if (event.type === 'mouseover') {
+                    paragraphChildNode.innerText = extraInfo
+                } else if (event.type === 'mouseout') {
+                    paragraphChildNode.innerText = partition
+                }
+            }
+        } else {
+            paragraphChildNode.onmouseover = paragraphChildNode.onmouseout = function handler(event) {
+                if (event.type === 'mouseover') {
+                    paragraphChildNode.innerText = extraInfo
+                } else if (event.type === 'mouseout') {
+                    paragraphChildNode.innerText = partition
+                }
+            }
+
+        }
+    }
+
+    verifyEnvColour(partition, partitionInfo.loginName)
+}
+
+function verifyEnvColour(partition, username) {
+    const colour = sessionStorage.getItem("environmentColour");
+    let data = {
+        url: window.location.host,
+        username,
+        partition
+    }
+    sendMessage({"message": "VERIFY_ENVIRONMENT", data}, res => {
+        if (res?.data && colour !== res.data.colour) {
+            sessionStorage.setItem("environmentColour", res.data.colour);
+            document.getElementById(unityPartitionLabel)?.remove()
+            applyEnvironmentColour();
+        }
+    });
+}
+
+async function fetchPartitionInfo(partition) {
+    let url = window.location.origin + "/pricefx/" + partition + "/login/extended"
+    try {
+        const res = await fetch(url).then(x => x.json())
+        return res?.response?.data[0]
+    } catch (e) {
+        console.error(e)
+    }
+}
+
+
 (() => {
     setTimeout(() => {
         checkLoginPage();
         applyEnvironmentColour();
-        addListener();
+        addListeners();
     }, 100)
 })();
