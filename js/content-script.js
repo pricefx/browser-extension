@@ -239,7 +239,7 @@ function addListeners() {
             sendResponse({done: true})
 
         } else if (request.message === "CLEAR_PFX_SESSION") {
-            localStorage.setItem("pfx_auth_session", "");
+            localStorage.removeItem("pfx_auth_session")
 
         } else if (request.message === "ECHO") {
             sendResponse({echo: isLoginPage, domain: window.location.host})
