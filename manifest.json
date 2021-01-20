@@ -2,7 +2,7 @@
     "manifest_version": 2,
     "name": "__MSG_extName__",
     "description": "__MSG_extDescription__",
-    "version": "2021.1",
+    "version": "2021.2",
     "default_locale": "en",
     "background": {
         "scripts": [
@@ -47,7 +47,9 @@
                 "js/content-script.js",
                 "js/utils.js"
             ],
-            "css": ["css/loading.css"]
+            "css": [
+                "css/loading.css"
+            ]
         }
     ],
     "permissions": [
