@@ -45,6 +45,12 @@ sync.get('unityLabel', ({unityLabel}) => {
     }
 });
 
+sync.get('unityLabel', ({unityLabel}) => {
+    if (unityLabel) {
+        unityLabelOption = unityLabel;
+    }
+});
+
 async function emulateLogin(username, partition, password, colour) {
     let classic = isClassicUI();
     if (partition === "*") {
@@ -348,6 +354,9 @@ function doLogin(username, partition, password, colour) {
 
 // FIXME: workaround for ember modules - refactor method when unity is fully converted to react
 function insertUnityPartitionLabel(colour, partition) {
+    if (unityLabelOption === "hidden") {
+        return
+    }
     const labelElement = document.getElementById(unityPartitionLabel)
     let newNode
 
@@ -357,6 +366,8 @@ function insertUnityPartitionLabel(colour, partition) {
         newNode = menuFirstChild.cloneNode()
         newNode.style.backgroundColor = isColourWhite(colour) ? "" : colour
         newNode.style.cursor = "default"
+        newNode.style.minWidth = "60px"
+        newNode.style.textAlign =  "center"
         if (isHexColourDark(colour)) {
             newNode.style.color = "white"
         }
@@ -372,6 +383,8 @@ function insertUnityPartitionLabel(colour, partition) {
                     menuFirstChild = el
                     newNode = el.firstElementChild.cloneNode()
                     newNode.style.cursor = "default"
+                    newNode.style.minWidth = "60px"
+                    newNode.style.textAlign =  "center"
                     break;
                 }
             }
@@ -404,24 +417,27 @@ async function fetchExtraInformation(node, partition) {
     const extraInfo = partitionInfo?.loginName + " • Version: " + partitionInfo?.extendedData?.Release
 
     if (partitionInfo) {
-        if (node.classList[0]?.includes("app-header")) {  //FIXME Remove hack for ember pages once all modules are released in react
-            const notificationBar = document.getElementsByClassName("slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_offline")[0]
-            notificationBar.onmouseover = notificationBar.onmouseout = function handler(event) {
-                if (event.type === 'mouseover') {
-                    paragraphChildNode.innerText = extraInfo
-                } else if (event.type === 'mouseout') {
-                    paragraphChildNode.innerText = partition
-                }
-            }
+        if (unityLabelOption === "full") {
+            paragraphChildNode.innerText += " • " + extraInfo
         } else {
-            paragraphChildNode.onmouseover = paragraphChildNode.onmouseout = function handler(event) {
-                if (event.type === 'mouseover') {
-                    paragraphChildNode.innerText = extraInfo
-                } else if (event.type === 'mouseout') {
-                    paragraphChildNode.innerText = partition
+            if (node.classList[0]?.includes("app-header")) {  //FIXME Remove hack for ember pages once all modules are released in react
+                const notificationBar = document.getElementsByClassName("slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_offline")[0]
+                notificationBar.onmouseover = notificationBar.onmouseout = function handler(event) {
+                    if (event.type === 'mouseover') {
+                        paragraphChildNode.innerText = extraInfo
+                    } else if (event.type === 'mouseout') {
+                        paragraphChildNode.innerText = partition
+                    }
+                }
+            } else {
+                paragraphChildNode.onmouseover = paragraphChildNode.onmouseout = function handler(event) {
+                    if (event.type === 'mouseover') {
+                        paragraphChildNode.innerText = extraInfo
+                    } else if (event.type === 'mouseout') {
+                        paragraphChildNode.innerText = partition
+                    }
                 }
             }
-
         }
     }
 
