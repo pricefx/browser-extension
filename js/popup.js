@@ -8,6 +8,7 @@ let _decryptedSessions = null;
 let multiLaunch = false
 let sessionObj
 let contextSessions
+let checkCtxInterval
 
 init();
 
@@ -15,15 +16,16 @@ function init() {
     addListeners();
     displayVersion(document.getElementById("version"))
 
-    sendMessage({"message": "GET_SESSIONS"}, (res) => {
-        if (res && res._decryptedSessions) {
+    sendMessage({"message": "GET_SESSIONS"}, res => {
+        if (res?._decryptedSessions) {
             _decryptedSessions = res._decryptedSessions;
             draw();
             checkPfxContext();
+            checkCtxInterval = setInterval(checkPfxContext, 1000)
             filterInput.focus()
             setPopupWidth()
 
-        } else if (res && res._encryptedSessions) {
+        } else if (res?._encryptedSessions) {
             window.location = "/html/auth.html"
         }
     })
@@ -165,15 +167,22 @@ function drawAutoLoginLinks(sessions, filter) {
 }
 
 function checkPfxContext() {
-    chrome.tabs.query({'active': true, 'lastFocusedWindow': true}, tabs => {
+    chrome.tabs.query({'active': true}, tabs => {
         chrome.tabs.sendMessage(tabs[0].id, {"message": "ECHO"}, res => {
             if (!chrome.runtime.lastError) {
-                if (res && res.echo && _decryptedSessions) {
-                    contextSessions = filterByDomain(res.domain, JSON.parse(_decryptedSessions));
-                    if (contextSessions?.length > 0) {
-                        drawContextLoginLinks(contextSessions);
+                if (res?.echo) {
+                    if (checkCtxInterval) {
+                        clearInterval(checkCtxInterval)
+                    }
+                    if (_decryptedSessions) {
+                        contextSessions = filterByDomain(res.domain, JSON.parse(_decryptedSessions));
+                        if (contextSessions?.length > 0) {
+                            drawContextLoginLinks(contextSessions);
+                        }
                     }
                 }
+            } else {
+                console.log("chrome.runtime.lastError:", chrome.runtime.lastError)
             }
         });
     });

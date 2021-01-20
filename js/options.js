@@ -13,7 +13,7 @@ const pw1 = document.getElementById("password-1");
 const pw2 = document.getElementById("password-2");
 const defaultClassicUriValue = "/classic/priceFxWeb.html";
 const defaultUnityUriValue = "/app/#/login";
-const adblock = document.getElementById('ad-block');
+const adblockCheckbox = document.getElementById('ad-block');
 const individualUris = document.getElementById('individual-uris');
 const classicUriInput = document.getElementById('classic-uri');
 const unityUriInput = document.getElementById('unity-uri');
@@ -25,6 +25,7 @@ const saveForm = document.getElementById("save-form")
 const uriOptions = document.getElementById("uri-options")
 const options = document.getElementById("options-div")
 const confirmPassword = document.getElementById("password-input-confirm")
+const unityLabelInput = document.getElementById("unity-partition-label")
 
 const checkedClass = "ant-checkbox-checked";
 
@@ -33,8 +34,9 @@ resetButton.addEventListener('click', reset);
 addButton.addEventListener('click', add);
 loadJson.addEventListener('click', loadFromJson);
 copyJson.addEventListener('click', copyJsonToClipboard);
-adblock.addEventListener('change', () => toggleOrSetAdblock());
-individualUris.addEventListener('change', () => toggleOrSetIndividualUris());
+adblockCheckbox.addEventListener('change', () => toggleOrSetAdblock());
+individualUris.addEventListener('change', toggleOrSetIndividualUris);
+unityLabelInput.addEventListener('change', handleUnityLabelInputChange);
 confluenceLink.addEventListener('mouseup', openConfluencePage);
 for (let link of sideNavLinks) {
     link.addEventListener('click', handleOptionLink)
@@ -138,14 +140,19 @@ onMessage.addListener((request, sender, sendResponse) => {
 })
 
 function toggleOrSetAdblock(set = false) {
-    if (set || adblock.checked) {
-        adblock.parentElement.classList.add(checkedClass)
+    if (set || adblockCheckbox.checked) {
+        adblockCheckbox.parentElement.classList.add(checkedClass)
     } else {
-        adblock.parentElement.classList.remove(checkedClass)
+        adblockCheckbox.parentElement.classList.remove(checkedClass)
     }
     if (!set) {
-        sync.set({adblock: adblock.checked}, () => message("success", "Saved!", 1500))
+        sync.set({adblock: adblockCheckbox.checked}, () => message("success", "Saved!", 1500))
     }
+}
+
+function handleUnityLabelInputChange() {
+    console.log("unityLabelInput.value:", unityLabelInput.value)
+    sync.set({unityLabel: unityLabelInput.value}, () => message("success", "Saved!", 1500))
 }
 
 function toggleOrSetIndividualUris(set = false) {
@@ -317,8 +324,13 @@ function loadChanges(refresh = true) {
     if (refresh) {
         sync.get('adblock', ({adblock}) => {
             if (adblock) {
-                document.getElementById('ad-block').checked = adblock;
+                adblockCheckbox.checked = adblock;
                 toggleOrSetAdblock(true)
+            }
+        });
+        sync.get('unityLabel', ({unityLabel}) => {
+            if (unityLabel) {
+                unityLabelInput.value = unityLabel;
             }
         });
 
@@ -346,7 +358,7 @@ function populateUriInputs() {
 function reset() {
     classicUriInput.value = defaultClassicUriValue;
     unityUriInput.value = defaultUnityUriValue;
-    adblock.checked = false;
+    adblockCheckbox.checked = false;
     toggleOrSetAdblock();
     clearTable();
     clearJsonTextarea();

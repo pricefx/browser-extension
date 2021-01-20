@@ -5,32 +5,49 @@ const {sendMessage, onMessage} = chrome.runtime;
 const envLoopCount = 60
 const envLoopWait = 1000
 
+const unityPartitionLabel = "unity-partition-label"
 let readyFlag = false;
 let isLoginPage = false;
 let _decryptedSessions = null;
 let loaderTimeout = null;
 let partitionInfo = null
-const unityPartitionLabel = "unity-partition-label"
+let unityLabelOption = "compact"
+let runOnce = false
 
-sync.get('adblock', ({adblock}) => {
-    if (adblock) {
-        const removeElementById = id => {
-            const element = document.getElementById(id);
-            if (element) {
-                element.parentNode.removeChild(element);
-            }
-        };
+getSessions(() => {
+    //TODO remove adblock once classic is ☠
+    sync.get('adblock', ({adblock}) => {
+        if (adblock) {
+            const removeElementById = id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.parentNode.removeChild(element);
+                }
+            };
 
-        removeElementById("pfx-showcase-section");
-        removeElementById("loading");
+            removeElementById("pfx-showcase-section");
+            removeElementById("loading");
 
-        const head = document.head || document.getElementsByTagName("head")[0];
-        const style = document.createElement("style");
-        style.type = "text/css";
-        style.appendChild(
-            document.createTextNode(".pfx-login-window {left: 50% !important;}")
-        );
-        head.appendChild(style);
+            const head = document.head || document.getElementsByTagName("head")[0];
+            const style = document.createElement("style");
+            style.type = "text/css";
+            style.appendChild(
+                document.createTextNode(".pfx-login-window {left: 50% !important;}")
+            );
+            head.appendChild(style);
+        }
+    });
+})
+
+sync.get('unityLabel', ({unityLabel}) => {
+    if (unityLabel) {
+        unityLabelOption = unityLabel;
+    }
+});
+
+sync.get('unityLabel', ({unityLabel}) => {
+    if (unityLabel) {
+        unityLabelOption = unityLabel;
     }
 });
 
@@ -126,16 +143,13 @@ async function emulateLogin(username, partition, password, colour) {
 
 function checkLoginPage() {
     setInterval(() => {
-        const isLoginUrl = window.location.hash.includes("login");
-        const isClassicLogin = document.getElementById("pfx-login-section");
-        const isUnityLogin = document.getElementsByClassName("pfxui-login").length > 0;
-        isLoginPage = isLoginUrl && (isClassicLogin || isUnityLogin);
+        isLoginPage = isloginPage()
 
         if (isLoginPage && !readyFlag) {
             readyFlag = true;
             sendMessage({"message": "PAGE_READY_FOR_LOGIN"})
 
-        } else if (isLoginPage && !_decryptedSessions) {
+        } else if (isLoginPage) {
             sendMessage({"message": "GET_SESSIONS"}, (res) => {
                 if (res && res._decryptedSessions) {
                     _decryptedSessions = res._decryptedSessions;
@@ -146,7 +160,7 @@ function checkLoginPage() {
                 }
             });
 
-        } else if (!isLoginPage) {
+        } else {
             sendMessage({message: "UPDATE_BADGE", number: ""})
 
         }
@@ -242,6 +256,7 @@ function addListeners() {
             localStorage.removeItem("pfx_auth_session")
 
         } else if (request.message === "ECHO") {
+            isLoginPage = isloginPage()
             sendResponse({echo: isLoginPage, domain: window.location.host})
         }
     });
@@ -339,6 +354,9 @@ function doLogin(username, partition, password, colour) {
 
 // FIXME: workaround for ember modules - refactor method when unity is fully converted to react
 function insertUnityPartitionLabel(colour, partition) {
+    if (unityLabelOption === "hidden") {
+        return
+    }
     const labelElement = document.getElementById(unityPartitionLabel)
     let newNode
 
@@ -348,6 +366,8 @@ function insertUnityPartitionLabel(colour, partition) {
         newNode = menuFirstChild.cloneNode()
         newNode.style.backgroundColor = isColourWhite(colour) ? "" : colour
         newNode.style.cursor = "default"
+        newNode.style.minWidth = "60px"
+        newNode.style.textAlign =  "center"
         if (isHexColourDark(colour)) {
             newNode.style.color = "white"
         }
@@ -363,6 +383,8 @@ function insertUnityPartitionLabel(colour, partition) {
                     menuFirstChild = el
                     newNode = el.firstElementChild.cloneNode()
                     newNode.style.cursor = "default"
+                    newNode.style.minWidth = "60px"
+                    newNode.style.textAlign =  "center"
                     break;
                 }
             }
@@ -395,24 +417,27 @@ async function fetchExtraInformation(node, partition) {
     const extraInfo = partitionInfo?.loginName + " • Version: " + partitionInfo?.extendedData?.Release
 
     if (partitionInfo) {
-        if (node.classList[0]?.includes("app-header")) {  //FIXME Remove hack for ember pages once all modules are released in react
-            const notificationBar = document.getElementsByClassName("slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_offline")[0]
-            notificationBar.onmouseover = notificationBar.onmouseout = function handler(event) {
-                if (event.type === 'mouseover') {
-                    paragraphChildNode.innerText = extraInfo
-                } else if (event.type === 'mouseout') {
-                    paragraphChildNode.innerText = partition
-                }
-            }
+        if (unityLabelOption === "full") {
+            paragraphChildNode.innerText += " • " + extraInfo
         } else {
-            paragraphChildNode.onmouseover = paragraphChildNode.onmouseout = function handler(event) {
-                if (event.type === 'mouseover') {
-                    paragraphChildNode.innerText = extraInfo
-                } else if (event.type === 'mouseout') {
-                    paragraphChildNode.innerText = partition
+            if (node.classList[0]?.includes("app-header")) {  //FIXME Remove hack for ember pages once all modules are released in react
+                const notificationBar = document.getElementsByClassName("slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_offline")[0]
+                notificationBar.onmouseover = notificationBar.onmouseout = function handler(event) {
+                    if (event.type === 'mouseover') {
+                        paragraphChildNode.innerText = extraInfo
+                    } else if (event.type === 'mouseout') {
+                        paragraphChildNode.innerText = partition
+                    }
+                }
+            } else {
+                paragraphChildNode.onmouseover = paragraphChildNode.onmouseout = function handler(event) {
+                    if (event.type === 'mouseover') {
+                        paragraphChildNode.innerText = extraInfo
+                    } else if (event.type === 'mouseout') {
+                        paragraphChildNode.innerText = partition
+                    }
                 }
             }
-
         }
     }
 
@@ -445,11 +470,34 @@ async function fetchPartitionInfo(partition) {
     }
 }
 
+function isloginPage() {
+    const isLoginUrl = window.location.hash.includes("login");
+    const isClassicLogin = document.getElementById("pfx-login-section");
+    const isUnityLogin = document.getElementsByClassName("pfxui-login").length > 0;
+    return  isLoginUrl && (isClassicLogin || isUnityLogin);
+
+}
+
+function getSessions(cb) {
+    sendMessage({"message": "GET_SESSIONS"}, (res) => {
+        if (res?._decryptedSessions) {
+            _decryptedSessions = res._decryptedSessions
+
+            cb()
+        }
+    })}
+
 
 (() => {
-    setTimeout(() => {
-        checkLoginPage();
-        applyEnvironmentColour();
-        addListeners();
-    }, 100)
+    let interval = setInterval(() => {
+        if (!runOnce) {
+            runOnce = true
+            addListeners()
+            checkLoginPage()
+        }
+        if (_decryptedSessions !== null) {
+            clearInterval(interval)
+            applyEnvironmentColour()
+        }
+    }, 500)
 })();
