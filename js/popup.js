@@ -167,7 +167,7 @@ function drawAutoLoginLinks(sessions, filter) {
 }
 
 function checkPfxContext() {
-    chrome.tabs.query({'active': true}, tabs => {
+    chrome.tabs.query({'active': true, lastFocusedWindow: true}, tabs => {
         chrome.tabs.sendMessage(tabs[0].id, {"message": "ECHO"}, res => {
             if (!chrome.runtime.lastError) {
                 if (res?.echo) {

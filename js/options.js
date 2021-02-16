@@ -35,7 +35,7 @@ addButton.addEventListener('click', add);
 loadJson.addEventListener('click', loadFromJson);
 copyJson.addEventListener('click', copyJsonToClipboard);
 adblockCheckbox.addEventListener('change', () => toggleOrSetAdblock());
-individualUris.addEventListener('change', toggleOrSetIndividualUris);
+individualUris.addEventListener('change', () => toggleOrSetIndividualUris());
 unityLabelInput.addEventListener('change', handleUnityLabelInputChange);
 confluenceLink.addEventListener('mouseup', openConfluencePage);
 for (let link of sideNavLinks) {
