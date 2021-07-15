@@ -684,3 +684,7 @@ a.sidenav-link:hover {
     align-items: center;
     justify-content: flex-start;
 }
+
+.sharedAppHeader {
+    height: 100% !important;
+}

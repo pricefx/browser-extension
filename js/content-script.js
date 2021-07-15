@@ -6,6 +6,7 @@ const envLoopCount = 60
 const envLoopWait = 1000
 
 const unityPartitionLabel = "unity-partition-label"
+const labelMinWidth = "80px"
 let readyFlag = false;
 let isLoginPage = false;
 let _decryptedSessions = null;
@@ -38,12 +39,6 @@ getSessions(() => {
         }
     });
 })
-
-sync.get('unityLabel', ({unityLabel}) => {
-    if (unityLabel) {
-        unityLabelOption = unityLabel;
-    }
-});
 
 sync.get('unityLabel', ({unityLabel}) => {
     if (unityLabel) {
@@ -159,10 +154,8 @@ function checkLoginPage() {
                     }
                 }
             });
-
         } else {
             sendMessage({message: "UPDATE_BADGE", number: ""})
-
         }
 
     }, 1000);
@@ -197,15 +190,13 @@ function applyEnvironmentColour(count = 0) {
                 const unityAppHeader = document.getElementsByClassName("sharedAppHeader")[0];
 
                 if (unityHeader && partition) {
-                    for (let el of unityHeader.childNodes) {
-                        if (el.nodeName === "DIV") {
-                            el.style.borderBottom = `${colour} solid 4px`;
-                            break;
-                        }
-                    }
+                    unityHeader.firstElementChild.style.borderBottom = "0px"
+                    unityHeader.firstElementChild.style.outline = "4px solid " + colour
                     document.querySelector("body").style.borderBottom = `${colour} solid 8px`;
                 } else if (unityAppHeader && partition) {
-                    unityAppHeader.style.borderBottom = `${colour} solid 4px`;
+                    // unityAppHeader.style.borderBottom = `${colour} solid 4px`; //editing existing border causes menu buttons to overlap
+                    insertDiv(unityAppHeader, colour)
+
                     document.getElementById("root").style.borderBottom = `${colour} solid 8px`;
 
                 } else if (count < envLoopCount) {
@@ -358,50 +349,54 @@ function insertUnityPartitionLabel(colour, partition) {
         return
     }
     const labelElement = document.getElementById(unityPartitionLabel)
-    let newNode
+    const emberMenu = document.querySelector("div.pfx-app-header__actions.slds-p-left_large")
+    const menu = document.querySelector("ul.ucMenu.ucMenu--position-right")
+    let newNode = document.createElement("div")
+    newNode.style.backgroundColor = isColourWhite(colour) ? "" : colour
+    newNode.style.cursor = "default"
+    newNode.style.minWidth = labelMinWidth
+    newNode.style.textAlign = "center"
+    newNode.style.margin = "0 -8px 0 auto"
+    newNode.style.zIndex = "999"
+    newNode.style.whiteSpace = "nowrap"
+    newNode.innerHTML = `<p style="padding: 10px">${partition}</p>`
+    newNode.id = unityPartitionLabel
+    if (isHexColourDark(colour)) {
+        newNode.style.color = "white"
+    }
 
-    let menu = document.querySelector("ul.ucMenu.ucMenu--position-right")
-    if (menu && menu.hasChildNodes() && !labelElement) {
-        let menuFirstChild = menu.childNodes[0]
-        newNode = menuFirstChild.cloneNode()
-        newNode.style.backgroundColor = isColourWhite(colour) ? "" : colour
-        newNode.style.cursor = "default"
-        newNode.style.minWidth = "60px"
-        newNode.style.textAlign =  "center"
-        if (isHexColourDark(colour)) {
-            newNode.style.color = "white"
-        }
-        newNode.innerHTML = `<p>${partition}</p>`
-        newNode.id = unityPartitionLabel
-        menu.insertBefore(newNode, menu.firstElementChild);
-    } else {
-        menu = document.querySelector("div.pfx-app-header__actions.slds-p-left_large")
-        if (menu && menu.hasChildNodes() && !labelElement) {
-            let menuFirstChild
-            for (let el of menu.childNodes) {
-                if (el.nodeName === "DIV") {
-                    menuFirstChild = el
-                    newNode = el.firstElementChild.cloneNode()
-                    newNode.style.cursor = "default"
-                    newNode.style.minWidth = "60px"
-                    newNode.style.textAlign =  "center"
-                    break;
-                }
+
+    if (!labelElement) {
+        if (menu) {
+            // Present on 7.2
+            let menuBar = document.querySelector("#root > div.sharedAppHeader > ul.ant-menu.ant-menu-light.ucMenu.ucMenu--position-right.ucMenu--mode-horizontal.ant-menu-root.ant-menu-horizontal")
+            if (menuBar) {
+                menu.style.margin = "unset"
+            }
+            // Present on 6.2
+            menuBar = document.querySelector("#root > div.sharedAppHeader > ul.ant-menu.ucMenu.ucMenu--position-right.ucMenu--type-horizontal.ant-menu-light.ant-menu-root.ant-menu-vertical")
+            if (menuBar) {
+                menu.style.marginLeft = "20px"
+            }
+            // Present on 5.4
+            menuBar = document.querySelector("#root > div > div > ul.ant-menu.ucMenu.ucMenu--position-right.ucMenu--type-horizontal.ant-menu-light.ant-menu-root.ant-menu-vertical")
+            if (menuBar) {
+                menu.style.marginLeft = "20px"
             }
 
-            if (newNode) {
-                if (isHexColourDark(colour)) {
-                    newNode.style.color = "white"
-                }
-                newNode.style.backgroundColor = colour
-                newNode.style.padding = "6px"
-                newNode.innerHTML = `<p>${partition}</p>`
-                newNode.id = unityPartitionLabel
-                menuFirstChild.insertBefore(newNode, menuFirstChild.firstElementChild)
+            insertBefore(newNode, menu)
 
+        } else if (emberMenu) {
+            let emberMenuStyle = getComputedStyle(emberMenu.parentElement.parentElement)
+            if (emberMenuStyle.height) {
+                newNode.style.height = emberMenuStyle.height
+                newNode.style.lineHeight = emberMenuStyle.height
+                newNode.firstChild.style.padding = "0 10px"
             }
+            insertBefore(newNode, emberMenu)
         }
     }
+
     if (document.getElementById(unityPartitionLabel) && newNode) {
         fetchExtraInformation(newNode, partition)
         return true
@@ -414,7 +409,7 @@ async function fetchExtraInformation(node, partition) {
     partitionInfo = await fetchPartitionInfo(partition)
     let paragraphChildNode = node.childNodes[0]
     paragraphChildNode.style.fontSize = "12px"
-    const extraInfo = partitionInfo?.loginName + " • Version: " + partitionInfo?.extendedData?.Release
+    const extraInfo = `${partitionInfo?.loginName} • Version: ${partitionInfo?.extendedData?.Release}`
 
     if (partitionInfo) {
         if (unityLabelOption === "full") {
@@ -424,25 +419,29 @@ async function fetchExtraInformation(node, partition) {
                 const notificationBar = document.getElementsByClassName("slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_offline")[0]
                 notificationBar.onmouseover = notificationBar.onmouseout = function handler(event) {
                     if (event.type === 'mouseover') {
+                        node.style.minWidth = null
                         paragraphChildNode.innerText = extraInfo
                     } else if (event.type === 'mouseout') {
+                        node.style.minWidth = labelMinWidth
                         paragraphChildNode.innerText = partition
                     }
                 }
             } else {
                 paragraphChildNode.onmouseover = paragraphChildNode.onmouseout = function handler(event) {
                     if (event.type === 'mouseover') {
+                        node.style.minWidth = null
                         paragraphChildNode.innerText = extraInfo
                     } else if (event.type === 'mouseout') {
+                        node.style.minWidth = labelMinWidth
                         paragraphChildNode.innerText = partition
                     }
                 }
             }
         }
     }
-
     verifyEnvColour(partition, partitionInfo.loginName)
 }
+
 
 function verifyEnvColour(partition, username) {
     const colour = sessionStorage.getItem("environmentColour");
@@ -474,7 +473,7 @@ function isloginPage() {
     const isLoginUrl = window.location.hash.includes("login");
     const isClassicLogin = document.getElementById("pfx-login-section");
     const isUnityLogin = document.getElementsByClassName("pfxui-login").length > 0;
-    return  isLoginUrl && (isClassicLogin || isUnityLogin);
+    return isLoginUrl && (isClassicLogin || isUnityLogin);
 
 }
 
@@ -485,8 +484,34 @@ function getSessions(cb) {
 
             cb()
         }
-    })}
+    })
+}
 
+function insertAfter(newNode, existingNode) {
+    existingNode.parentNode.insertBefore(newNode, existingNode.nextSibling);
+}
+
+function insertBefore(newNode, existingNode) {
+    existingNode.parentNode.insertBefore(newNode, existingNode);
+}
+
+function insertDiv(element, colour) {
+    if (!document.getElementById("borderDiv")) {
+        let height = 4
+        let borderDiv = document.createElement("div")
+        borderDiv.id = "borderDiv"
+        borderDiv.style.height = height + "px"
+        borderDiv.style.width = "100%"
+        borderDiv.style.background = colour
+        borderDiv.style.top = "0"
+        borderDiv.style.left = "0"
+        borderDiv.style.position = "absolute"
+        borderDiv.style.marginTop = element.offsetHeight - height + "px"
+
+        document.body.appendChild(borderDiv)
+        // insertAfter(borderDiv, element)
+    }
+}
 
 (() => {
     let interval = setInterval(() => {
