@@ -188,16 +188,16 @@ function applyEnvironmentColour(count = 0) {
             setTimeout(() => {
                 const unityHeader = document.getElementById("pfx-page-header");
                 const unityAppHeader = document.getElementsByClassName("sharedAppHeader")[0];
+                const footerHeight = (unityLabelOption === "footer") ? 20 : 8
 
                 if (unityHeader && partition) {
                     unityHeader.firstElementChild.style.borderBottom = "0px"
                     unityHeader.firstElementChild.style.outline = "4px solid " + colour
-                    document.querySelector("body").style.borderBottom = `${colour} solid 8px`;
+                    document.querySelector("body").style.borderBottom = `${colour} solid ${footerHeight}px`;
                 } else if (unityAppHeader && partition) {
                     // unityAppHeader.style.borderBottom = `${colour} solid 4px`; //editing existing border causes menu buttons to overlap
                     insertDiv(unityAppHeader, colour)
-
-                    document.getElementById("root").style.borderBottom = `${colour} solid 8px`;
+                    document.getElementById("root").style.borderBottom = `${colour} solid ${footerHeight}px`;
 
                 } else if (count < envLoopCount) {
                     applyEnvironmentColour(count + 1);
@@ -345,55 +345,61 @@ function doLogin(username, partition, password, colour) {
 
 // FIXME: workaround for ember modules - refactor method when unity is fully converted to react
 function insertUnityPartitionLabel(colour, partition) {
+    let newNode = document.createElement("div")
+
+    console.log("unityLabelOption", unityLabelOption)
+
     if (unityLabelOption === "hidden") {
         return
-    }
-    const labelElement = document.getElementById(unityPartitionLabel)
-    const emberMenu = document.querySelector("div.pfx-app-header__actions.slds-p-left_large")
-    const menu = document.querySelector("ul.ucMenu.ucMenu--position-right")
-    let newNode = document.createElement("div")
-    newNode.style.backgroundColor = isColourWhite(colour) ? "" : colour
-    newNode.style.cursor = "default"
-    newNode.style.minWidth = labelMinWidth
-    newNode.style.textAlign = "center"
-    newNode.style.margin = "0 -8px 0 auto"
-    newNode.style.zIndex = "999"
-    newNode.style.whiteSpace = "nowrap"
-    newNode.innerHTML = `<p style="padding: 10px">${partition}</p>`
-    newNode.id = unityPartitionLabel
-    if (isHexColourDark(colour)) {
-        newNode.style.color = "white"
-    }
+    } else if (unityLabelOption === "footer") {
+        newNode = createFooterLabel(colour, partition)
+    } else {
+        const labelElement = document.getElementById(unityPartitionLabel)
+        const emberMenu = document.querySelector("div.pfx-app-header__actions.slds-p-left_large")
+        const menu = document.querySelector("ul.ucMenu.ucMenu--position-right")
+        newNode.style.backgroundColor = isColourWhite(colour) ? "" : colour
+        newNode.style.cursor = "default"
+        newNode.style.minWidth = labelMinWidth
+        newNode.style.textAlign = "center"
+        newNode.style.margin = "0 -8px 0 auto"
+        newNode.style.zIndex = "999"
+        newNode.style.whiteSpace = "nowrap"
+        newNode.innerHTML = `<p style="padding: 10px">${partition}</p>`
+        newNode.id = unityPartitionLabel
+        if (isHexColourDark(colour)) {
+            newNode.style.color = "white"
+        }
 
 
-    if (!labelElement) {
-        if (menu) {
-            // Present on 7.2
-            let menuBar = document.querySelector("#root > div.sharedAppHeader > ul.ant-menu.ant-menu-light.ucMenu.ucMenu--position-right.ucMenu--mode-horizontal.ant-menu-root.ant-menu-horizontal")
-            if (menuBar) {
-                menu.style.margin = "unset"
-            }
-            // Present on 6.2
-            menuBar = document.querySelector("#root > div.sharedAppHeader > ul.ant-menu.ucMenu.ucMenu--position-right.ucMenu--type-horizontal.ant-menu-light.ant-menu-root.ant-menu-vertical")
-            if (menuBar) {
-                menu.style.marginLeft = "20px"
-            }
-            // Present on 5.4
-            menuBar = document.querySelector("#root > div > div > ul.ant-menu.ucMenu.ucMenu--position-right.ucMenu--type-horizontal.ant-menu-light.ant-menu-root.ant-menu-vertical")
-            if (menuBar) {
-                menu.style.marginLeft = "20px"
-            }
+        if (!labelElement) {
+            if (menu) {
+                // Present on 7.2
+                let menuBar = document.querySelector("#root > div.sharedAppHeader > ul.ant-menu.ant-menu-light.ucMenu.ucMenu--position-right.ucMenu--mode-horizontal.ant-menu-root.ant-menu-horizontal")
+                if (menuBar) {
+                    menu.style.margin = "unset"
+                }
+                // Present on 6.2
+                menuBar = document.querySelector("#root > div.sharedAppHeader > ul.ant-menu.ucMenu.ucMenu--position-right.ucMenu--type-horizontal.ant-menu-light.ant-menu-root.ant-menu-vertical")
+                if (menuBar) {
+                    menu.style.marginLeft = "20px"
+                }
+                // Present on 5.4
+                menuBar = document.querySelector("#root > div > div > ul.ant-menu.ucMenu.ucMenu--position-right.ucMenu--type-horizontal.ant-menu-light.ant-menu-root.ant-menu-vertical")
+                if (menuBar) {
+                    menu.style.marginLeft = "20px"
+                }
 
-            insertBefore(newNode, menu)
+                insertBefore(newNode, menu)
 
-        } else if (emberMenu) {
-            let emberMenuStyle = getComputedStyle(emberMenu.parentElement.parentElement)
-            if (emberMenuStyle.height) {
-                newNode.style.height = emberMenuStyle.height
-                newNode.style.lineHeight = emberMenuStyle.height
-                newNode.firstChild.style.padding = "0 10px"
+            } else if (emberMenu) {
+                let emberMenuStyle = getComputedStyle(emberMenu.parentElement.parentElement)
+                if (emberMenuStyle.height) {
+                    newNode.style.height = emberMenuStyle.height
+                    newNode.style.lineHeight = emberMenuStyle.height
+                    newNode.firstChild.style.padding = "0 10px"
+                }
+                insertBefore(newNode, emberMenu)
             }
-            insertBefore(newNode, emberMenu)
         }
     }
 
@@ -412,7 +418,7 @@ async function fetchExtraInformation(node, partition) {
     const extraInfo = `${partitionInfo?.loginName} • Version: ${partitionInfo?.extendedData?.Release}`
 
     if (partitionInfo) {
-        if (unityLabelOption === "full") {
+        if (unityLabelOption === "full" || unityLabelOption === "footer") {
             paragraphChildNode.innerText += " • " + extraInfo
         } else {
             if (node.classList[0]?.includes("app-header")) {  //FIXME Remove hack for ember pages once all modules are released in react
@@ -510,6 +516,29 @@ function insertDiv(element, colour) {
 
         document.body.appendChild(borderDiv)
         // insertAfter(borderDiv, element)
+    }
+}
+
+function createFooterLabel(colour, partition) {
+    if (!document.getElementById(unityPartitionLabel)) {
+        let height = 18
+        let footerDiv = document.createElement("div")
+        footerDiv.id = unityPartitionLabel
+        footerDiv.style.height = height + "px"
+        footerDiv.style.width = "100%"
+        footerDiv.style.background = colour
+        footerDiv.style.bottom = "0"
+        footerDiv.style.left = "0"
+        footerDiv.style.position = "absolute"
+        footerDiv.style.marginBottom = "2px"
+        footerDiv.style.textAlign = "center"
+        footerDiv.innerHTML = `<p>${partition}</p>`
+        if (isHexColourDark(colour)) {
+            footerDiv.style.color = "white"
+        }
+        document.body.appendChild(footerDiv)
+
+        return footerDiv
     }
 }
 
