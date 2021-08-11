@@ -151,7 +151,6 @@ function toggleOrSetAdblock(set = false) {
 }
 
 function handleUnityLabelInputChange() {
-    console.log("unityLabelInput.value:", unityLabelInput.value)
     sync.set({unityLabel: unityLabelInput.value}, () => message("success", "Saved!", 1500))
 }
 

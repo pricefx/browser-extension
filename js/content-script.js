@@ -7,6 +7,8 @@ const envLoopWait = 1000
 
 const unityPartitionLabel = "unity-partition-label"
 const labelMinWidth = "80px"
+const footerHeightWithLabel  = "20px"
+const footerHeightWithoutLabel = "8px"
 let readyFlag = false;
 let isLoginPage = false;
 let _decryptedSessions = null;
@@ -188,16 +190,16 @@ function applyEnvironmentColour(count = 0) {
             setTimeout(() => {
                 const unityHeader = document.getElementById("pfx-page-header");
                 const unityAppHeader = document.getElementsByClassName("sharedAppHeader")[0];
-                const footerHeight = (unityLabelOption === "footer") ? 20 : 8
+                const footerHeight = (unityLabelOption === "footer") ? footerHeightWithLabel : footerHeightWithoutLabel
 
                 if (unityHeader && partition) {
                     unityHeader.firstElementChild.style.borderBottom = "0px"
                     unityHeader.firstElementChild.style.outline = "4px solid " + colour
-                    document.querySelector("body").style.borderBottom = `${colour} solid ${footerHeight}px`;
+                    document.querySelector("body").style.borderBottom = `${colour} solid ${footerHeight}`;
                 } else if (unityAppHeader && partition) {
                     // unityAppHeader.style.borderBottom = `${colour} solid 4px`; //editing existing border causes menu buttons to overlap
                     insertDiv(unityAppHeader, colour)
-                    document.getElementById("root").style.borderBottom = `${colour} solid ${footerHeight}px`;
+                    document.getElementById("root").style.borderBottom = `${colour} solid ${footerHeight}`;
 
                 } else if (count < envLoopCount) {
                     applyEnvironmentColour(count + 1);
@@ -346,8 +348,6 @@ function doLogin(username, partition, password, colour) {
 // FIXME: workaround for ember modules - refactor method when unity is fully converted to react
 function insertUnityPartitionLabel(colour, partition) {
     let newNode = document.createElement("div")
-
-    console.log("unityLabelOption", unityLabelOption)
 
     if (unityLabelOption === "hidden") {
         return
