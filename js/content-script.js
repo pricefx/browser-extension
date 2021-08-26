@@ -190,12 +190,18 @@ function applyEnvironmentColour(count = 0) {
             setTimeout(() => {
                 const unityHeader = document.getElementById("pfx-page-header");
                 const unityAppHeader = document.getElementsByClassName("sharedAppHeader")[0];
+                const tablePagination = document.getElementsByClassName("pfxui-table-grid-pagination")[0];
                 const footerHeight = (unityLabelOption === "footer") ? footerHeightWithLabel : footerHeightWithoutLabel
 
                 if (unityHeader && partition) {
                     unityHeader.firstElementChild.style.borderBottom = "0px"
                     unityHeader.firstElementChild.style.outline = "4px solid " + colour
-                    document.querySelector("body").style.borderBottom = `${colour} solid ${footerHeight}`;
+
+                    const footerStyle = `${footerHeight} solid ${colour}`;
+                    document.querySelector("body").style.borderBottom = footerStyle
+                    if (tablePagination) {
+                        tablePagination .style.borderBottom = footerStyle
+                    }
                 } else if (unityAppHeader && partition) {
                     // unityAppHeader.style.borderBottom = `${colour} solid 4px`; //editing existing border causes menu buttons to overlap
                     insertDiv(unityAppHeader, colour)
@@ -370,7 +376,6 @@ function insertUnityPartitionLabel(colour, partition) {
             newNode.style.color = "white"
         }
 
-
         if (!labelElement) {
             if (menu) {
                 // Present on 7.2
@@ -530,7 +535,7 @@ function createFooterLabel(colour, partition) {
         footerDiv.style.bottom = "0"
         footerDiv.style.left = "0"
         footerDiv.style.position = "absolute"
-        footerDiv.style.marginBottom = "2px"
+        footerDiv.style.marginBottom = "1px"
         footerDiv.style.textAlign = "center"
         footerDiv.innerHTML = `<p>${partition}</p>`
         if (isHexColourDark(colour)) {
