@@ -7,7 +7,7 @@ const envLoopWait = 1000
 
 const unityPartitionLabel = "unity-partition-label"
 const labelMinWidth = "80px"
-const footerHeightWithLabel  = "20px"
+const footerHeightWithLabel = "20px"
 const footerHeightWithoutLabel = "8px"
 let readyFlag = false;
 let isLoginPage = false;
@@ -190,6 +190,7 @@ function applyEnvironmentColour(count = 0) {
             setTimeout(() => {
                 const unityHeader = document.getElementById("pfx-page-header");
                 const unityAppHeader = document.getElementsByClassName("sharedAppHeader")[0];
+                const godfatherAppHeader = document.getElementsByClassName("ucAppHeader")[0];
                 const tablePagination = document.getElementsByClassName("pfxui-table-grid-pagination")[0];
                 const footerHeight = (unityLabelOption === "footer") ? footerHeightWithLabel : footerHeightWithoutLabel
 
@@ -200,13 +201,16 @@ function applyEnvironmentColour(count = 0) {
                     const footerStyle = `${footerHeight} solid ${colour}`;
                     document.querySelector("body").style.borderBottom = footerStyle
                     if (tablePagination) {
-                        tablePagination .style.borderBottom = footerStyle
+                        tablePagination.style.borderBottom = footerStyle
                     }
                 } else if (unityAppHeader && partition) {
                     // unityAppHeader.style.borderBottom = `${colour} solid 4px`; //editing existing border causes menu buttons to overlap
                     insertDiv(unityAppHeader, colour)
                     document.getElementById("root").style.borderBottom = `${colour} solid ${footerHeight}`;
 
+                } else if (godfatherAppHeader && partition) {
+                    insertDiv(godfatherAppHeader, colour)
+                    godfatherAppHeader.style.backgroundColor = colour;
                 } else if (count < envLoopCount) {
                     applyEnvironmentColour(count + 1);
                 }
@@ -363,7 +367,15 @@ function insertUnityPartitionLabel(colour, partition) {
         const labelElement = document.getElementById(unityPartitionLabel)
         const emberMenu = document.querySelector("div.pfx-app-header__actions.slds-p-left_large")
         const menu = document.querySelector("ul.ucMenu.ucMenu--position-right")
-        newNode.style.backgroundColor = isColourWhite(colour) ? "" : colour
+
+        // app header of >= 8.0
+        const godfatherAppHeader = document.getElementsByClassName("ucAppHeader")[0];
+        if (godfatherAppHeader) {
+            newNode.style.paddingTop = "10px"
+            newNode.style.textShadow = "darkslategrey 1px 1px"
+        } else {
+            newNode.style.backgroundColor = isColourWhite(colour) ? "" : colour
+        }
         newNode.style.cursor = "default"
         newNode.style.minWidth = labelMinWidth
         newNode.style.textAlign = "center"
