@@ -41,6 +41,10 @@
         {
           "version": "2021.4",
           "update_link": "https://browser-extension.pricefx.eu/pricefx_auto_login_vault-2021.4.xpi"
+        },
+        {
+          "version": "2021.5",
+          "update_link": "https://browser-extension.pricefx.eu/pricefx_auto_login_vault-2021.5.xpi"
         }
       ]
     }
