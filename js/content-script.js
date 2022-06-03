@@ -204,13 +204,16 @@ function applyEnvironmentColour(count = 0) {
                         tablePagination.style.borderBottom = footerStyle
                     }
                 } else if (unityAppHeader && partition) {
-                    // unityAppHeader.style.borderBottom = `${colour} solid 4px`; //editing existing border causes menu buttons to overlap
                     insertDiv(unityAppHeader, colour)
                     document.getElementById("root").style.borderBottom = `${colour} solid ${footerHeight}`;
-
                 } else if (godfatherAppHeader && partition) {
-                    insertDiv(godfatherAppHeader, colour)
                     godfatherAppHeader.style.backgroundColor = colour;
+
+                    const link = document.createElement("link");
+                    link.href = chrome.extension.getURL("css/godfather.css");
+                    link.type = "text/css";
+                    link.rel = "stylesheet";
+                    document.getElementsByTagName("head")[0].appendChild(link);
                 } else if (count < envLoopCount) {
                     applyEnvironmentColour(count + 1);
                 }

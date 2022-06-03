@@ -58,7 +58,8 @@
         "tabs"
     ],
     "web_accessible_resources": [
-        "html/options.html"
+        "html/options.html",
+        "css/godfather.css"
     ],
     "browser_specific_settings": {
         "gecko": {

@@ -1,0 +1,5 @@
+.ucAppHeader ul.ucMenu > li:hover,
+.ucAppHeader .ant-menu-item:hover,
+.ucAppHeader__toggleButton:hover {
+    background-color: rgba(0, 0, 0, 0.5) !important;
+}
