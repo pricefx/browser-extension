@@ -190,11 +190,14 @@ function applyEnvironmentColour(count = 0) {
             setTimeout(() => {
                 const unityHeader = document.getElementById("pfx-page-header");
                 const unityAppHeader = document.getElementsByClassName("sharedAppHeader")[0];
-                const godfatherAppHeader = document.getElementsByClassName("ucAppHeader")[0];
+                const godfatherAppHeader = getGodfatherHeader();
                 const tablePagination = document.getElementsByClassName("pfxui-table-grid-pagination")[0];
                 const footerHeight = (unityLabelOption === "footer") ? footerHeightWithLabel : footerHeightWithoutLabel
 
-                if (unityHeader && partition) {
+                if (godfatherAppHeader && partition) {
+                    godfatherAppHeader.style.backgroundColor = colour;
+                    appendCssFile(godfatherCssFile)
+                } else if (unityHeader && partition) {
                     unityHeader.firstElementChild.style.borderBottom = "0px"
                     unityHeader.firstElementChild.style.outline = "4px solid " + colour
 
@@ -206,18 +209,9 @@ function applyEnvironmentColour(count = 0) {
                 } else if (unityAppHeader && partition) {
                     insertDiv(unityAppHeader, colour)
                     document.getElementById("root").style.borderBottom = `${colour} solid ${footerHeight}`;
-                } else if (godfatherAppHeader && partition) {
-                    godfatherAppHeader.style.backgroundColor = colour;
-
-                    const link = document.createElement("link");
-                    link.href = chrome.extension.getURL("css/godfather.css");
-                    link.type = "text/css";
-                    link.rel = "stylesheet";
-                    document.getElementsByTagName("head")[0].appendChild(link);
                 } else if (count < envLoopCount) {
                     applyEnvironmentColour(count + 1);
                 }
-
                 if (partition) {
                     insertUnityPartitionLabel(colour, partition)
                 }
@@ -358,7 +352,6 @@ function doLogin(username, partition, password, colour) {
     }
 }
 
-// FIXME: workaround for ember modules - refactor method when unity is fully converted to react
 function insertUnityPartitionLabel(colour, partition) {
     let newNode = document.createElement("div")
 
@@ -371,10 +364,10 @@ function insertUnityPartitionLabel(colour, partition) {
         const emberMenu = document.querySelector("div.pfx-app-header__actions.slds-p-left_large")
         const menu = document.querySelector("ul.ucMenu.ucMenu--position-right")
 
-        // app header of >= 8.0
-        const godfatherAppHeader = document.getElementsByClassName("ucAppHeader")[0];
-        if (godfatherAppHeader) {
-            newNode.style.paddingTop = "10px"
+        if (isGodFather()) {
+            if(!!!emberMenu){
+                newNode.style.paddingTop = "10px"
+            }
             newNode.style.textShadow = "darkslategrey 1px 1px"
         } else {
             newNode.style.backgroundColor = isColourWhite(colour) ? "" : colour
@@ -575,3 +568,23 @@ function createFooterLabel(colour, partition) {
         }
     }, 500)
 })();
+
+const godfatherCssFile = "css/godfather.css"
+
+function appendCssFile(filePath) {
+    const link = document.createElement("link");
+    link.href = chrome.extension.getURL(filePath);
+    link.type = "text/css";
+    link.rel = "stylesheet";
+    document.getElementsByTagName("head")[0].appendChild(link);
+}
+
+const getGodfatherHeader = () => {
+    const reactHeader = document.getElementsByClassName("ucAppHeader")[0];
+    const emberHeader = document.querySelector("#pfx-page-header>div:nth-of-type(1)")
+    return reactHeader ?? emberHeader
+}
+
+const isGodFather = () => {
+    return !!getGodfatherHeader()
+}

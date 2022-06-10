@@ -1,5 +1,10 @@
+
+/* Override hover to partial transparency for godfather menu button hovers */
 .ucAppHeader ul.ucMenu > li:hover,
 .ucAppHeader .ant-menu-item:hover,
-.ucAppHeader__toggleButton:hover {
+.ucAppHeader__toggleButton:hover,
+.pfx-app-header__actions-nav:hover,
+button.pfx-button__type-header:hover
+{
     background-color: rgba(0, 0, 0, 0.5) !important;
 }
