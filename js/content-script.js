@@ -320,17 +320,19 @@ function doLogin(username, partition, password, colour) {
     let passwordElement = document.getElementsByName("password")[0]
 
     try {
-        usernameElement.value = username;
-        partitionElement.value = partition;
-        passwordElement.value = password;
-
         if (classic) {
+            usernameElement.value = username;
+            partitionElement.value = partition;
+            passwordElement.value = password;
             // Auto-Login
             const enterKeyPress = new KeyboardEvent("keypress", {bubbles: true, cancelable: true, keyCode: 13});
             const loginButton = document.querySelector('input[name="password"]');
             loginButton.dispatchEvent(enterKeyPress);
 
         } else {
+            fillInput(usernameElement, username)
+            fillInput(partitionElement, partition)
+            fillInput(passwordElement, password)
             const elements = [usernameElement, partitionElement, passwordElement];
             // Must interact with form fields otherwise form is submitted empty
             for (let el of elements) {
@@ -338,7 +340,7 @@ function doLogin(username, partition, password, colour) {
                 event.initEvent('input', true, true);
                 el.dispatchEvent(event);
             }
-            const loginButton = document.getElementById("pfxui-login__submit-button");
+            const loginButton = document.getElementById("pfxui-login__submit-button") ?? document.querySelector("button[type=submit]");
             loginButton.click();
         }
         toggleLoader(true, classic)
@@ -350,6 +352,14 @@ function doLogin(username, partition, password, colour) {
         sessionStorage.setItem("environmentColour", colour);
         applyEnvironmentColour();
     }
+}
+
+function fillInput(input, value) {
+    const  nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+    nativeInputValueSetter.call(input, value);
+
+    const ev = new Event('input', { bubbles: true});
+    input.dispatchEvent(ev);
 }
 
 function insertUnityPartitionLabel(colour, partition) {
@@ -491,7 +501,7 @@ async function fetchPartitionInfo(partition) {
 function isloginPage() {
     const isLoginUrl = window.location.hash.includes("login");
     const isClassicLogin = document.getElementById("pfx-login-section");
-    const isUnityLogin = document.getElementsByClassName("pfxui-login").length > 0;
+    const isUnityLogin = document.getElementsByClassName("pfxui-login").length > 0 || !!document.getElementById("LoginForm:username");
     return isLoginUrl && (isClassicLogin || isUnityLogin);
 
 }
