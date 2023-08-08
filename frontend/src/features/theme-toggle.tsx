@@ -1,0 +1,87 @@
+import { Storage } from "@plasmohq/storage"
+import { clsx } from "clsx"
+import { Laptop, Moon, Sun } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import useTheme from "@/features/use-theme"
+import { Theme } from "@/lib/utils"
+import { StorageKey } from "@/storage/keys"
+
+const localStorage = new Storage({
+    area: "local"
+})
+
+const menuItemStyle = {
+    light: "text-sky-600 bg-sky-200",
+    dark: "text-sky-500 bg-sky-950",
+    system: "text-sky-500 bg-sky-950"
+    // "light": "text-gray-900 bg-gray-200",
+    // "dark": "text-gray-100 bg-gray-900",
+    // "system": "text-gray-100 bg-gray-900",
+}
+
+export const setThemeStyle = (theme: Theme) => {
+    switch (theme) {
+        case Theme.Light:
+            document.body.classList.remove("dark")
+            document.documentElement.setAttribute("data-color-mode", "light")
+            break
+        case Theme.Dark:
+            document.body.classList.add("dark")
+            document.documentElement.setAttribute("data-color-mode", "dark")
+            break
+    }
+}
+
+const ThemeToggle = (props) => {
+    const [theme, themePreference] = useTheme()
+
+    const setTheme = (newTheme: Theme) => {
+        localStorage.set(StorageKey.PrefTheme, newTheme).then()
+        switch (newTheme) {
+            case Theme.Light:
+                setThemeStyle(newTheme)
+                break
+            case Theme.Dark:
+                setThemeStyle(newTheme)
+                break
+            case Theme.System:
+                setThemeStyle(theme)
+                break
+        }
+    }
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className={clsx("w-9 px-0", props.className)}>
+                    <Sun className="rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                    <Moon className="absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                    <span className="sr-only">Toggle theme</span>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                    onClick={() => setTheme(Theme.Light)}
+                    className={themePreference === Theme.Light ? menuItemStyle[themePreference] : ""}>
+                    <Sun className="mr-2 h-4 w-4" />
+                    <span>Light</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                    onClick={() => setTheme(Theme.Dark)}
+                    className={themePreference === Theme.Dark ? menuItemStyle[themePreference] : ""}>
+                    <Moon className="mr-2 h-4 w-4" />
+                    <span>Dark</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                    onClick={() => setTheme(Theme.System)}
+                    className={themePreference === Theme.System ? menuItemStyle[themePreference] : ""}>
+                    <Laptop className="mr-2 h-4 w-4" />
+                    <span>System</span>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    )
+}
+export default ThemeToggle

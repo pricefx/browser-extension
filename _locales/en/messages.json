@@ -1,8 +1,0 @@
-{
-    "extName":{
-        "message": "Pricefx Auto-Login Vault"
-    },
-    "extDescription":{
-        "message": "Development tool allowing quick login to stored partitions, secure password vault & environment theming"
-    }
-}
