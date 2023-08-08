@@ -1,0 +1,195 @@
+import { type ClassValue, clsx } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+import type { Login, LoginData, PartialLogin } from "@/types/types"
+
+export enum Theme {
+    Light = "light",
+    Dark = "dark",
+    System = "system"
+}
+
+export function cn(...inputs: ClassValue[]) {
+    return twMerge(clsx(inputs))
+}
+
+function hexToRgb(hex) {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
+    return result ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)] : null
+}
+
+export function isDark(hex) {
+    const rgb = hexToRgb(hex)
+    const o = Math.round((rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000)
+
+    return o <= 180
+}
+
+export function round(value, precision) {
+    const multiplier = Math.pow(10, precision || 0)
+    return Math.round(value * multiplier) / multiplier
+}
+
+export function isWhiteOrEmpty(value: string) {
+    return ["white", "#fff", "#ffffff", ""].includes(value.toLowerCase())
+}
+
+export function getRandomHexColor() {
+    // Generate a random number between 0 and 16777215 (2^24 - 1)
+    const randomColor = Math.floor(Math.random() * 16777215)
+
+    // Convert the number to a hex string
+    const hexColor = randomColor.toString(16)
+
+    // Pad the hex color with zeros if necessary
+    const paddedHexColor = hexColor.padStart(6, "0")
+
+    // Return the random hex color
+    return "#" + paddedHexColor
+}
+
+// https://stackoverflow.com/a/23329386/3151192
+// returns the byte length of an utf8 string
+export function byteLengthCharCode(str: string) {
+    let s = str.length
+    for (let i = str.length - 1; i >= 0; i--) {
+        const code = str.charCodeAt(i)
+        if (code > 0x7f && code <= 0x7ff) s++
+        else if (code > 0x7ff && code <= 0xffff) s += 2
+        if (code >= 0xdc00 && code <= 0xdfff) i-- //trail surrogate
+    }
+    return s
+}
+
+export const addProtocol = (url: string) => {
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = "https://" + url
+    }
+
+    // strip trailing slash
+    if (url.charAt(url.length - 1) === "/") {
+        url = url.slice(0, url.length - 1)
+    }
+
+    return url
+}
+
+export function formatTodayDate() {
+    const today = new Date()
+    const year = today.getFullYear()
+    const month = String(today.getMonth() + 1).padStart(2, "0") // Months are zero-based, so we add 1
+    const day = String(today.getDate()).padStart(2, "0")
+
+    const formattedDate = `${year}${month}${day}`
+    return formattedDate
+}
+
+/**
+ * Utility function to add CSS in multiple passes.
+ * @param {string} styleString
+ */
+export function addStyle(css: string, elementId: string) {
+    const style = document.createElement("style")
+    style.textContent = css
+    style.id = elementId
+    document.head.append(style)
+}
+export function removeStyle(elementId: string) {
+    const styleElement = document.getElementById(elementId)
+    if (styleElement) {
+        styleElement.remove()
+    }
+}
+
+function retryCheckLoginExists(elementName, callback) {
+    const maxAttempts = 240 // Total attempts (240 * 500ms = 2 minutes)
+    let attempts = 1
+
+    const checkElement = () => {
+        const element = document.getElementsByName(elementName)[0]
+
+        if (element) {
+            // Element found, invoke the callback
+            callback()
+        } else if (attempts < maxAttempts) {
+            attempts++
+            // Retry after 500ms if attempts are not exhausted
+            setTimeout(checkElement, 500)
+        }
+    }
+
+    // Start the initial check
+    checkElement()
+}
+
+export async function doLogin({ username, partition, password }: LoginData) {
+    if (partition == "*") {
+        partition = prompt("Please enter partition name", "")
+    }
+
+    retryCheckLoginExists("username", () => {
+        const usernameElement: HTMLInputElement = document.getElementsByName("username")[0] as HTMLInputElement
+        const partitionElement: HTMLInputElement = document.getElementsByName("partition")[0] as HTMLInputElement
+        const passwordElement: HTMLInputElement = document.getElementsByName("password")[0] as HTMLInputElement
+
+        try {
+            usernameElement.value = username
+            partitionElement.value = partition
+            passwordElement.value = password
+
+            const elements = [usernameElement, partitionElement, passwordElement]
+            // Must interact with form fields otherwise form is submitted empty
+            for (let el of elements) {
+                const event = document.createEvent("HTMLEvents")
+                event.initEvent("input", true, true)
+                el.dispatchEvent(event)
+            }
+            const loginButton: HTMLElement =
+                document.getElementById("pfxui-login__submit-button") ?? document.querySelector("button[type=submit]")
+
+            loginButton.click()
+        } catch (err) {}
+    })
+}
+
+export function fillInput(input, value) {
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(input, value)
+    const ev = new Event("input", { bubbles: true })
+    input.dispatchEvent(ev)
+}
+export const isLoginEqual = (a: LoginData, b: LoginData) => {
+    return (
+        a.url === b.url &&
+        a.partition === b.partition &&
+        a.username === b.username &&
+        a.password === b.password &&
+        a.colour === b.colour &&
+        a.unityUri === b.unityUri &&
+        a.isArchived === b.isArchived &&
+        a.isFavourite === b.isFavourite
+    )
+}
+export const isLoginPartialEqual = (a: LoginData | PartialLogin, b: LoginData | PartialLogin) => {
+    return a.url === b.url && a.partition === b.partition && a.username === b.username
+}
+
+export const checkDuplicateLogin = (logins: LoginData[]) => {
+    return logins.some((item, index) => {
+        // Compare the current item with the remaining items in the array
+        for (let i = 0; i < logins.length; i++) {
+            if (i === index) continue // Skip itself
+            if (isLoginPartialEqual(item, logins[i])) {
+                return true // Found a duplicate
+            }
+        }
+        return false // No duplicates found for the current item
+    })
+}
+
+export function insertBefore(newNode, existingNode) {
+    existingNode.parentNode.insertBefore(newNode, existingNode)
+}
+
+export const getKey = (login: Login | PartialLogin) => {
+    return login.url + login.username + login.partition
+}

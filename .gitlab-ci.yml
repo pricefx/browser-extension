@@ -2,113 +2,54 @@ workflow:
   rules:
     - if: '$CI_COMMIT_BRANCH == "master" && $CI_COMMIT_TAG == null'
 
-image: node:12.16.2
-
-before_script:
-  - hostname
-  - whoami
-  - env
-  - echo "deb [trusted=yes] http://archive.debian.org/debian stretch main non-free contrib" > /etc/apt/sources.list
-  - echo 'deb-src [trusted=yes] http://archive.debian.org/debian/ stretch main non-free contrib'  >> /etc/apt/sources.list
-  - echo 'deb [trusted=yes] http://archive.debian.org/debian-security/ stretch/updates main non-free contrib'  >> /etc/apt/sources.list
-  - apt-get update -y && apt-get install -yqq jq zip unzip openssh-client
-  - export VERSION=$(cat manifest.json | jq -r .version)
+image: node:18.17.0
+#before_script:
+#  - hostname
+#  - whoami
+#  - env
+#  - apt-get update -y && apt-get install -yqq jq
+#  - export VERSION=$(cat manifest.json | jq -r .version)
+#  - npm install -g pnpm
+#  - ls
+#  - cd frontend
+#  - ls
 
 stages:
   - build
-  - upload
-  - deploy
-  - commit
+  - publish
 
-build-archive:
+build:
   stage: build
   artifacts:
     paths:
-      - build
+      - frontend/build
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@latest-8 --activate
+    - pnpm config set store-dir .pnpm-store
   script:
+    - cd frontend
     - ls
-    - mkdir build/
-    - zip -r build/${VERSION}.zip * --exclude package-lock.json *.sh *.zip *.iml *.md build/\* node_modules/\*
-    - ls build/
-
-publish-chrome:
-  stage: upload
-  rules:
-    - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]chrome\]/i'
-      when: never
-    - when: on_success
-  environment:
-    name: browser-extension
-  script:
-    - npm i -g chrome-webstore-upload-cli@1.2.2
-    - webstore upload --source build/${VERSION}.zip --extension-id $CHROME_APP_ID --client-id $CHROME_CLIENT_ID --client-secret $CHROME_CLIENT_SECRET --refresh-token $CHROME_REFRESH_TOKEN --auto-publish
-
-sign-firefox:
-  stage: upload
-  rules:
-    - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]firefox\]/i'
-      when: never
-    - when: on_success
-  artifacts:
+    - pnpm install # install dependencies
+    - mkdir build
+    - pnpm run build
+    - ls build
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
     paths:
-      - signed
-  environment:
-    name: browser-extension
-  script:
-    - npm i --global web-ext
-    - mkdir build/unzipped/
-    - unzip build/${VERSION}.zip -d build/unzipped
-    - mkdir signed/
-    - web-ext sign --source-dir=build/unzipped/ --artifacts-dir=signed/ --channel=unlisted --api-key=$FIREFOX_WEB_EXT_API_KEY --api-secret=$FIREFOX_WEB_EXT_API_SECRET
-    - ls
-    - ls build/
-    - ls build/unzipped
-    - ls signed/
+      - .pnpm-store
 
-deploy-browser-extension:
-  stage: deploy
+publish-firefox:
+  stage: publish
   rules:
     - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]firefox\]/i'
       when: never
     - when: on_success
-  needs: ["sign-firefox"]
-  artifacts:
-    paths:
-      - browser-extension
-  environment:
-    name: browser-extension
-    url: https://browser-extension.pricefx.eu/
   script:
+    - cd frontend
     - ls
-    - jq ".addons[\"chrome-plugin@pricefx.com\"].updates += [{\"version\":\"${VERSION}\",\"update_link\":\"https://browser-extension.pricefx.eu/pricefx_auto_login_vault-${VERSION}.xpi\"}]" updates.json > updates.json.tmp && cp updates.json.tmp updates.json
-    - mkdir browser-extension
-    - cp updates.json browser-extension/updates.json
-    - cp signed/pricefx_auto_login_vault-${VERSION}-an+fx.xpi browser-extension/pricefx_auto_login_vault-${VERSION}.xpi
-    - cp signed/pricefx_auto_login_vault-${VERSION}-an+fx.xpi browser-extension/pricefx_auto_login_vault-latest.xpi
-
-commit-update-json:
-  stage: commit
-  rules:
-    - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]firefox\]/i'
-      when: never
-    - when: on_success
-  needs: ["deploy-browser-extension"]
-  script:
-    - ls browser-extension/
-    - git config user.name "gitlab ci runner"
-    - git config user.email "chrome-plugin@pricefx.com"
-    - git checkout $CI_COMMIT_BRANCH
-    - git reset --hard origin/$CI_COMMIT_BRANCH
-    - IFS=. read -r major minor <<< "$VERSION"
-    - current_year=$(date +'%Y')
-    - NEW_VERSION="$current_year.$(($minor + 1))"
-    - echo $NEW_VERSION
-    - jq --indent 4 --arg new_version "$NEW_VERSION" '.version = $new_version' manifest.json > temp.json && mv temp.json manifest.json
-    - cp browser-extension/updates.json ./updates.json
-    - git diff
-    - git add updates.json manifest.json
-    - git tag -d $(git tag -l)
-    - git tag $VERSION -f
-    - git commit -m "Increment version number to $NEW_VERSION for next release & update updates.json [skip ci]"
-    - git config --global http.sslVerify false
-    - git push https://gitlab-ci-token:$PROJECT_ACCESS_TOKEN_CI_RUNNER@gitlab.pricefx.eu/tools/browser-extension.git $CI_COMMIT_BRANCH --tags
+    - ls build
+    - npm i @plasmohq/mozilla-addons-api
+    - env API_KEY=$FIREFOX_WEB_EXT_API_KEY API_SECRET=$FIREFOX_WEB_EXT_API_SECRET node submit-firefox.mjs

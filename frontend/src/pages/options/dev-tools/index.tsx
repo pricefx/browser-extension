@@ -1,0 +1,33 @@
+import { Storage } from "@plasmohq/storage"
+
+import useTheme from "@/features/use-theme"
+import { Container } from "@/pages/options"
+import CommandMenu from "@/pages/options/dev-tools/command-menu"
+import Gitgrep from "@/pages/options/dev-tools/gitgrep"
+import NavBar from "@/pages/options/dev-tools/nav-bar"
+
+const syncStorage = new Storage({
+    area: "sync"
+})
+const DevTools = () => {
+    const [theme] = useTheme()
+
+    return (
+        <>
+            <Container>
+                <div className="flex justify-center">
+                    <div className={"w-full space-y-4"}>
+                        <p className={"py-4 text-base font-semibold"}>
+                            These settings are intended for Pricefx developers.
+                        </p>
+                        <Gitgrep theme={theme} syncStorage={syncStorage} />
+                        <CommandMenu theme={theme} syncStorage={syncStorage} />
+                        <NavBar syncStorage={syncStorage} />
+                    </div>
+                </div>
+            </Container>
+        </>
+    )
+}
+
+export default DevTools
