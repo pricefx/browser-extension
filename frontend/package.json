@@ -1,0 +1,68 @@
+{
+    "name": "browser-extension",
+    "displayName": "Pricefx Vault",
+    "version": "2023.1",
+    "description": "Development tool allowing quick login to stored partitions",
+    "author": "Pricefx",
+    "scripts": {
+        "dev": "plasmo dev",
+        "dev-chrome": "plasmo dev",
+        "dev-firefox": "plasmo dev --target=firefox-mv3",
+        "build-chrome": "plasmo build --target=chrome-mv3 --zip --no-minify",
+        "build-firefox": "plasmo build --target=firefox-mv3 --zip --no-minify",
+        "build": "pnpm run build-chrome && pnpm run build-firefox"
+    },
+    "dependencies": {
+        "@plasmohq/mozilla-addons-api": "^2.6.2",
+        "@plasmohq/storage": "^1.6.2",
+        "@radix-ui/react-alert-dialog": "^1.0.4",
+        "@radix-ui/react-collapsible": "^1.0.3",
+        "@radix-ui/react-dialog": "^1.0.4",
+        "@radix-ui/react-dropdown-menu": "^2.0.5",
+        "@radix-ui/react-label": "^2.0.2",
+        "@radix-ui/react-progress": "^1.0.3",
+        "@radix-ui/react-select": "^1.2.2",
+        "@radix-ui/react-separator": "^1.0.3",
+        "@radix-ui/react-slot": "^1.0.2",
+        "@radix-ui/react-switch": "^1.0.3",
+        "@radix-ui/react-toast": "^1.1.4",
+        "@radix-ui/react-toggle": "^1.0.3",
+        "@radix-ui/react-tooltip": "^1.0.6",
+        "@typescript-eslint/parser": "^5.59.9",
+        "class-variance-authority": "^0.6.0",
+        "clsx": "^1.2.1",
+        "cmdk": "^0.2.0",
+        "eslint": "^8.42.0",
+        "eslint-config-prettier": "^8.8.0",
+        "eslint-plugin-react": "^7.32.2",
+        "eslint-plugin-tailwindcss": "^3.12.1",
+        "lucide-react": "^0.223.0",
+        "plasmo": "0.82.0",
+        "prettier-plugin-tailwindcss": "^0.3.0",
+        "react": "18.2.0",
+        "react-dom": "18.2.0",
+        "tailwind-merge": "^1.12.0",
+        "tailwindcss": "3.3.2",
+        "tailwindcss-animate": "^1.0.5",
+        "usehooks-ts": "^2.9.1"
+    },
+    "devDependencies": {
+        "@plasmohq/prettier-plugin-sort-imports": "3.6.4",
+        "@types/chrome": "0.0.236",
+        "@types/node": "20.2.3",
+        "@types/react": "18.2.6",
+        "@types/react-dom": "18.2.4",
+        "postcss": "8.4.23",
+        "prettier": "2.8.8",
+        "typescript": "5.0.4"
+    },
+    "manifest": {
+        "host_permissions": [],
+        "browser_specific_settings": {
+            "gecko": {
+                "id": "chrome-plugin@pricefx.com",
+                "strict_min_version": "115.0"
+            }
+        }
+    }
+}

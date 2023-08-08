@@ -1,0 +1,181 @@
+import { Storage } from "@plasmohq/storage"
+import { useStorage } from "@plasmohq/storage/dist/hook"
+import { useEffect, useState } from "react"
+import { clsx } from "clsx"
+import cssText from "data-text:@/style.css"
+import { ScrollText, Settings } from "lucide-react"
+import type { PlasmoCSConfig } from "plasmo"
+
+import { useSessionStorage } from "@/hooks/useSessionStorage"
+import { StorageKey } from "@/storage/keys"
+
+// export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
+//     return document.getElementById("pfxui-login__submit-button")
+//         ?? document.querySelector('button[data-test="login-loginbutton-button"]')
+// }
+
+// TODO: replaces element
+// export const getRootContainer = () => document.getElementById("pfxui-login__submit-button").parentElement
+
+// TODO: fixed position
+// export const getOverlayAnchor: PlasmoGetOverlayAnchor = async () =>
+//     document.getElementById("pfxui-login__submit-button")
+
+export const config: PlasmoCSConfig = {
+    matches: ["https://*.pricefx.com/*", "https://*.pricefx.eu/*", "*://*/sfdc/", "http://localhost/*"]
+}
+
+interface CommandData {
+    label: string
+    href: string
+    target?: string
+}
+
+// use this to expand and scrape the main menu (run in dev console)
+
+// let data = []
+// document.querySelector("span.ucAppHeader__toggleButton").click()
+// setTimeout(() => {
+//     Array.from(document.querySelector("ul[data-test=main-menu]").querySelectorAll("li.ant-menu-submenu")).forEach(x => x.firstChild.click())
+//     setTimeout(() => {
+//         Array.from(document.querySelector("ul[data-test=main-menu]").querySelectorAll("li.ant-menu-submenu")).forEach(x => {
+//                 if (!x.classList.contains("ant-menu-submenu-open")) {
+//                     x.firstChild.click()
+//                 }
+//             }
+//         )
+//         setTimeout(() => {
+//
+//             for (let x of Array.from(document.querySelector("ul[data-test=main-menu]").querySelectorAll("a"))) {
+//                 if (!x.hasAttribute("target")) {
+//                     data.push({label: x.firstChild.innerHTML.replace("amp;", ""), href: x.href.replace(window.location.origin, "")})
+//                 }
+//             }
+//         }, 500)
+//     }, 500)
+// }, 500)
+
+const navItemsData = [
+    { label: "DB", href: "#/dashboards" },
+    { label: "", href: "" },
+    { label: "DS", href: "#/pa/data-manager/datasources" },
+    { label: "DM", href: "#/pa/data-manager/datamarts" },
+    { label: "DL", href: "#/pa/data-manager/dataloads" },
+    { label: "", href: "" },
+    { label: "PL", href: "#/pb/pricelists" },
+    { label: "PG", href: "#/pb/lpgs" },
+    { label: "", href: "" },
+    { label: "Q", href: "#/qc/quotes" },
+    { label: "CT", href: "#/pm/contracts" },
+    { label: "RA", href: "#/rm/rebate-agreements" },
+    // { label: "RR", href: "#/rm/rebate-records" },
+    { label: "", href: "" },
+    { label: "P", href: "#/md/products" },
+    { label: "PX", href: "#/md/product-extensions" },
+    {
+        label: "PX",
+        href: "#/administration/configuration/md/product-master-extension",
+        icon: <Settings className={"h-3 w-3"} />
+    },
+    { label: "", href: "" },
+    { label: "C", href: "#/md/customers" },
+    { label: "CX", href: "#/md/customer-extensions" },
+    {
+        label: "CX",
+        href: "#/administration/configuration/md/customer-master-extension",
+        icon: <Settings className={"h-3 w-3"} />
+    },
+    { label: "", href: "" },
+    { label: "PP", href: "#/parameters" },
+    { label: "CF", href: "#/administration/configuration/system-configuration/calculation-flow" },
+    { label: "CFS", href: "#/administration/configuration/cfs/calculated-field-sets" },
+    { label: "U", href: "#/administration/useradmin" },
+    { label: "", href: "" },
+    { label: "GS", href: "#/administration/configuration/system-configuration/general-settings" }, //icon: cogIcon},
+    { label: "Logic", href: "#/administration/logics/calculationlogics/genericlogic" },
+    { label: "", href: "" },
+    { label: "Job", href: "#/administration/logs/jobs" },
+    {
+        label: "",
+        href: "/pricefx/{{partition}}/servelog",
+        target: "_blank",
+        icon: <ScrollText className={"mx-1 h-4 w-4"} />
+    },
+    { label: "", href: "" }
+]
+
+export const getStyle = () => {
+    const style = document.createElement("style")
+    style.textContent = cssText
+    return style
+}
+
+const syncStorage = new Storage({
+    area: "sync"
+})
+
+const NavBar = () => {
+    const [partition] = useSessionStorage(StorageKey.SystemPartition, undefined)
+    const [navItems, setNavItems] = useState([])
+    const [navBarEnabled] = useStorage({
+        key: StorageKey.PrefNavBarEnabled,
+        instance: syncStorage
+    })
+
+    useEffect(() => {
+        if (partition) {
+            let newNavItems = navItemsData.map((navItem) => {
+                if (navItem.href.includes("{{partition}}")) {
+                    navItem.href = navItem.href.replace("{{partition}}", partition)
+                }
+                return navItem
+            })
+            setNavItems(newNavItems)
+        }
+    }, [partition])
+
+    useEffect(() => {
+        let intervalId = setInterval(() => {
+            let breadcrumbs = document.getElementsByClassName("ucAppHeader__title")
+
+            if (breadcrumbs && breadcrumbs.length > 0) {
+                breadcrumbs[0].remove()
+                clearInterval(intervalId)
+            }
+        }, 1000)
+
+        return () => clearInterval(intervalId)
+    }, [])
+
+    if (!navBarEnabled || !partition) {
+        return <></>
+    }
+
+    return (
+        <div className={"fixed inset-x-0 top-0 mx-auto flex w-fit justify-center"}>
+            {navItems.map((navItem, i) =>
+                navItem.label || navItem.icon ? (
+                    <a
+                        key={navItem.label + i}
+                        href={navItem.href}
+                        className={
+                            "group flex gap-x-2 rounded-md text-sm font-semibold leading-6 text-indigo-200 hover:text-white"
+                        }
+                        target={navItem.target}>
+                        <span
+                            className={clsx(
+                                "gap-1 mx-0.5 my-1 flex h-7 items-center justify-center rounded-lg border-2 border-white/50 hover:border-white px-1 py-3.5 text-sm text-white hover:bg-opacity-70",
+                                navItem.label.length < 3 && !navItem.icon ? "w-8" : ""
+                            )}>
+                            {navItem.icon}
+                            {navItem.label}
+                        </span>
+                    </a>
+                ) : (
+                    <div key={"navbar-spacer-" + i} className={"w-2"} />
+                )
+            )}
+        </div>
+    )
+}
+export default NavBar
