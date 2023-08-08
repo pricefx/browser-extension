@@ -3,7 +3,7 @@
 import { Storage } from "@plasmohq/storage"
 import { useEffect, useState } from "react"
 import { clsx } from "clsx"
-import boom from "data-base64:/assets/boom.gif"
+import boom from "data-base64:/assets/boom.png"
 import logo from "data-base64:/assets/icon_grad_alt.png"
 import { Radiation } from "lucide-react"
 
