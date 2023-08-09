@@ -23,5 +23,5 @@ client.submit({
     .then(res => console.log("Submit response:", res))
     .catch(err => {
         console.error("Submit error:", err)
-        throw new err
+        throw err
     })
