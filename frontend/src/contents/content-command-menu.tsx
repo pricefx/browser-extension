@@ -1,4 +1,4 @@
-import "/src/content.css"
+import "@/content.css"
 import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import { useEffect, useState } from "react"

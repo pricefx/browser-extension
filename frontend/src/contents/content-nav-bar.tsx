@@ -3,7 +3,7 @@ import { useStorage } from "@plasmohq/storage/dist/hook"
 import { useEffect, useState } from "react"
 import { clsx } from "clsx"
 import cssText from "data-text:@/style.css"
-import { ScrollText, Settings } from "lucide-react"
+import { Settings } from "lucide-react"
 import type { PlasmoCSConfig } from "plasmo"
 
 import { useSessionStorage } from "@/hooks/useSessionStorage"
@@ -94,12 +94,11 @@ const navItemsData = [
     { label: "GS", href: "#/administration/configuration/system-configuration/general-settings" }, //icon: cogIcon},
     { label: "Logic", href: "#/administration/logics/calculationlogics/genericlogic" },
     { label: "", href: "" },
-    { label: "Job", href: "#/administration/logs/jobs" },
+    { label: "Jobs", href: "#/administration/logs/jobs" },
     {
-        label: "",
+        label: "Logs",
         href: "/pricefx/{{partition}}/servelog",
-        target: "_blank",
-        icon: <ScrollText className={"mx-1 h-4 w-4"} />
+        target: "_blank"
     },
     { label: "", href: "" }
 ]

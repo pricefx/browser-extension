@@ -53,3 +53,16 @@ publish-firefox:
     - ls build
     - npm i @plasmohq/mozilla-addons-api
     - env API_KEY=$FIREFOX_WEB_EXT_API_KEY API_SECRET=$FIREFOX_WEB_EXT_API_SECRET node submit-firefox.mjs
+
+publish-chrome:
+  stage: publish
+  rules:
+    - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]chrome\]/i'
+      when: never
+    - when: on_success
+  script:
+    - cd frontend
+    - ls
+    - ls build
+    - npm i @plasmohq/chrome-webstore-api
+    - env CHROME_APP_ID=$CHROME_APP_ID CHROME_CLIENT_ID=$CHROME_CLIENT_ID CHROME_CLIENT_SECRET=$CHROME_CLIENT_SECRET CHROME_REFRESH_TOKEN=$CHROME_REFRESH_TOKEN node submit-chrome.mjs
