@@ -6,6 +6,7 @@ import cssText from "data-text:@/style.css"
 import { Settings } from "lucide-react"
 import type { PlasmoCSConfig } from "plasmo"
 
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { useSessionStorage } from "@/hooks/useSessionStorage"
 import { StorageKey } from "@/storage/keys"
 
@@ -56,49 +57,64 @@ interface CommandData {
 // }, 500)
 
 const navItemsData = [
-    { label: "DB", href: "#/dashboards" },
+    { label: "DB", href: "#/dashboards", tooltip: "Dashboards" },
     { label: "", href: "" },
-    { label: "DS", href: "#/pa/data-manager/datasources" },
-    { label: "DM", href: "#/pa/data-manager/datamarts" },
-    { label: "DL", href: "#/pa/data-manager/dataloads" },
+    { label: "DS", href: "#/pa/data-manager/datasources", tooltip: "Data Sources" },
+    { label: "DM", href: "#/pa/data-manager/datamarts", tooltip: "Datamarts" },
+    { label: "DL", href: "#/pa/data-manager/dataloads", tooltip: "Dataloads" },
     { label: "", href: "" },
-    { label: "PL", href: "#/pb/pricelists" },
-    { label: "PG", href: "#/pb/lpgs" },
+    { label: "PL", href: "#/pb/pricelists", tooltip: "Pricelists" },
+    { label: "PG", href: "#/pb/lpgs", tooltip: "Live Price Grids" },
     { label: "", href: "" },
-    { label: "Q", href: "#/qc/quotes" },
-    { label: "CT", href: "#/pm/contracts" },
-    { label: "RA", href: "#/rm/rebate-agreements" },
-    // { label: "RR", href: "#/rm/rebate-records" },
+    { label: "Q", href: "#/qc/quotes", tooltip: "Quotes" },
+    { label: "CT", href: "#/pm/contracts", tooltip: "Contracts" },
+    { label: "RA", href: "#/rm/rebate-agreements", tooltip: "Rebate Agreements" },
+    // { label: "RR", href: "#/rm/rebate-records" , tooltip: "},
     { label: "", href: "" },
-    { label: "P", href: "#/md/products" },
-    { label: "PX", href: "#/md/product-extensions" },
+    { label: "P", href: "#/md/products", tooltip: "Product Master" },
+    { label: "PX", href: "#/md/product-extensions", tooltip: "Product Extensions" },
     {
         label: "PX",
         href: "#/administration/configuration/md/product-master-extension",
-        icon: <Settings className={"h-3 w-3"} />
+        icon: <Settings className={"h-3 w-3"} />,
+        tooltip: "PX Configuration"
     },
     { label: "", href: "" },
-    { label: "C", href: "#/md/customers" },
-    { label: "CX", href: "#/md/customer-extensions" },
+    { label: "C", href: "#/md/customers", tooltip: "Customer Master" },
+    { label: "CX", href: "#/md/customer-extensions", tooltip: "Customer Extensions" },
     {
         label: "CX",
         href: "#/administration/configuration/md/customer-master-extension",
-        icon: <Settings className={"h-3 w-3"} />
+        icon: <Settings className={"h-3 w-3"} />,
+        tooltip: "CX Configuration"
     },
     { label: "", href: "" },
-    { label: "PP", href: "#/parameters" },
-    { label: "CF", href: "#/administration/configuration/system-configuration/calculation-flow" },
-    { label: "CFS", href: "#/administration/configuration/cfs/calculated-field-sets" },
-    { label: "U", href: "#/administration/useradmin" },
+    { label: "PP", href: "#/parameters", tooltip: "Company Parameters" },
+    {
+        label: "CF",
+        href: "#/administration/configuration/system-configuration/calculation-flow",
+        tooltip: "Calculation Flow"
+    },
+    {
+        label: "CFS",
+        href: "#/administration/configuration/cfs/calculated-field-sets",
+        tooltip: "Calculated Field Sets"
+    },
+    { label: "U", href: "#/administration/useradmin", tooltip: "User Admin" },
     { label: "", href: "" },
-    { label: "GS", href: "#/administration/configuration/system-configuration/general-settings" }, //icon: cogIcon},
-    { label: "Logic", href: "#/administration/logics/calculationlogics/genericlogic" },
+    {
+        label: "GS",
+        href: "#/administration/configuration/system-configuration/general-settings",
+        tooltip: "General Settings"
+    }, //icon: cogIcon},
+    { label: "Logic", href: "#/administration/logics/calculationlogics/genericlogic", tooltip: "Logics" },
     { label: "", href: "" },
-    { label: "Jobs", href: "#/administration/logs/jobs" },
+    { label: "Jobs", href: "#/administration/logs/jobs", tooltip: "Jobs" },
     {
         label: "Logs",
         href: "/pricefx/{{partition}}/servelog",
-        target: "_blank"
+        target: "_blank",
+        tooltip: "Logs"
     },
     { label: "", href: "" }
 ]
@@ -154,22 +170,31 @@ const NavBar = () => {
         <div className={"fixed inset-x-0 top-0 mx-auto flex w-fit justify-center"}>
             {navItems.map((navItem, i) =>
                 navItem.label || navItem.icon ? (
-                    <a
-                        key={navItem.label + i}
-                        href={navItem.href}
-                        className={
-                            "group flex gap-x-2 rounded-md text-sm font-semibold leading-6 text-indigo-200 hover:text-white"
-                        }
-                        target={navItem.target}>
-                        <span
-                            className={clsx(
-                                "gap-1 mx-0.5 my-1 flex h-7 items-center justify-center rounded-lg border-2 border-white/50 hover:border-white px-1 py-3.5 text-sm text-white hover:bg-opacity-70",
-                                navItem.label.length < 3 && !navItem.icon ? "w-8" : ""
-                            )}>
-                            {navItem.icon}
-                            {navItem.label}
-                        </span>
-                    </a>
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <a
+                                    key={navItem.label + i}
+                                    href={navItem.href}
+                                    className={
+                                        "group flex gap-x-2 rounded-md text-sm font-semibold leading-6 text-indigo-200 hover:text-white"
+                                    }
+                                    target={navItem.target}>
+                                    <span
+                                        className={clsx(
+                                            "gap-1 mx-0.5 my-1 flex h-7 items-center justify-center rounded-lg border-2 border-white/50 hover:border-white px-1 py-3.5 text-sm text-white hover:bg-opacity-70",
+                                            navItem.label.length < 3 && !navItem.icon ? "w-8" : ""
+                                        )}>
+                                        {navItem.icon}
+                                        {navItem.label}
+                                    </span>
+                                </a>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>{navItem.tooltip}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
                 ) : (
                     <div key={"navbar-spacer-" + i} className={"w-2"} />
                 )
