@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { Check } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -99,11 +98,11 @@ const LoginsRowEdit = ({ compactRows, raiseRowData, data, setIndividualPath, ...
             )}
             <Table.TD noPadding={compactRows}>
                 <Button
-                    variant={"secondary"}
-                    className={"ml-2 p-2.5"}
+                    variant={"default"}
+                    className={"ml-2 p-2.5 px-4"}
                     onClick={() => raiseRowData(editRowData, data)}
                     disabled={!dataValid}>
-                    <Check className="h-5 w-5" />
+                    Save
                 </Button>
             </Table.TD>
         </tr>

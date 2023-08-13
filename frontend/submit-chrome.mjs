@@ -2,16 +2,11 @@ import {ChromeWebstoreAPI} from "@plasmohq/chrome-webstore-api"
 
 console.log("Preparing chrome...")
 
-const extId = process.env.CHROME_APP_ID
-const clientId = process.env.CHROME_CLIENT_ID
-const clientSecret = process.env.CHROME_CLIENT_SECRET
-const refreshToken = process.env.CHROME_REFRESH_TOKEN
-
 const client = new ChromeWebstoreAPI({
-    extId,
-    clientId,
-    clientSecret,
-    refreshToken
+    extId: process.env.CHROME_APP_ID,
+    clientId: process.env.CHROME_CLIENT_ID,
+    clientSecret: process.env.CHROME_CLIENT_SECRET,
+    refreshToken: process.env.CHROME_REFRESH_TOKEN
 })
 
 console.log("Submitting chrome...")

@@ -179,7 +179,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                 setConfirmDeleteSingle={setConfirmDeleteSingle}
             />
             <ArchiveTable archivedData={archivedData} restoreLogin={restoreLogin} />
-            <div className={"mb-8"}></div>
+            <div className={"h-16"}></div>
         </>
     )
 }

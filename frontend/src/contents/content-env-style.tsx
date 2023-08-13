@@ -95,7 +95,7 @@ const EnvStyle = () => {
     useEffect(() => {
         if (partition && username) {
             chrome.runtime.sendMessage(
-                { message: BackgroundMessage.GET_ENV_COLOUR, url: window.location.host, partition },
+                { message: BackgroundMessage.GET_ENV_COLOUR, url: window.location.host, partition, username },
                 (response) => {
                     if (response?.colour) {
                         setColour(response.colour)
