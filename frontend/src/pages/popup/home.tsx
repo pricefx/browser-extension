@@ -2,14 +2,14 @@ import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import { SecureStorage } from "@plasmohq/storage/dist/secure"
 import { useEffect, useState } from "react"
-import { EyeOff, Star } from "lucide-react"
+import { EyeOff } from "lucide-react"
 
 import { BackgroundMessage } from "@/background"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { decryptLogins, encryptAndSave } from "@/lib/storage"
-import { getKey, isLoginEqual, isLoginPartialEqual, isWhiteOrEmpty } from "@/lib/utils"
+import { getKey, isLoginPartialEqual } from "@/lib/utils"
 import LoginRow from "@/pages/popup/components/LoginRow"
 import { StorageKey } from "@/storage/keys"
 import type { Login, PartialLogin } from "@/types/types"
@@ -25,6 +25,7 @@ const localStorage = new Storage({
 const Home = ({ loginsFilter, syncStorage }) => {
     const [data, setData] = useState<Login[]>([])
     const [filteredData, setFilteredData] = useState<Login[]>([])
+    const [filteredDataGrouped, setFilteredDataGrouped] = useState<{ [key: string]: Login[] }>({})
     const [favouriteData, setFavouriteData] = useState<Login[]>([])
     const [recentLogins, setRecentLogins] = useStorage<PartialLogin[]>(
         {
@@ -61,6 +62,15 @@ const Home = ({ loginsFilter, syncStorage }) => {
                 filtered = data
             }
             setFilteredData(filtered)
+            const grouped = groupBy(filtered, (l) => l.url)
+            const orderedGrouped = Object.keys(grouped).sort().reduce(
+                (obj, key) => {
+                    obj[key] = grouped[key];
+                    return obj;
+                },
+                {}
+            );
+            setFilteredDataGrouped(orderedGrouped)
             setFavouriteData(filtered.filter((l) => l.isFavourite))
         }
     }, [data, loginsFilter])
@@ -79,6 +89,19 @@ const Home = ({ loginsFilter, syncStorage }) => {
             void setRecentLogins((prev) => intersectArrays(data, prev))
         }
     }, [data])
+    function groupBy<T, K extends string | number | symbol>(
+        array: T[],
+        keySelector: (item: T) => K
+    ): Record<K, T[]> {
+        return array.reduce((result: Record<K, T[]>, item: T) => {
+            const key: K = keySelector(item);
+            if (!result[key]) {
+                result[key] = [];
+            }
+            result[key].push(item);
+            return result;
+        }, {} as Record<K, T[]>);
+    }
 
     const init = async () => {
         let password = await sessionStorage.get(StorageKey.MasterPassword)
@@ -192,17 +215,26 @@ const Home = ({ loginsFilter, syncStorage }) => {
                     ))}
                 </>
             )}
-            <Separator />
-            <span className={"ml-4 text-base text-slate-500"}>All Logins</span>
-            <Separator />
-            {filteredData.map((l) => (
-                <LoginRow
-                    key={getKey(l) + "filteredData"}
-                    login={l}
-                    handleLoginLaunch={handleLoginLaunch}
-                    handleFavourite={handleFavourite}
-                />
+            {Object.entries(filteredDataGrouped).map(([url, logins]) => (
+                <div className={'m-3 rounded-md border-2 border-slate-600'}>
+                    <div
+                        key={url}
+                        className={
+                            "group flex items-center justify-center gap-4 border-b-2 py-1 text-base font-semibold text-slate-500 group-hover:bg-slate-200 group-hover:dark:bg-slate-900"
+                        }>
+                        {url}
+                    </div>
+                    {logins.map((l) => (
+                        <LoginRow
+                            key={getKey(l) + "filteredData"}
+                            login={l}
+                            handleLoginLaunch={handleLoginLaunch}
+                            handleFavourite={handleFavourite}
+                        />
+                    ))}
+                </div>
             ))}
+            <div className={'h-2'}></div>
         </div>
     )
 }
