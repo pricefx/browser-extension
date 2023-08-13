@@ -87,10 +87,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             const password = await sessionStorage.get(StorageKey.MasterPassword)
             if (password) {
                 const data = await decryptLogins(password, secureStorage)
-                let login = data.find((login) => login.url === request.url && login.partition === request.partition)
-                if (login) {
-                    response = { colour: login.colour }
-                }
+                const { colour } = data.find(
+                    (login) =>
+                        login.url === request.url &&
+                        login.partition === request.partition &&
+                        request.username === login.username
+                )
+                response = { colour }
             }
 
             sendResponse(response)
