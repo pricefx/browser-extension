@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, {useState} from "react"
 
 import {
     AlertDialog,
@@ -9,11 +9,11 @@ import {
     AlertDialogHeader,
     AlertDialogTitle
 } from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { StorageKey } from "@/storage/keys"
+import {Button} from "@/components/ui/button"
+import {Input} from "@/components/ui/input"
+import {StorageKey} from "@/storage/keys"
 
-const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, description, confirmAction }) => {
+const PasswordDialog = ({hasConfirmPassword, sessionStorage, open, setOpen, description, confirmAction}) => {
     const [masterPasswordValue, setMasterPasswordValue] = useState("")
     const [masterPasswordConfirmValue, setMasterPasswordConfirmValue] = useState("")
     const passwordValid = () => {
@@ -21,6 +21,12 @@ const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, des
             return masterPasswordValue !== "" && masterPasswordValue === masterPasswordConfirmValue
         } else {
             return masterPasswordValue !== ""
+        }
+    }
+
+    const handleKeyDown = async (e: any) => {
+        if (passwordValid() && e.key === "Enter") {
+            await handleConfirmation()
         }
     }
 
@@ -46,6 +52,7 @@ const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, des
                         onChange={(e) => setMasterPasswordValue(e.target.value)}
                         value={masterPasswordValue}
                         placeholder={"Password"}
+                        onKeyDown={handleKeyDown}
                     />
                     {hasConfirmPassword && (
                         <Input
@@ -53,6 +60,7 @@ const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, des
                             onChange={(e) => setMasterPasswordConfirmValue(e.target.value)}
                             value={masterPasswordConfirmValue}
                             placeholder={"Confirm Password"}
+                            onKeyDown={handleKeyDown}
                         />
                     )}
                 </div>
@@ -62,7 +70,8 @@ const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, des
                         variant={"gradient"}
                         className={"w-32"}
                         onClick={handleConfirmation}
-                        disabled={!passwordValid()}>
+                        disabled={!passwordValid()}
+                    >
                         Confirm
                     </Button>
                 </AlertDialogFooter>
