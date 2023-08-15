@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { clsx } from "clsx"
 import { AlertTriangle, Archive, Check, Plus, Star, Trash2, X, XCircle } from "lucide-react"
 
+import { BackgroundMessage } from "@/background"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
     AlertDialog,
@@ -219,7 +220,7 @@ const LoginsTable = ({
         setData(newData)
     }
 
-    const rowCopyAction = (login: LoginData) => {
+    const rowDuplicateAction = (login: LoginData) => {
         // find login in data and set property isEditing to true
         const rowIndex = data.findIndex((l) => isLoginEqual(l, login))
 
@@ -229,6 +230,26 @@ const LoginsTable = ({
             newData.splice(rowIndex + 1, 0, copy)
             setData(newData)
         }
+    }
+
+    const rowLoginAction = async (login: LoginData) => {
+        await chrome.runtime.sendMessage({ message: BackgroundMessage.LAUNCH_NEW_WINDOW, data: login })
+        window.close()
+    }
+
+    const rowPasswordToClipboardAction = (login: LoginData) => {
+        navigator.clipboard.writeText(login.password)
+        toast({
+            variant: "success",
+            description: (
+                <>
+                    <div className={"flex gap-2"}>
+                        <Check className={"h-5 w-5 !text-green-500"} />
+                        Password Copied to Clipboard!
+                    </div>
+                </>
+            )
+        })
     }
 
     const rowFavouriteAction = (login: LoginData) => {
@@ -505,8 +526,10 @@ const LoginsTable = ({
                                 <Table.TD noPadding={compactRows} className={"flex justify-end"}>
                                     <LoginsRowAction
                                         item={item}
+                                        doLoginAction={rowLoginAction}
+                                        passwordToClipboardAction={rowPasswordToClipboardAction}
                                         editAction={rowEditAction}
-                                        copyAction={rowCopyAction}
+                                        duplicateAction={rowDuplicateAction}
                                         archiveAction={rowArchiveAction}
                                         deleteAction={rowDeleteAction}
                                         favouriteAction={rowFavouriteAction}
