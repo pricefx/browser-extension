@@ -94,6 +94,7 @@ export function addStyle(css: string, elementId: string) {
     style.id = elementId
     document.head.append(style)
 }
+
 export function removeStyle(elementId: string) {
     const styleElement = document.getElementById(elementId)
     if (styleElement) {
@@ -157,6 +158,7 @@ export function fillInput(input, value) {
     const ev = new Event("input", { bubbles: true })
     input.dispatchEvent(ev)
 }
+
 export const isLoginEqual = (a: LoginData, b: LoginData) => {
     return (
         a.url === b.url &&
@@ -173,17 +175,19 @@ export const isLoginPartialEqual = (a: LoginData | PartialLogin, b: LoginData | 
     return a.url === b.url && a.partition === b.partition && a.username === b.username
 }
 
-export const checkDuplicateLogin = (logins: LoginData[]) => {
-    return logins.some((item, index) => {
-        // Compare the current item with the remaining items in the array
-        for (let i = 0; i < logins.length; i++) {
-            if (i === index) continue // Skip itself
-            if (isLoginPartialEqual(item, logins[i])) {
-                return true // Found a duplicate
+export const checkDuplicateLogin = (logins: LoginData[]): any => {
+    let conflict = undefined
+    logins.forEach((item, index) => {
+        logins.forEach((item2, index2) => {
+            if (index !== index2 && isLoginPartialEqual(item, item2)) {
+                conflict = {
+                    original: item,
+                    duplicate: item2
+                }
             }
-        }
-        return false // No duplicates found for the current item
+        })
     })
+    return conflict // No duplicates found
 }
 
 export function insertBefore(newNode, existingNode) {
@@ -192,4 +196,11 @@ export function insertBefore(newNode, existingNode) {
 
 export const getKey = (login: Login | PartialLogin) => {
     return login.url + login.username + login.partition
+}
+
+export function isEmptyObject(value: object): boolean {
+    if (value === null || value === undefined) {
+        return true
+    }
+    return typeof value === "object" && Object.keys(value).length === 0
 }

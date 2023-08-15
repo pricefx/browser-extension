@@ -20,7 +20,7 @@ import { LoginsRowAction } from "@/features/logins-row-action"
 import LoginsRowEdit from "@/features/logins-row-edit"
 import Spinner from "@/features/spinner"
 import Table from "@/features/table"
-import { checkDuplicateLogin, getRandomHexColor, isLoginEqual } from "@/lib/utils"
+import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils"
 import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
 import type { LoginData } from "@/types/types"
@@ -109,19 +109,20 @@ const LoginsTable = ({
     }
 
     const validateChange = (changedLogins, changedLogin, onSuccess) => {
-        if (checkDuplicateLogin(changedLogins)) {
+        const duplicateLogin = checkDuplicateLogin(changedLogins)
+        if (!isEmptyObject(duplicateLogin)) {
             toast({
                 variant: "destructive",
                 description: (
                     <>
                         <div className={"flex gap-2"}>
                             <XCircle className={"h-5 w-5 !text-red-500"} />
-                            Duplicate Login!
+                            Duplicate Login Detected!
                         </div>
                         <div className={"mt-2"}>
-                            <p>URL: {changedLogin.url}</p>
-                            <p>Partition: {changedLogin.partition}</p>
-                            <p>Username: {changedLogin.username}</p>
+                            <p>URL: {duplicateLogin.duplicate.url}</p>
+                            <p>Partition: {duplicateLogin.duplicate.partition}</p>
+                            <p>Username: {duplicateLogin.duplicate.username}</p>
                         </div>
                     </>
                 )
