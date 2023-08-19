@@ -238,7 +238,7 @@ const LoginsTable = ({
     }
 
     const rowPasswordToClipboardAction = (login: LoginData) => {
-        navigator.clipboard.writeText(login.password)
+        void navigator.clipboard.writeText(login.password)
         toast({
             variant: "success",
             description: (
