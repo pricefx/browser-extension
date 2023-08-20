@@ -40,7 +40,7 @@ const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, des
                     <AlertDialogTitle>Enter your password</AlertDialogTitle>
                     <AlertDialogDescription>{description}</AlertDialogDescription>
                 </AlertDialogHeader>
-                <form onSubmit={handleConfirmation}>
+                <form id="passwordConfirm" onSubmit={handleConfirmation}>
                     <div className={"flex flex-col gap-2"}>
                         <Input
                             autoFocus
@@ -61,7 +61,12 @@ const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, des
                 </form>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <Button type={"submit"} variant={"gradient"} className={"w-32"} disabled={!passwordValid()}>
+                    <Button
+                        type={"submit"}
+                        form="passwordConfirm"
+                        variant={"gradient"}
+                        className={"w-32"}
+                        disabled={!passwordValid()}>
                         Confirm
                     </Button>
                 </AlertDialogFooter>
