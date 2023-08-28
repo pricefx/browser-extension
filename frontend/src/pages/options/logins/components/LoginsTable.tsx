@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { clsx } from "clsx"
 import { AlertTriangle, Archive, Check, Plus, Star, Trash2, X, XCircle } from "lucide-react"
 
+import { BackgroundMessage } from "@/background"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
     AlertDialog,
@@ -20,7 +21,7 @@ import { LoginsRowAction } from "@/features/logins-row-action"
 import LoginsRowEdit from "@/features/logins-row-edit"
 import Spinner from "@/features/spinner"
 import Table from "@/features/table"
-import { checkDuplicateLogin, getRandomHexColor, isLoginEqual } from "@/lib/utils"
+import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils"
 import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
 import type { LoginData } from "@/types/types"
@@ -109,19 +110,20 @@ const LoginsTable = ({
     }
 
     const validateChange = (changedLogins, changedLogin, onSuccess) => {
-        if (checkDuplicateLogin(changedLogins)) {
+        const duplicateLogin = checkDuplicateLogin(changedLogins)
+        if (!isEmptyObject(duplicateLogin)) {
             toast({
                 variant: "destructive",
                 description: (
                     <>
                         <div className={"flex gap-2"}>
                             <XCircle className={"h-5 w-5 !text-red-500"} />
-                            Duplicate Login!
+                            Duplicate Login Detected!
                         </div>
                         <div className={"mt-2"}>
-                            <p>URL: {changedLogin.url}</p>
-                            <p>Partition: {changedLogin.partition}</p>
-                            <p>Username: {changedLogin.username}</p>
+                            <p>URL: {duplicateLogin.duplicate.url}</p>
+                            <p>Partition: {duplicateLogin.duplicate.partition}</p>
+                            <p>Username: {duplicateLogin.duplicate.username}</p>
                         </div>
                     </>
                 )
@@ -218,7 +220,7 @@ const LoginsTable = ({
         setData(newData)
     }
 
-    const rowCopyAction = (login: LoginData) => {
+    const rowDuplicateAction = (login: LoginData) => {
         // find login in data and set property isEditing to true
         const rowIndex = data.findIndex((l) => isLoginEqual(l, login))
 
@@ -228,6 +230,26 @@ const LoginsTable = ({
             newData.splice(rowIndex + 1, 0, copy)
             setData(newData)
         }
+    }
+
+    const rowLoginAction = async (login: LoginData) => {
+        await chrome.runtime.sendMessage({ message: BackgroundMessage.LAUNCH_NEW_WINDOW, data: login })
+        window.close()
+    }
+
+    const rowPasswordToClipboardAction = (login: LoginData) => {
+        void navigator.clipboard.writeText(login.password)
+        toast({
+            variant: "success",
+            description: (
+                <>
+                    <div className={"flex gap-2"}>
+                        <Check className={"h-5 w-5 !text-green-500"} />
+                        Password Copied to Clipboard!
+                    </div>
+                </>
+            )
+        })
     }
 
     const rowFavouriteAction = (login: LoginData) => {
@@ -504,8 +526,10 @@ const LoginsTable = ({
                                 <Table.TD noPadding={compactRows} className={"flex justify-end"}>
                                     <LoginsRowAction
                                         item={item}
+                                        doLoginAction={rowLoginAction}
+                                        passwordToClipboardAction={rowPasswordToClipboardAction}
                                         editAction={rowEditAction}
-                                        copyAction={rowCopyAction}
+                                        duplicateAction={rowDuplicateAction}
                                         archiveAction={rowArchiveAction}
                                         deleteAction={rowDeleteAction}
                                         favouriteAction={rowFavouriteAction}

@@ -1,5 +1,6 @@
-import { Archive, Copy, MoreHorizontal, Pen, Star, Trash } from "lucide-react"
+import { Archive, ArrowUpRight, Check, Copy, Key, MoreHorizontal, Pen, Star, Trash } from "lucide-react"
 
+import { BackgroundMessage } from "@/background"
 import { Button } from "@/components/ui/button"
 import {
     DropdownMenu,
@@ -12,8 +13,10 @@ import type { LoginData } from "@/types/types"
 
 interface DataTableRowActionsProps<TData> {
     item: LoginData
+    doLoginAction: (login: LoginData) => void
+    passwordToClipboardAction: (login: LoginData) => void
     editAction: (login: LoginData) => void
-    copyAction: (login: LoginData) => void
+    duplicateAction: (login: LoginData) => void
     archiveAction: (login: LoginData) => void
     deleteAction: (login: LoginData) => void
     favouriteAction: (login: LoginData) => void
@@ -21,8 +24,10 @@ interface DataTableRowActionsProps<TData> {
 
 export function LoginsRowAction<TData>({
     item,
+    doLoginAction,
+    passwordToClipboardAction,
     editAction,
-    copyAction,
+    duplicateAction,
     archiveAction,
     deleteAction,
     favouriteAction
@@ -43,11 +48,21 @@ export function LoginsRowAction<TData>({
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-[160px]">
+                <DropdownMenuItem onClick={(e) => stopPropagation(e, doLoginAction)}>
+                    <ArrowUpRight className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    Log In
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => stopPropagation(e, passwordToClipboardAction)}>
+                    <Key className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    Copy Password
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, editAction)}>
                     <Pen className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
                     Edit
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={(e) => stopPropagation(e, copyAction)}>
+                <DropdownMenuItem onClick={(e) => stopPropagation(e, duplicateAction)}>
                     <Copy className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
                     Duplicate
                 </DropdownMenuItem>

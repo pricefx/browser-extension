@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { type FormEvent, useState } from "react"
 
 import {
     AlertDialog,
@@ -24,7 +24,8 @@ const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, des
         }
     }
 
-    const handleConfirmation = async () => {
+    const handleConfirmation = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
         await sessionStorage.set(StorageKey.MasterPassword, masterPasswordValue)
         confirmAction()
         setMasterPasswordValue("")
@@ -39,29 +40,32 @@ const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, des
                     <AlertDialogTitle>Enter your password</AlertDialogTitle>
                     <AlertDialogDescription>{description}</AlertDialogDescription>
                 </AlertDialogHeader>
-                <div className={"flex flex-col gap-2"}>
-                    <Input
-                        autoFocus
-                        type={"password"}
-                        onChange={(e) => setMasterPasswordValue(e.target.value)}
-                        value={masterPasswordValue}
-                        placeholder={"Password"}
-                    />
-                    {hasConfirmPassword && (
+                <form id="passwordConfirm" onSubmit={handleConfirmation}>
+                    <div className={"flex flex-col gap-2"}>
                         <Input
+                            autoFocus
                             type={"password"}
-                            onChange={(e) => setMasterPasswordConfirmValue(e.target.value)}
-                            value={masterPasswordConfirmValue}
-                            placeholder={"Confirm Password"}
+                            onChange={(e) => setMasterPasswordValue(e.target.value)}
+                            value={masterPasswordValue}
+                            placeholder={"Password"}
                         />
-                    )}
-                </div>
+                        {hasConfirmPassword && (
+                            <Input
+                                type={"password"}
+                                onChange={(e) => setMasterPasswordConfirmValue(e.target.value)}
+                                value={masterPasswordConfirmValue}
+                                placeholder={"Confirm Password"}
+                            />
+                        )}
+                    </div>
+                </form>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <Button
+                        type={"submit"}
+                        form="passwordConfirm"
                         variant={"gradient"}
                         className={"w-32"}
-                        onClick={handleConfirmation}
                         disabled={!passwordValid()}>
                         Confirm
                     </Button>
