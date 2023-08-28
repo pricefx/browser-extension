@@ -130,12 +130,35 @@ const syncStorage = new Storage({
 })
 
 const NavBar = () => {
-    const [partition] = useSessionStorage(StorageKey.SystemPartition, undefined)
+    const [partition, setPartition] = useState(undefined)
     const [navItems, setNavItems] = useState([])
     const [navBarEnabled] = useStorage({
         key: StorageKey.PrefNavBarEnabled,
         instance: syncStorage
     })
+    
+    useEffect(() => {
+        let interval: NodeJS.Timeout
+        if (navBarEnabled) {
+            interval = setInterval(() => {
+                const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition);
+                console.log("partitionFromSessionStorage", partitionFromSessionStorage)
+                
+                if (partitionFromSessionStorage) {
+                    setPartition(partitionFromSessionStorage)
+                    clearInterval(interval)
+                }
+            }, 1000); // Run every 1 second
+
+            // Clear interval after 30 seconds
+            setTimeout(() => {
+                clearInterval(interval);
+            }, 30000);
+
+        }
+
+        return () => clearInterval(interval); // Clean up interval on component unmount
+    }, [navBarEnabled]);
 
     useEffect(() => {
         if (partition) {
@@ -170,7 +193,7 @@ const NavBar = () => {
         <div className={"fixed inset-x-0 top-0 mx-auto flex w-fit justify-center"}>
             {navItems.map((navItem, i) =>
                 navItem.label || navItem.icon ? (
-                    <TooltipProvider>
+                    <TooltipProvider key={"navbar-item-" + i}>
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <a

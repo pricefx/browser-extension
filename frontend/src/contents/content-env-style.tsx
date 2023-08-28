@@ -39,11 +39,29 @@ const syncStorage = new Storage({
 const EnvStyle = () => {
     const [colour, setColour] = useState("")
     const [username, setUsername] = useState("")
-    const [partition] = useSessionStorage(StorageKey.SystemPartition, undefined)
+    const [partition, setPartition] = useState(undefined)
     const [labelPosition] = useStorage({
         key: StorageKey.PrefPartitionLabelPosition,
         instance: syncStorage
     })
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition);
+            if (partitionFromSessionStorage) {
+                setPartition(partitionFromSessionStorage)
+                clearInterval(interval)
+            }
+
+        }, 1000); // Run every 1 second
+
+        // Clear interval after 30 seconds
+        setTimeout(() => {
+            clearInterval(interval);
+        }, 30000);
+
+        return () => clearInterval(interval); // Clean up interval on component unmount
+    }, []);
 
     useEffect(() => {
         if (colour && !isWhiteOrEmpty(colour)) {

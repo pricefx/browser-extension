@@ -389,7 +389,7 @@ export const getStyle = () => {
 }
 
 const ContentCommandMenu = () => {
-    const [partition] = useSessionStorage(StorageKey.SystemPartition, undefined)
+    const [partition, setPartition] = useState(undefined)
     const [open, setOpen] = useState(false)
     const [recentCommands, setRecentCommands] = useState<CommandData[]>([])
     const [searchResults, setSearchResults] = useState(commandGroups)
@@ -399,6 +399,27 @@ const ContentCommandMenu = () => {
         key: StorageKey.PrefCommandMenuEnabled,
         instance: syncStorage
     })
+
+    useEffect(() => {
+        let interval: NodeJS.Timeout
+        if (commandMenuEnabled) {
+            interval = setInterval(() => {
+                const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition);
+                if (partitionFromSessionStorage) {
+                    setPartition(partitionFromSessionStorage)
+                    clearInterval(interval)
+                }
+            }, 1000); // Run every 1 second
+
+            // Clear interval after 30 seconds
+            setTimeout(() => {
+                clearInterval(interval);
+            }, 30000);
+
+        }
+
+        return () => clearInterval(interval); // Clean up interval on component unmount
+    }, [commandMenuEnabled]);
 
     useEffect(() => {
         if (partition) {
