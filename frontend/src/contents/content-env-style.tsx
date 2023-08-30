@@ -186,7 +186,7 @@ const EnvStyle = () => {
         checkElement()
     }
 
-    if (colour === undefined || labelPosition === PartitionLabelPosition.HIDDEN || labelPosition === undefined) {
+    if (colour === undefined || labelPosition === PartitionLabelPosition.HIDDEN || labelPosition === undefined || !partition || !username) {
         return <></>
     } else if (labelPosition === PartitionLabelPosition.FOOTER) {
         return (

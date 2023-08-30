@@ -62,6 +62,7 @@ export function byteLengthCharCode(str: string) {
 }
 
 export const addProtocol = (url: string) => {
+    url = url.trim()
     if (!url.startsWith("http://") && !url.startsWith("https://")) {
         url = "https://" + url
     }
