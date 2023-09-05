@@ -295,31 +295,31 @@ const commandGroups = new Map<string, CommandData[]>(
         ],
         Rebates: [
             {
-                label: "Scheme Agreement Types",
+                label: "Rebate Agreement Types",
                 href: "#/rm/rebate-header-types"
             },
             {
-                label: "Scheme Types",
+                label: "Condition Types",
                 href: "#/rm/rebate-types"
             },
             {
-                label: "Scheme Templates",
+                label: "Rebate Templates",
                 href: "#/rm/rebate-agreement-templates"
             },
             {
-                label: "Schemes",
+                label: "Rebate Agreements",
                 href: "#/rm/rebate-agreements"
             },
             {
-                label: "Accrual Calculations",
+                label: "Calculations",
                 href: "#/rm/calculations"
             },
             {
-                label: "Scheme Records",
+                label: "Rebate Records",
                 href: "#/rm/rebate-records"
             },
             {
-                label: "Scheme Payouts",
+                label: "Payout Records",
                 href: "#/rm/payout-records"
             }
         ],
