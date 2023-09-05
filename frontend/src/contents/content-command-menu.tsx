@@ -16,8 +16,12 @@ import {
     CommandList,
     CommandSeparator
 } from "@/components/ui/command"
-import { useSessionStorage } from "@/hooks/useSessionStorage"
+import { invertBoolean } from "@/lib/utils"
 import { StorageKey } from "@/storage/keys"
+
+
+
+
 
 export const config: PlasmoCSConfig = {
     matches: ["https://*.pricefx.com/*", "https://*.pricefx.eu/*", "*://*/sfdc/", "http://localhost/*"]
@@ -35,8 +39,9 @@ const syncStorage = new Storage({
 
 interface CommandData {
     label: string
-    href: string
+    href?: string
     target?: string
+    isVaultOption?: boolean
 }
 
 // use this to expand and scrape the main menu (run in dev console)
@@ -62,6 +67,11 @@ interface CommandData {
 //         }, 500)
 //     }, 500)
 // }, 500)
+
+const VAULT_DARK_MODE = "Vault: Dark Mode (EXPERIMENTAL)"
+const VAULT_NAV_BAR = "Vault: Nav Bar"
+const VAULT_GRADIANT_HEADER = "Vault: Gradient Header"
+const VAULT_MINIFY_SCROLLBARS = "Vault: Minify Scrollbars"
 
 const commandGroups = new Map<string, CommandData[]>(
     Object.entries({
@@ -285,31 +295,31 @@ const commandGroups = new Map<string, CommandData[]>(
         ],
         Rebates: [
             {
-                label: "Scheme Agreement Types",
+                label: "Rebate Agreement Types",
                 href: "#/rm/rebate-header-types"
             },
             {
-                label: "Scheme Types",
+                label: "Condition Types",
                 href: "#/rm/rebate-types"
             },
             {
-                label: "Scheme Templates",
+                label: "Rebate Templates",
                 href: "#/rm/rebate-agreement-templates"
             },
             {
-                label: "Schemes",
+                label: "Rebate Agreements",
                 href: "#/rm/rebate-agreements"
             },
             {
-                label: "Accrual Calculations",
+                label: "Calculations",
                 href: "#/rm/calculations"
             },
             {
-                label: "Scheme Records",
+                label: "Rebate Records",
                 href: "#/rm/rebate-records"
             },
             {
-                label: "Scheme Payouts",
+                label: "Payout Records",
                 href: "#/rm/payout-records"
             }
         ],
@@ -378,6 +388,30 @@ const commandGroups = new Map<string, CommandData[]>(
                 label: "Models (MO)",
                 href: "#/po/model-objects"
             }
+        ],
+        "Vault Options": [
+            {
+                label: VAULT_NAV_BAR,
+                isVaultOption: true
+            },
+            {
+                label: VAULT_DARK_MODE,
+                isVaultOption: true
+            },
+            {
+                label: VAULT_GRADIANT_HEADER,
+                isVaultOption: true
+            },
+            {
+                label: VAULT_MINIFY_SCROLLBARS,
+                isVaultOption: true
+            }
+        ],
+        System: [
+            {
+                label: "Logout",
+                href: "#/logout"
+            }
         ]
     })
 )
@@ -389,16 +423,52 @@ export const getStyle = () => {
 }
 
 const ContentCommandMenu = () => {
-    const [partition] = useSessionStorage(StorageKey.SystemPartition, undefined)
+    const [partition, setPartition] = useState(undefined)
+    const [storedInput, setStoredInput] = useState("")
     const [open, setOpen] = useState(false)
     const [recentCommands, setRecentCommands] = useState<CommandData[]>([])
     const [searchResults, setSearchResults] = useState(commandGroups)
     const [isCtrlPressed, setIsCtrlPressed] = useState(false)
-
+    const [_navBarEnabled, setNavBarEnabled] = useStorage({
+        key: StorageKey.PrefNavBarEnabled,
+        instance: syncStorage
+    })
+    const [_scrollBarsMinified, setScrollBarsMinified] = useStorage({
+        key: StorageKey.PrefScrollBarsMinified,
+        instance: syncStorage
+    })
+    const [_gradientHeaderEverywhere, setGradientHeaderEverywhere] = useStorage({
+        key: StorageKey.PrefGradientHeaderEverywhere,
+        instance: syncStorage
+    })
+    const [_pfxDarkMode, setPfxDarkMode] = useStorage({
+        key: StorageKey.PrefPfxDarkMode,
+        instance: syncStorage
+    })
     const [commandMenuEnabled] = useStorage({
         key: StorageKey.PrefCommandMenuEnabled,
         instance: syncStorage
     })
+
+    useEffect(() => {
+        let interval: NodeJS.Timeout
+        if (commandMenuEnabled) {
+            interval = setInterval(() => {
+                const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition)
+                if (partitionFromSessionStorage) {
+                    setPartition(partitionFromSessionStorage)
+                    clearInterval(interval)
+                }
+            }, 1000) // Run every 1 second
+
+            // Clear interval after 30 seconds
+            setTimeout(() => {
+                clearInterval(interval)
+            }, 30000)
+        }
+
+        return () => clearInterval(interval) // Clean up interval on component unmount
+    }, [commandMenuEnabled])
 
     useEffect(() => {
         if (partition) {
@@ -413,12 +483,15 @@ const ContentCommandMenu = () => {
             // })
             // setNavItems(newNavItems)
 
-            searchResults.forEach((group) => {
-                for (let item of group) {
-                    if (item.href.includes("{{partition}}")) {
-                        item.href = item.href.replace("{{partition}}", partition)
+            setSearchResults((searchResults) => {
+                searchResults.forEach((group) => {
+                    for (let item of group) {
+                        if (item.href?.includes("{{partition}}")) {
+                            item.href = item.href.replace("{{partition}}", partition)
+                        }
                     }
-                }
+                })
+                return searchResults
             })
         }
     }, [partition])
@@ -432,6 +505,13 @@ const ContentCommandMenu = () => {
                 setOpen(false)
             } else if (e.key === "Control" || e.key === "Meta") {
                 setIsCtrlPressed(() => true)
+            } else if (e.key === "Enter") {
+                setStoredInput(val => {
+                    handleDirectObjectNav(val)
+                    return val
+                })
+
+
             }
         }
         const up = (e: KeyboardEvent) => {
@@ -474,7 +554,6 @@ const ContentCommandMenu = () => {
         }
 
         let command = searchCommands(commandLabel)
-
         if (command) {
             if (command.href) {
                 setOpen(false)
@@ -491,7 +570,19 @@ const ContentCommandMenu = () => {
                 } else {
                     window.location.href = command.href
                 }
+            } else if (command.isVaultOption) {
+                setOpen(false)
+                if (command.label === VAULT_NAV_BAR) {
+                    void setNavBarEnabled(invertBoolean)
+                } else if (command.label === VAULT_DARK_MODE) {
+                    void setPfxDarkMode(invertBoolean)
+                } else if (command.label === VAULT_GRADIANT_HEADER) {
+                    void setGradientHeaderEverywhere(invertBoolean)
+                } else if (command.label === VAULT_MINIFY_SCROLLBARS) {
+                    void setScrollBarsMinified(invertBoolean)
+                }
             }
+
             setRecentCommands((recentCommands) => {
                 const index = recentCommands.findIndex((obj) => obj.label.toLowerCase() === commandLabel)
 
@@ -505,7 +596,7 @@ const ContentCommandMenu = () => {
                         recentCommands.pop()
                     }
                 }
-                localStorage.set(
+                void localStorage.set(
                     StorageKey.RecentCommands,
                     recentCommands.map((c) => c.label)
                 )
@@ -531,13 +622,60 @@ const ContentCommandMenu = () => {
         handleCommand(command.label, true)
     }
 
+    const handleCommandInput = (value: string) => {
+        console.log("value", value)
+        setStoredInput(value)
+        
+    }
+    // const handleCommandInput = (value: string) => {
+    //     if (value) {
+    //         let v = value.toLowerCase()
+    //         if (v.startsWith("c-") || v.startsWith("ct.") || v.endsWith(".ct")) {
+    //             const matches = v.match(/\d+/) // Match one or more digits
+    //             if (matches) {
+    //                 const num = matches[0]
+    //
+    //                 setSearchResults((res) => {
+    //                     res.set("Contract", [
+    //                         {
+    //                             label: ("Contract " + value).toUpperCase(),
+    //                             href: "#/pm/contracts/" + num
+    //                         }
+    //                     ])
+    //                     console.log("res.get \"Contract\"", res.get("Contract"))
+    //
+    //                     return res
+    //                 })
+    //             }
+    //         }
+    //     }
+    // }
+
+    const handleDirectObjectNav = (value: string) => {
+        if (value) {
+            let v = value.toLowerCase()
+            if (v.startsWith("c-") || v.startsWith("ct.") || v.endsWith(".ct") || v.startsWith("ct ")) {
+                const matches = v.match(/\d+/) // Match one or more digits
+                if (matches) {
+                    const num = matches[0]
+                    window.location.href = "#/pm/contracts/" + num
+                    setOpen(false)
+                }
+            }
+        }
+    }
+
     if (!commandMenuEnabled || !partition) {
         return <></>
     }
 
     return (
         <CommandDialog open={open} onOpenChange={setOpen}>
-            <CommandInput placeholder="Type a command or search..." className={"border-0 border-transparent"} />
+            <CommandInput
+                placeholder="Type a command or search..."
+                className={"border-0 border-transparent"}
+                onValueChange={handleCommandInput}
+            />
             <CommandList>
                 <CommandEmpty>No results found.</CommandEmpty>
                 {recentCommands && recentCommands.length > 0 && (
@@ -549,9 +687,7 @@ const ContentCommandMenu = () => {
                                 value={item.label + RECENT}
                                 handleCommand={handleCommand}
                                 openCommandNewWindow={openCommandNewWindow}>
-                                <span>
-                                    <History className={"mr-2 h-4 w-4"} />
-                                </span>
+                                <History className={"mr-2 !h-4 !w-4"} />
                             </CommandLauncherItem>
                         ))}
                     </CommandGroup>
@@ -579,15 +715,17 @@ const ContentCommandMenu = () => {
 
 const CommandLauncherItem = ({ openCommandNewWindow, handleCommand, item, value, children = undefined }) => {
     return (
-        <CommandItem className={"!py-0.5"} onSelect={handleCommand} value={value}>
+        <CommandItem className={"group flex items-center !py-0.5"} onSelect={handleCommand} value={value}>
             {children}
             <span>{item.label}</span>
             <Button
                 size={"sm"}
                 variant={"ghost"}
-                className={"-mr-1 ml-auto border-0 bg-background text-slate-600 hover:bg-slate-200"}
+                className={
+                    "invisible -mr-1 ml-auto h-6 border-0 bg-background text-slate-600 hover:bg-slate-200 group-hover:visible"
+                }
                 onClick={(e) => openCommandNewWindow(e, item)}>
-                <ExternalLink className={"h-4 w-4"} />
+                <ExternalLink className={"!h-4 !w-4"} />
             </Button>
         </CommandItem>
     )

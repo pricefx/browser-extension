@@ -22,11 +22,12 @@ const HTTPS = "https://"
 // as well as transforming the object into an array, so we do not store the keys
 export function compressToArray(sessions: Login[]) {
     return sessions.map((session) => {
-        if (session.url.startsWith(HTTPS)) {
-            session.url = session.url.replace(HTTPS, "")
+        const url = session.url.trim()
+        if (url.startsWith(HTTPS)) {
+            session.url = url.replace(HTTPS, "")
         }
-        if (session.url.charAt(session.url.length - 1) === "/") {
-            session.url = session.url.slice(0, session.url.length - 1)
+        if (url.charAt(session.url.length - 1) === "/") {
+            session.url = url.slice(0, session.url.length - 1)
         }
         return Object.values(session).map((value) => (value === false ? "" : value))
     })

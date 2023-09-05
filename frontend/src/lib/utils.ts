@@ -62,6 +62,7 @@ export function byteLengthCharCode(str: string) {
 }
 
 export const addProtocol = (url: string) => {
+    url = url.trim()
     if (!url.startsWith("http://") && !url.startsWith("https://")) {
         url = "https://" + url
     }
@@ -101,6 +102,8 @@ export function removeStyle(elementId: string) {
         styleElement.remove()
     }
 }
+
+export const invertBoolean = (x: boolean) => !x
 
 function retryCheckLoginExists(elementName, callback) {
     const maxAttempts = 240 // Total attempts (240 * 500ms = 2 minutes)

@@ -216,7 +216,7 @@ const Home = ({ loginsFilter, syncStorage }) => {
                 </>
             )}
             {Object.entries(filteredDataGrouped).map(([url, logins]) => (
-                <div className={'m-3 rounded-md border-2 border-slate-600'}>
+                <div className={'m-3 rounded-md border-2'}>
                     <div
                         key={url}
                         className={
