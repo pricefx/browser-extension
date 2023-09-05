@@ -67,9 +67,10 @@ const CssTweaks = () => {
 
     useEffect(() => {
         const url = window.location.href
-        if (url.includes("servelog") || url.includes("servelokilog")) {
+        if (url.includes("servelog") || url.includes("servelokilog")|| url.includes("gitlab")|| url.includes("localhost")) {
             return
         }
+        
         toggleStyle(pfxDarkMode, StorageKey.PrefPfxDarkMode)
     }, [pfxDarkMode])
 
