@@ -142,8 +142,6 @@ const NavBar = () => {
         if (navBarEnabled) {
             interval = setInterval(() => {
                 const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition);
-                console.log("partitionFromSessionStorage", partitionFromSessionStorage)
-                
                 if (partitionFromSessionStorage) {
                     setPartition(partitionFromSessionStorage)
                     clearInterval(interval)

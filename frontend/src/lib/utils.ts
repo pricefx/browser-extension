@@ -103,6 +103,8 @@ export function removeStyle(elementId: string) {
     }
 }
 
+export const invertBoolean = (x: boolean) => !x
+
 function retryCheckLoginExists(elementName, callback) {
     const maxAttempts = 240 // Total attempts (240 * 500ms = 2 minutes)
     let attempts = 1
