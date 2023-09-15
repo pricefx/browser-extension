@@ -1,15 +1,43 @@
-import { useEffect, useState } from "react"
-import { clsx } from "clsx"
-import { AlertTriangle, Archive, Check, Plus, Star, Trash2, X, XCircle } from "lucide-react"
+import { useEffect, useState } from "react";
+import { clsx } from "clsx";
+import {AlertTriangle, Archive, Check, ClipboardPaste, Plus, Star, Trash2, X, XCircle} from "lucide-react";
+import { BackgroundMessage } from "@/background";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { LoginsRowAction } from "@/features/logins-row-action";
+import LoginsRowEdit from "@/features/logins-row-edit";
+import Spinner from "@/features/spinner";
+import Table from "@/features/table";
+import { usePricefxAutomation } from "@/hooks/usePricefxAutomation";
+import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils";
+import { Container } from "@/pages/options";
+import { StorageKey } from "@/storage/keys";
+import type { LoginData } from "@/types/types";
+import Code from "@/features/Code";
 
 import { BackgroundMessage } from "@/background"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import Code from "@/features/Code"
 import { LoginsRowAction } from "@/features/logins-row-action"
 import LoginsRowEdit from "@/features/logins-row-edit"
 import Spinner from "@/features/spinner"
 import Table from "@/features/table"
+import { usePricefxAutomation } from "@/hooks/usePricefxAutomation"
 import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils"
 import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
@@ -57,7 +85,10 @@ const LoginsTable = ({
     navigateToBackup,
     setDeleteCandidate,
     selectedRowCount,
-    setConfirmDeleteSingle
+    setConfirmDeleteSingle,
+     setPasteLoginOpen,
+    setCreateUserDialogOpen,
+    setSelectedRowData
 }) => {
     const [filteredData, setFilteredData] = useState<LoginData[]>([])
     const [filterText, setFilterText] = useState("")
@@ -227,7 +258,7 @@ const LoginsTable = ({
     }
 
     const rowPasswordToClipboardAction = (login: LoginData) => {
-        void navigator.clipboard.writeText(login.password)
+        navigator.clipboard.writeText(login.password)
         toast({
             variant: "success",
             description: (
@@ -259,6 +290,10 @@ const LoginsTable = ({
     const rowDeleteAction = (login: LoginData) => {
         setDeleteCandidate(login)
         setConfirmDeleteSingle(true)
+    }
+    const createAdminAction = async (login: LoginData) => {
+        setSelectedRowData(login)
+        setCreateUserDialogOpen(true)
     }
 
     const compactRows = true
@@ -296,8 +331,12 @@ const LoginsTable = ({
                             </Button>
                         </>
                     )}
+                    <Button variant={"secondary"} className={"ml-auto"} onClick={() => setPasteLoginOpen(true)}>
+                        <ClipboardPaste className="mr-2 h-5 w-5" />
+                        Paste new login
+                    </Button>
                     {!newLogin && (
-                        <Button variant={"gradient"} className={"ml-auto"} onClick={() => setNewLogin(true)}>
+                        <Button variant={"gradient"} className={"ml-2"}  onClick={() => setNewLogin(true)}>
                             <Plus className="mr-2 h-5 w-5" />
                             New Login
                         </Button>
@@ -522,6 +561,7 @@ const LoginsTable = ({
                                         archiveAction={rowArchiveAction}
                                         deleteAction={rowDeleteAction}
                                         favouriteAction={rowFavouriteAction}
+                                        createAdminAction={createAdminAction}
                                     />
                                 </Table.TD>
                             </tr>

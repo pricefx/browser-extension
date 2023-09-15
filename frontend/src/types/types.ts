@@ -8,11 +8,18 @@ export type Login = {
     partition: string
     username: string
     password: string
-    colour: string
-    classicUri: string
-    unityUri: string
-    isFavourite: boolean
-    isArchived: boolean
+    colour?: string
+    classicUri?: string
+    unityUri?: string
+    isFavourite?: boolean
+    isArchived?: boolean
+}
+
+export type LoginMinimal = {
+    url: string
+    partition: string
+    username: string
+    password: string
 }
 
 export type PartialLogin = {
