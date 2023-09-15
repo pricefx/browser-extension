@@ -48,7 +48,7 @@ export function LoginsRowAction<TData>({
                     <span className="sr-only">Open menu</span>
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-[160px]">
+            <DropdownMenuContent align="end" >
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, doLoginAction)}>
                     <ArrowUpRight className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
                     Log In
@@ -88,8 +88,7 @@ export function LoginsRowAction<TData>({
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, createAdminAction)}>
                     <UserPlus className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
-                    Quick Create <br />
-                    New Admin
+                    Create Admin User
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

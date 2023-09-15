@@ -1,20 +1,22 @@
-import { useEffect, useState } from "react"
-import { clsx } from "clsx"
-import { AlertTriangle, Archive, Check, Plus, Star, Trash2, X, XCircle } from "lucide-react"
-
-import { BackgroundMessage } from "@/background"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { LoginsRowAction } from "@/features/logins-row-action"
-import LoginsRowEdit from "@/features/logins-row-edit"
-import Spinner from "@/features/spinner"
-import Table from "@/features/table"
-import { usePricefxAutomation } from "@/hooks/usePricefxAutomation"
-import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils"
-import { Container } from "@/pages/options"
-import { StorageKey } from "@/storage/keys"
-import type { LoginData } from "@/types/types"
+import { useEffect, useState } from "react";
+import { clsx } from "clsx";
+import { AlertTriangle, Archive, Check, Plus, Star, Trash2, X, XCircle } from "lucide-react";
+import { BackgroundMessage } from "@/background";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { LoginsRowAction } from "@/features/logins-row-action";
+import LoginsRowEdit from "@/features/logins-row-edit";
+import Spinner from "@/features/spinner";
+import Table from "@/features/table";
+import { usePricefxAutomation } from "@/hooks/usePricefxAutomation";
+import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils";
+import { Container } from "@/pages/options";
+import { StorageKey } from "@/storage/keys";
+import type { LoginData } from "@/types/types";
+import Code from "@/features/Code";
 
 const cardClasses = "bg-gradient-to-r dark:from-gray-800 from-gray-200 dark:to-slate-900 to-slate-100"
 const headers: {
@@ -58,7 +60,9 @@ const LoginsTable = ({
     navigateToBackup,
     setDeleteCandidate,
     selectedRowCount,
-    setConfirmDeleteSingle
+    setConfirmDeleteSingle,
+     setCreateUserDialogOpen,
+     setSelectedRowData
 }) => {
     const [filteredData, setFilteredData] = useState<LoginData[]>([])
     const [filterText, setFilterText] = useState("")
@@ -261,27 +265,9 @@ const LoginsTable = ({
         setDeleteCandidate(login)
         setConfirmDeleteSingle(true)
     }
-
-    const pricefxAutomation = usePricefxAutomation()
     const createAdminAction = async (login: LoginData) => {
-        // TODO: @Simon capture username & email
-        const email = "test@test.com"
-        const username = "username"
-        const result = await pricefxAutomation.createAdmin(email, username, login)
-
-        toast({
-            variant: result.success ? "success" : "destructive",
-            description: (
-                <div className={"flex gap-2"}>
-                    {result.success ? (
-                        <Check className={"h-5 w-5 !text-green-500"} />
-                    ) : (
-                        <X className={"h-5 w-5 !text-red-500"} />
-                    )}
-                    {result.success ? "User Created, Details copied to Clipboard!" : result.message ?? "Unknown Error"}
-                </div>
-            )
-        })
+        setSelectedRowData(login)
+        setCreateUserDialogOpen(true)
     }
 
     const compactRows = true
