@@ -13,8 +13,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
 import { generateRandomPassword } from "@/lib/utils"
-import is from "@sindresorhus/is";
-import boolean = is.boolean;
 
 const defaultPasswordLength = [24]
 const PasswordDialog = ({ open, setOpen, confirmAction, selectedRowData }) => {
@@ -47,7 +45,7 @@ const PasswordDialog = ({ open, setOpen, confirmAction, selectedRowData }) => {
             partition: selectedRowData.partition,
             username,
             password,
-            email,
+            email
         }
         confirmAction(newUserLogin)
         setOpen(false)
@@ -122,10 +120,9 @@ const PasswordDialog = ({ open, setOpen, confirmAction, selectedRowData }) => {
                     </div>
                 </form>
                 <DialogFooter>
-                    <Button
-                        type={"submit"}
-                        form="createUser"
-                    >Create</Button>
+                    <Button type={"submit"} form="createUser">
+                        Create
+                    </Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
