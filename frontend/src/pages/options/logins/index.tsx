@@ -171,7 +171,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                         </div>
                         <ClipboardCopy
                             className={
-                                "h-8 w-8 !text-gray-500 cursor-pointer hover:!text-gray-700 bg-gray-800 opacity-50 rounded-md p-1"
+                                "h-8 w-8 cursor-pointer rounded-md bg-gray-800 p-1 !text-gray-500 opacity-50 hover:!text-gray-700"
                             }
                             onClick={() => {
                                 navigator.clipboard.writeText(newLoginString)

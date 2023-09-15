@@ -1,43 +1,15 @@
-import { useEffect, useState } from "react";
-import { clsx } from "clsx";
-import {AlertTriangle, Archive, Check, ClipboardPaste, Plus, Star, Trash2, X, XCircle} from "lucide-react";
-import { BackgroundMessage } from "@/background";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { LoginsRowAction } from "@/features/logins-row-action";
-import LoginsRowEdit from "@/features/logins-row-edit";
-import Spinner from "@/features/spinner";
-import Table from "@/features/table";
-import { usePricefxAutomation } from "@/hooks/usePricefxAutomation";
-import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils";
-import { Container } from "@/pages/options";
-import { StorageKey } from "@/storage/keys";
-import type { LoginData } from "@/types/types";
-import Code from "@/features/Code";
+import { useEffect, useState } from "react"
+import { clsx } from "clsx"
+import { AlertTriangle, Archive, Check, ClipboardPaste, Plus, Star, Trash2, X, XCircle } from "lucide-react"
 
 import { BackgroundMessage } from "@/background"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger
-} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import Code from "@/features/Code"
 import { LoginsRowAction } from "@/features/logins-row-action"
 import LoginsRowEdit from "@/features/logins-row-edit"
 import Spinner from "@/features/spinner"
 import Table from "@/features/table"
-import { usePricefxAutomation } from "@/hooks/usePricefxAutomation"
 import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils"
 import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
@@ -86,7 +58,7 @@ const LoginsTable = ({
     setDeleteCandidate,
     selectedRowCount,
     setConfirmDeleteSingle,
-     setPasteLoginOpen,
+    setPasteLoginOpen,
     setCreateUserDialogOpen,
     setSelectedRowData
 }) => {
@@ -336,7 +308,7 @@ const LoginsTable = ({
                         Paste new login
                     </Button>
                     {!newLogin && (
-                        <Button variant={"gradient"} className={"ml-2"}  onClick={() => setNewLogin(true)}>
+                        <Button variant={"gradient"} className={"ml-2"} onClick={() => setNewLogin(true)}>
                             <Plus className="mr-2 h-5 w-5" />
                             New Login
                         </Button>
