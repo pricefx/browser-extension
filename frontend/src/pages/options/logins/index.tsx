@@ -2,14 +2,13 @@ import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import { SecureStorage } from "@plasmohq/storage/secure"
 import { useEffect, useState } from "react"
-import { Check, CheckCircle, X } from "lucide-react"
+import { CheckCircle } from "lucide-react"
 
 import ConfirmDialogControlled from "@/features/ConfirmDialog"
 import UserCreationDialog from "@/features/UserCreationDialog"
-import { usePricefxAutomation } from "@/hooks/usePricefxAutomation"
 import { UNITY_LOGIN_PATH } from "@/lib/defaults"
 import { decryptLogins, encryptAndSave, getEncryptedLogins } from "@/lib/storage"
-import { generateRandomPassword, isLoginEqual } from "@/lib/utils"
+import { isLoginEqual } from "@/lib/utils"
 import ArchiveTable from "@/pages/options/logins/components/ArchiveTable"
 import LoginPath from "@/pages/options/logins/components/LoginPath"
 import LoginsTable from "@/pages/options/logins/components/LoginsTable"
@@ -134,8 +133,8 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
         setData(data.filter((login) => !login.isSelected))
     }
 
-    const handleCreateUser = async (login: Login) => {
-        console.log("login", login)
+    const handleCreateUser = async ({ newUserEmail, newUserName, password }) => {
+        //createAdmin(newUserEmail, newUserName, selectedRowData, password)
     }
 
     const selectedRowCount = data.filter((login) => login.isSelected).length
@@ -150,7 +149,6 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                 open={createUserDialogOpen}
                 setOpen={setCreateUserDialogOpen}
                 confirmAction={handleCreateUser}
-                selectedRowData={selectedRowData}
             />
             <ConfirmDialogControlled
                 title={"Are you sure?"}

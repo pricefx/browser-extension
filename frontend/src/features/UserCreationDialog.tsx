@@ -15,7 +15,7 @@ import { Slider } from "@/components/ui/slider"
 import { DEFAULT_PASSWORD_LENGTH, generateRandomPassword } from "@/lib/utils"
 
 const defaultPasswordLength = [24]
-const PasswordDialog = ({ open, setOpen, confirmAction, selectedRowData }) => {
+const PasswordDialog = ({ open, setOpen, confirmAction }) => {
     const [email, setEmail] = useState("")
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
@@ -41,11 +41,9 @@ const PasswordDialog = ({ open, setOpen, confirmAction, selectedRowData }) => {
     const handleConfirmation = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         const newUserLogin = {
-            url: selectedRowData.url,
-            partition: selectedRowData.partition,
-            username,
-            password,
-            email
+            newUserEmail: email,
+            newUserName: username,
+            password: password
         }
         confirmAction(newUserLogin)
         setOpen(false)
