@@ -194,7 +194,7 @@ export function usePricefxAutomation() {
             const auth = await authenticate(login)
 
             // create user
-            stage = "creating user"
+            stage = "adding user"
             const userResult = await addUser(login, auth, newUserName, newUserEmail)
             const userId = userResult.typedId.split(".")[0]
 
@@ -218,7 +218,7 @@ export function usePricefxAutomation() {
                 login: newLogin
             }
         } catch (e) {
-            const errorMessage = `Error creating admin while ${stage}: \r\n\r\n ${e.message}}`
+            const errorMessage = `Error creating admin while ${stage}: \r\n\r\n ${e.message}`
             console.log(errorMessage, e)
             return {
                 success: false,
