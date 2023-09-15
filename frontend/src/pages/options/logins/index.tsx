@@ -13,7 +13,8 @@ import LoginPath from "@/pages/options/logins/components/LoginPath"
 import LoginsTable from "@/pages/options/logins/components/LoginsTable"
 import Onboarding from "@/pages/options/logins/components/Onboarding"
 import { StorageKey } from "@/storage/keys"
-import type { LoginData } from "@/types/types"
+import type { Login, LoginData } from "@/types/types"
+import PasteUserDialog from "@/features/PasteUserDialog";
 
 type Props = {
     sessionStorage: Storage
@@ -34,6 +35,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
     const [deleteCandidate, setDeleteCandidate] = useState<LoginData | null>(null)
     const [isVaultInitialised, setIsVaultInitialised] = useState(false)
     const [activeData, setActiveData] = useState<LoginData[]>([])
+    const [pasteLoginOpen, setPasteLoginOpen] = useState(false)
 
     const [globalLoginPath, setGlobalLoginPath] = useStorage(
         {
@@ -130,6 +132,10 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
         setData(data.filter((login) => !login.isSelected))
     }
 
+    const handleCreateUserFromPaste = async (logins: Login[]) => {
+        setData(logins)
+    }
+
     const selectedRowCount = data.filter((login) => login.isSelected).length
 
     if (!isVaultInitialised) {
@@ -138,6 +144,12 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
 
     return (
         <>
+            <PasteUserDialog
+                open={pasteLoginOpen}
+                setOpen={setPasteLoginOpen}
+                confirmAction={handleCreateUserFromPaste}
+                logins={data}
+            />
             <ConfirmDialogControlled
                 title={"Are you sure?"}
                 description={"Are you sure you would like to permanently this login?"}
@@ -171,6 +183,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                 setDeleteCandidate={setDeleteCandidate}
                 selectedRowCount={selectedRowCount}
                 setConfirmDeleteSingle={setConfirmDeleteSingle}
+                setPasteLoginOpen={setPasteLoginOpen}
             />
             <ArchiveTable archivedData={archivedData} restoreLogin={restoreLogin} />
             <div className={"h-16"}></div>
