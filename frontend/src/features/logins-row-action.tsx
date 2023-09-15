@@ -1,6 +1,5 @@
-import { Archive, ArrowUpRight, Check, Copy, Key, MoreHorizontal, Pen, Star, Trash } from "lucide-react"
+import { Archive, ArrowUpRight, Copy, Key, MoreHorizontal, Pen, Star, Trash } from "lucide-react"
 
-import { BackgroundMessage } from "@/background"
 import { Button } from "@/components/ui/button"
 import {
     DropdownMenu,

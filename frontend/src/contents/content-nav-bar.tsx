@@ -7,7 +7,6 @@ import { Settings } from "lucide-react"
 import type { PlasmoCSConfig } from "plasmo"
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
-import { useSessionStorage } from "@/hooks/useSessionStorage"
 import { StorageKey } from "@/storage/keys"
 
 // export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
@@ -136,27 +135,26 @@ const NavBar = () => {
         key: StorageKey.PrefNavBarEnabled,
         instance: syncStorage
     })
-    
+
     useEffect(() => {
         let interval: NodeJS.Timeout
         if (navBarEnabled) {
             interval = setInterval(() => {
-                const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition);
+                const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition)
                 if (partitionFromSessionStorage) {
                     setPartition(partitionFromSessionStorage)
                     clearInterval(interval)
                 }
-            }, 1000); // Run every 1 second
+            }, 1000) // Run every 1 second
 
             // Clear interval after 30 seconds
             setTimeout(() => {
-                clearInterval(interval);
-            }, 30000);
-
+                clearInterval(interval)
+            }, 30000)
         }
 
-        return () => clearInterval(interval); // Clean up interval on component unmount
-    }, [navBarEnabled]);
+        return () => clearInterval(interval) // Clean up interval on component unmount
+    }, [navBarEnabled])
 
     useEffect(() => {
         if (partition) {

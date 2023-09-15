@@ -1,5 +1,5 @@
 import { useStorage } from "@plasmohq/storage/dist/hook"
-import React, { useState } from "react"
+import React from "react"
 import { clsx } from "clsx"
 import navBarExample from "data-base64:/assets/dev-tools-nav-bar-example.png"
 

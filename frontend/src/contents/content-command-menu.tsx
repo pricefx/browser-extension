@@ -19,10 +19,6 @@ import {
 import { invertBoolean } from "@/lib/utils"
 import { StorageKey } from "@/storage/keys"
 
-
-
-
-
 export const config: PlasmoCSConfig = {
     matches: ["https://*.pricefx.com/*", "https://*.pricefx.eu/*", "*://*/sfdc/", "http://localhost/*"]
 }
@@ -506,12 +502,10 @@ const ContentCommandMenu = () => {
             } else if (e.key === "Control" || e.key === "Meta") {
                 setIsCtrlPressed(() => true)
             } else if (e.key === "Enter") {
-                setStoredInput(val => {
+                setStoredInput((val) => {
                     handleDirectObjectNav(val)
                     return val
                 })
-
-
             }
         }
         const up = (e: KeyboardEvent) => {
@@ -625,7 +619,6 @@ const ContentCommandMenu = () => {
     const handleCommandInput = (value: string) => {
         console.log("value", value)
         setStoredInput(value)
-        
     }
     // const handleCommandInput = (value: string) => {
     //     if (value) {

@@ -48,19 +48,10 @@ type TDProps = {
     noPadding?: boolean
 }
 
-const TD = ({
-    children,
-    noPadding,
-    className,
-    alignText = "left",
-}: TDProps & React.ComponentPropsWithoutRef<"td">) => {
+const TD = ({ children, noPadding, className, alignText = "left" }: TDProps & React.ComponentPropsWithoutRef<"td">) => {
     const style = "text-sm leading-5"
 
-    return (
-        <td className={clsx(style, className, { "px-4 py-4": !noPadding }, getAlignText(alignText))}>
-            {children}
-        </td>
-    )
+    return <td className={clsx(style, className, { "px-4 py-4": !noPadding }, getAlignText(alignText))}>{children}</td>
 }
 
 type TableProps = {

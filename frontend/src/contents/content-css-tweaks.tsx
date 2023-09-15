@@ -1,14 +1,13 @@
 import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
+import { useEffect, useState } from "react"
 import css_gradientHeader from "data-text:./css-tweaks/gradient-header.css"
 import css_minifyScrollBars from "data-text:./css-tweaks/minify-scrollbars.css"
 import css_pfxDarkMode from "data-text:./css-tweaks/pfx-dark-mode.css"
 import type { PlasmoCSConfig } from "plasmo"
 
-import { useSessionStorage } from "@/hooks/useSessionStorage"
 import { addStyle, removeStyle } from "@/lib/utils"
 import { StorageKey } from "@/storage/keys"
-import {useEffect, useState} from "react";
 
 export const config: PlasmoCSConfig = {
     matches: ["https://*.pricefx.com/*", "https://*.pricefx.eu/*", "*://*/sfdc/", "http://localhost/*"]
@@ -41,21 +40,20 @@ const CssTweaks = () => {
 
     useEffect(() => {
         const interval = setInterval(() => {
-            const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition);
+            const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition)
             if (partitionFromSessionStorage) {
                 setPartition(partitionFromSessionStorage)
                 clearInterval(interval)
             }
-
-        }, 1000); // Run every 1 second
+        }, 1000) // Run every 1 second
 
         // Clear interval after 30 seconds
         setTimeout(() => {
-            clearInterval(interval);
-        }, 30000);
+            clearInterval(interval)
+        }, 30000)
 
-        return () => clearInterval(interval); // Clean up interval on component unmount
-    }, []);
+        return () => clearInterval(interval) // Clean up interval on component unmount
+    }, [])
 
     useEffect(() => {
         toggleStyle(scrollBarsMinified, StorageKey.PrefScrollBarsMinified)
@@ -67,10 +65,15 @@ const CssTweaks = () => {
 
     useEffect(() => {
         const url = window.location.href
-        if (url.includes("servelog") || url.includes("servelokilog")|| url.includes("gitlab")|| url.includes("localhost")) {
+        if (
+            url.includes("servelog") ||
+            url.includes("servelokilog") ||
+            url.includes("gitlab") ||
+            url.includes("localhost")
+        ) {
             return
         }
-        
+
         toggleStyle(pfxDarkMode, StorageKey.PrefPfxDarkMode)
     }, [pfxDarkMode])
 

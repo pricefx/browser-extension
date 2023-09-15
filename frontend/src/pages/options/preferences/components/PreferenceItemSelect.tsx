@@ -1,5 +1,5 @@
 import { useStorage } from "@plasmohq/storage/dist/hook"
-import React, { useEffect } from "react"
+import React from "react"
 import { clsx } from "clsx"
 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"

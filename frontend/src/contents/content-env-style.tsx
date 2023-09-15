@@ -6,7 +6,6 @@ import cssText from "data-text:@/style.css"
 import type { PlasmoCSConfig, PlasmoGetInlineAnchor } from "plasmo"
 
 import { BackgroundMessage } from "@/background"
-import { useSessionStorage } from "@/hooks/useSessionStorage"
 import { PartitionLabelPosition } from "@/lib/defaults"
 import { addProtocol, insertBefore, isWhiteOrEmpty } from "@/lib/utils"
 import { StorageKey } from "@/storage/keys"
@@ -47,21 +46,20 @@ const EnvStyle = () => {
 
     useEffect(() => {
         const interval = setInterval(() => {
-            const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition);
+            const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition)
             if (partitionFromSessionStorage) {
                 setPartition(partitionFromSessionStorage)
                 clearInterval(interval)
             }
-
-        }, 1000); // Run every 1 second
+        }, 1000) // Run every 1 second
 
         // Clear interval after 30 seconds
         setTimeout(() => {
-            clearInterval(interval);
-        }, 30000);
+            clearInterval(interval)
+        }, 30000)
 
-        return () => clearInterval(interval); // Clean up interval on component unmount
-    }, []);
+        return () => clearInterval(interval) // Clean up interval on component unmount
+    }, [])
 
     useEffect(() => {
         if (colour && !isWhiteOrEmpty(colour)) {
@@ -186,7 +184,13 @@ const EnvStyle = () => {
         checkElement()
     }
 
-    if (colour === undefined || labelPosition === PartitionLabelPosition.HIDDEN || labelPosition === undefined || !partition || !username) {
+    if (
+        colour === undefined ||
+        labelPosition === PartitionLabelPosition.HIDDEN ||
+        labelPosition === undefined ||
+        !partition ||
+        !username
+    ) {
         return <></>
     } else if (labelPosition === PartitionLabelPosition.FOOTER) {
         return (
