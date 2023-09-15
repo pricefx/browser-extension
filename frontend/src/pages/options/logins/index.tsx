@@ -2,9 +2,11 @@ import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import { SecureStorage } from "@plasmohq/storage/secure"
 import { useEffect, useState } from "react"
+import * as yaml from "js-yaml"
 import { CheckCircle, ClipboardCopy } from "lucide-react"
 
 import ConfirmDialogControlled from "@/features/ConfirmDialog"
+import PasteUserDialog from "@/features/PasteUserDialog"
 import UserCreationDialog from "@/features/UserCreationDialog"
 import { type CreateAdminResult, usePricefxAutomation } from "@/hooks/usePricefxAutomation"
 import { UNITY_LOGIN_PATH } from "@/lib/defaults"
@@ -16,7 +18,6 @@ import LoginsTable from "@/pages/options/logins/components/LoginsTable"
 import Onboarding from "@/pages/options/logins/components/Onboarding"
 import { StorageKey } from "@/storage/keys"
 import type { Login, LoginData } from "@/types/types"
-import PasteUserDialog from "@/features/PasteUserDialog";
 
 type Props = {
     sessionStorage: Storage
@@ -155,7 +156,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
             return
         }
 
-        const newLoginString = JSON.stringify(createAdminResult.login, null, 4)
+        const newLoginString = yaml.dump(createAdminResult.login).trim()
         navigator.clipboard.writeText(newLoginString)
 
         toast({
