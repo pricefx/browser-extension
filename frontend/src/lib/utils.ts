@@ -207,3 +207,13 @@ export function isEmptyObject(value: object): boolean {
     }
     return typeof value === "object" && Object.keys(value).length === 0
 }
+
+export function generateRandomString(length) {
+    let result = ""
+    const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    const charactersLength = characters.length
+    for (let i = 0; i < length; i++) {
+        result += characters.charAt(Math.floor(Math.random() * charactersLength))
+    }
+    return result
+}
