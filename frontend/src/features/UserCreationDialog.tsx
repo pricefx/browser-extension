@@ -12,7 +12,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
-import { generateRandomPassword } from "@/lib/utils"
+import { DEFAULT_PASSWORD_LENGTH, generateRandomPassword } from "@/lib/utils"
 
 const defaultPasswordLength = [24]
 const PasswordDialog = ({ open, setOpen, confirmAction, selectedRowData }) => {
@@ -108,7 +108,7 @@ const PasswordDialog = ({ open, setOpen, confirmAction, selectedRowData }) => {
                                 <span className="ml-2">{pwLength}</span>
                             </Label>
                             <Slider
-                                defaultValue={[24]}
+                                defaultValue={[DEFAULT_PASSWORD_LENGTH]}
                                 min={8}
                                 max={96}
                                 step={1}

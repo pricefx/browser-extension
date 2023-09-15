@@ -1,10 +1,9 @@
 import { Storage } from "@plasmohq/storage"
 
-import { addProtocol, generateRandomString } from "@/lib/utils"
+import { addProtocol, generateRandomPassword, generateRandomString } from "@/lib/utils"
 import type { Login, LoginData } from "@/types/types"
 
 const JWT_EXPIRY_MINUTES = 5
-const DEFAULT_PASSWORD_LENGTH = 16
 
 export interface CreateAdminResult {
     success: boolean
@@ -115,7 +114,7 @@ export function usePricefxAutomation() {
         login: Login,
         auth: ApiCredential,
         userId: string,
-        password: string = generateRandomString(DEFAULT_PASSWORD_LENGTH)
+        password: string = generateRandomPassword()
     ): Promise<void> => {
         const endpoint = `accountmanager.changepassword/${userId}`
         const baseUrl = getApiBaseUrl(login)
