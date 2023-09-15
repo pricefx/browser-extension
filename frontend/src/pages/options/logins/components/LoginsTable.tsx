@@ -21,11 +21,23 @@ import Code from "@/features/Code";
 import { BackgroundMessage } from "@/background"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import Code from "@/features/Code"
 import { LoginsRowAction } from "@/features/logins-row-action"
 import LoginsRowEdit from "@/features/logins-row-edit"
 import Spinner from "@/features/spinner"
 import Table from "@/features/table"
+import { usePricefxAutomation } from "@/hooks/usePricefxAutomation"
 import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils"
 import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
@@ -75,6 +87,8 @@ const LoginsTable = ({
     selectedRowCount,
     setConfirmDeleteSingle,
      setPasteLoginOpen,
+    setCreateUserDialogOpen,
+    setSelectedRowData
 }) => {
     const [filteredData, setFilteredData] = useState<LoginData[]>([])
     const [filterText, setFilterText] = useState("")
@@ -244,7 +258,7 @@ const LoginsTable = ({
     }
 
     const rowPasswordToClipboardAction = (login: LoginData) => {
-        void navigator.clipboard.writeText(login.password)
+        navigator.clipboard.writeText(login.password)
         toast({
             variant: "success",
             description: (
@@ -276,6 +290,10 @@ const LoginsTable = ({
     const rowDeleteAction = (login: LoginData) => {
         setDeleteCandidate(login)
         setConfirmDeleteSingle(true)
+    }
+    const createAdminAction = async (login: LoginData) => {
+        setSelectedRowData(login)
+        setCreateUserDialogOpen(true)
     }
 
     const compactRows = true
@@ -543,6 +561,7 @@ const LoginsTable = ({
                                         archiveAction={rowArchiveAction}
                                         deleteAction={rowDeleteAction}
                                         favouriteAction={rowFavouriteAction}
+                                        createAdminAction={createAdminAction}
                                     />
                                 </Table.TD>
                             </tr>

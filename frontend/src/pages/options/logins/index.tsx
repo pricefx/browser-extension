@@ -2,9 +2,11 @@ import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import { SecureStorage } from "@plasmohq/storage/secure"
 import { useEffect, useState } from "react"
-import { CheckCircle } from "lucide-react"
+import { CheckCircle, ClipboardCopy } from "lucide-react"
 
 import ConfirmDialogControlled from "@/features/ConfirmDialog"
+import UserCreationDialog from "@/features/UserCreationDialog"
+import { type CreateAdminResult, usePricefxAutomation } from "@/hooks/usePricefxAutomation"
 import { UNITY_LOGIN_PATH } from "@/lib/defaults"
 import { decryptLogins, encryptAndSave, getEncryptedLogins } from "@/lib/storage"
 import { isLoginEqual } from "@/lib/utils"
@@ -36,6 +38,8 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
     const [isVaultInitialised, setIsVaultInitialised] = useState(false)
     const [activeData, setActiveData] = useState<LoginData[]>([])
     const [pasteLoginOpen, setPasteLoginOpen] = useState(false)
+    const [createUserDialogOpen, setCreateUserDialogOpen] = useState(false)
+    const [selectedRowData, setSelectedRowData] = useState<LoginData>({} as LoginData)
 
     const [globalLoginPath, setGlobalLoginPath] = useStorage(
         {
@@ -132,6 +136,60 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
         setData(data.filter((login) => !login.isSelected))
     }
 
+    const { createAdmin } = usePricefxAutomation()
+    const handleCreateUser = async ({ newUserEmail, newUserName, password }) => {
+        let createAdminResult: CreateAdminResult
+        try {
+            createAdminResult = await createAdmin(newUserEmail, newUserName, selectedRowData, password)
+        } catch (e) {
+            // ensuring an error in createAdminResult doesn't prevent closure of dialog
+        }
+
+        setCreateUserDialogOpen(false)
+        if (!createAdminResult?.success === true) {
+            toast({
+                variant: "destructive",
+                duration: 10 * 1000, // 10 seconds
+                description: createAdminResult?.message
+            })
+            return
+        }
+
+        const newLoginString = JSON.stringify(createAdminResult.login, null, 4)
+        navigator.clipboard.writeText(newLoginString)
+
+        toast({
+            variant: "success",
+            duration: 30 * 1000, // 30 seconds
+            description: (
+                <>
+                    <div className={"flex flex-row justify-between gap-2"}>
+                        <div className="flex items-center gap-2">
+                            <CheckCircle className={"h-5 w-5 !text-green-500"} />
+                            Created & Copied to Clipboard
+                        </div>
+                        <ClipboardCopy
+                            className={
+                                "h-8 w-8 !text-gray-500 cursor-pointer hover:!text-gray-700 bg-gray-800 opacity-50 rounded-md p-1"
+                            }
+                            onClick={() => {
+                                navigator.clipboard.writeText(newLoginString)
+                                toast({
+                                    variant: "success",
+                                    message: "Copied to Clipboard"
+                                })
+                            }}
+                        />
+                    </div>
+                    <br />
+                    <div className={"flex flex-row gap-2"}>
+                        <pre>{newLoginString}</pre>
+                    </div>
+                </>
+            )
+        })
+    }
+
     const handleCreateUserFromPaste = async (logins: Login[]) => {
         setData(logins)
     }
@@ -149,6 +207,11 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                 setOpen={setPasteLoginOpen}
                 confirmAction={handleCreateUserFromPaste}
                 logins={data}
+            />
+            <UserCreationDialog
+                open={createUserDialogOpen}
+                setOpen={setCreateUserDialogOpen}
+                confirmAction={handleCreateUser}
             />
             <ConfirmDialogControlled
                 title={"Are you sure?"}
@@ -184,6 +247,8 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                 selectedRowCount={selectedRowCount}
                 setConfirmDeleteSingle={setConfirmDeleteSingle}
                 setPasteLoginOpen={setPasteLoginOpen}
+                setCreateUserDialogOpen={setCreateUserDialogOpen}
+                setSelectedRowData={setSelectedRowData}
             />
             <ArchiveTable archivedData={archivedData} restoreLogin={restoreLogin} />
             <div className={"h-16"}></div>

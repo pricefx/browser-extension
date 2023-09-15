@@ -207,3 +207,17 @@ export function isEmptyObject(value: object): boolean {
     }
     return typeof value === "object" && Object.keys(value).length === 0
 }
+
+export const DEFAULT_PASSWORD_LENGTH = 24
+
+export function generateRandomPassword(length: number = DEFAULT_PASSWORD_LENGTH) {
+    const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    let password = ""
+
+    for (let i = 0; i < length; i++) {
+        const randomIndex = Math.floor(Math.random() * charset.length)
+        password += charset.charAt(randomIndex)
+    }
+
+    return password
+}
