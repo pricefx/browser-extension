@@ -264,9 +264,10 @@ const LoginsTable = ({
 
     const pricefxAutomation = usePricefxAutomation()
     const createAdminAction = async (login: LoginData) => {
-        // capture email
+        // TODO: @Simon capture username & email
         const email = "test@test.com"
-        const result = await pricefxAutomation.createAdmin(email, login)
+        const username = "username"
+        const result = await pricefxAutomation.createAdmin(email, username, login)
 
         toast({
             variant: result.success ? "success" : "destructive",
