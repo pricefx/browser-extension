@@ -1,7 +1,10 @@
 import { Storage } from "@plasmohq/storage"
 
-import { addProtocol } from "@/lib/utils"
+import { addProtocol, generateRandomString } from "@/lib/utils"
 import type { Login, LoginData } from "@/types/types"
+
+const JWT_EXPIRY_MINUTES = 5
+const DEFAULT_PASSWORD_LENGTH = 16
 
 export interface CreateAdminResult {
     success: boolean
@@ -13,11 +16,30 @@ interface ApiCredential {
     csrfToken: string
 }
 
-const JWT_EXPIRY_MINUTES = 5
+// should contain full user create result, just asserting the props I need linting on
+interface AddUserResult {
+    typedId: string
+    email: string
+    activated: boolean
+}
 
 export function usePricefxAutomation() {
     const getApiBaseUrl = (login: Login) => {
         return `${addProtocol(login.url)}/pricefx/${login.partition}/`
+    }
+
+    const getValidatedResponseJson = async (response: Response) => {
+        const responseJson = await response.json()
+        if (responseJson?.response?.errors) {
+            const concatErrors = Object.values(responseJson.response.errors)
+                .map((e) => e.errorMessage)
+                .join("\n")
+            throw new Error(concatErrors)
+        } else if (response?.ok === false) {
+            console.log("Unhandled error in response", response)
+            throw new Error("Unhandled error in response, see console")
+        }
+        return responseJson
     }
 
     const authenticate = async (login: Login): Promise<ApiCredential> => {
@@ -31,23 +53,41 @@ export function usePricefxAutomation() {
             }
         })
 
-        const responseJson = await response.json()
-        if (response?.ok && responseJson?.response?.data) {
-            return {
-                jwt: responseJson.response.data[0],
-                csrfToken: responseJson.response.csrfToken
-            }
+        const responseJson = await getValidatedResponseJson(response)
+        return {
+            jwt: responseJson.response.data[0],
+            csrfToken: responseJson.response.csrfToken
         }
-        console.log("response", response)
-        console.log("responseJson", responseJson)
-        throw new Error("Failed to get JWT, See Console")
     }
 
-    async function setUserPassword(auth: ApiCredential, login: Login, loginName: string, password: string) {
-        console.log("")
+    const fetchObjects = async (
+        login: Login,
+        auth: ApiCredential,
+        typeCode: string,
+        startRow: number = 0,
+        endRow: number = 200
+    ) => {
+        const endpoint = `fetch/${typeCode}`
+        const baseUrl = getApiBaseUrl(login)
+        const response = await fetch(baseUrl + endpoint, {
+            method: "POST",
+            headers: {
+                "X-PriceFx-jwt": auth.jwt,
+                "X-PriceFx-Csrf-Token": auth.csrfToken
+            },
+            body: JSON.stringify({
+                startRow: startRow,
+                endRow: endRow,
+                operationType: "fetch",
+                textMatchStyle: "exact"
+            })
+        })
+
+        const responseJson = await getValidatedResponseJson(response)
+        return responseJson.response.data
     }
 
-    async function createUser(login: Login, auth: ApiCredential, loginName: string, email: string) {
+    const addUser = async (login: Login, auth: ApiCredential, loginName: string, email: string) => {
         const endpoint = "add/U"
         const baseUrl = getApiBaseUrl(login)
         const response = await fetch(baseUrl + endpoint, {
@@ -66,67 +106,106 @@ export function usePricefxAutomation() {
             })
         })
 
-        console.log("response", response)
-        let json2 = await response.json()
-        console.log("json2", json2)
+        const responseJson = await getValidatedResponseJson(response)
+        const userResult = responseJson.response.data[0]
+        return userResult as AddUserResult
     }
 
-    async function createAdmin(newUserEmail: string, newUserName: string, login: Login): Promise<CreateAdminResult> {
+    const changePassword = async (
+        login: Login,
+        auth: ApiCredential,
+        userId: string,
+        password: string = generateRandomString(DEFAULT_PASSWORD_LENGTH)
+    ): Promise<void> => {
+        const endpoint = `accountmanager.changepassword/${userId}`
+        const baseUrl = getApiBaseUrl(login)
+        const response = await fetch(baseUrl + endpoint, {
+            method: "POST",
+            headers: {
+                "X-PriceFx-jwt": auth.jwt,
+                "X-PriceFx-Csrf-Token": auth.csrfToken
+            },
+            body: JSON.stringify({
+                data: {
+                    newPassword: password
+                }
+            })
+        })
+
+        const responseJson = await getValidatedResponseJson(response)
+        // no return result for password change success
+    }
+
+    const assignBusinessRole = async (login: Login, auth: ApiCredential, businessRoleId: number) => {
+        const endpoint = `accountmanager.changepassword/${businessRoleId}`
+        const baseUrl = getApiBaseUrl(login)
+        const response = await fetch(baseUrl + endpoint, {
+            method: "POST",
+            headers: {
+                "X-PriceFx-jwt": auth.jwt,
+                "X-PriceFx-Csrf-Token": auth.csrfToken
+            },
+            body: JSON.stringify({
+                data: {
+                    newPassword: password
+                }
+            })
+        })
+
+        const responseJson = await getValidatedResponseJson(response)
+        // no return result for password change success
+    }
+
+    const makeAdmin = async (login: Login, auth: ApiCredential, userId: string): Promise<void> => {
+        const baseUrl = getApiBaseUrl(login)
+
+        // get business roles from partition
+        const businesRoles = await fetchObjects(login, auth, "BR")
+
+        console.log("BRs", businesRoles)
+
+        // assign all business roles to user, assuming one of them should be "AllRoles" or similar
+
+        // manually assign single "admin" permission just in case BR's don't cover it, the user can always update themselves
+    }
+
+    async function createAdmin(
+        newUserEmail: string,
+        newUserName: string,
+        login: Login,
+        password?: string
+    ): Promise<CreateAdminResult> {
+        let stage = ""
         try {
             // get jwt
+            stage = "authenticating"
             const auth = await authenticate(login)
 
             // create user
-            const user = await createUser(login, auth, newUserName, newUserEmail)
+            stage = "creating user"
+            const userResult = await addUser(login, auth, newUserName, newUserEmail)
+            const userId = userResult.typedId.split(".")[1]
 
-            // set password TODO
+            // set password
+            stage = "setting password"
+            await changePassword(login, auth, userId, password)
 
-            // set roles TODO
+            // make admin
+            stage = "setting permissions"
+            await makeAdmin(login, auth, userResult.typedId)
 
             return {
                 success: true
             }
         } catch (e) {
-            console.log("Error creating admin", e)
+            const errorMessage = `Error creating admin while ${stage}: \r\n\r\n ${e.message}}`
+            console.log(errorMessage, e)
             return {
                 success: false,
-                message: e.message
+                message: errorMessage
             }
         }
     }
 
     return { createAdmin }
 }
-
-/*
-async function testCreateuser() {
-    let baseUrl = "https://training.pricefx.eu/pricefx/lms/"
-
-    let loginRes = await login()
-    let token = loginRes?.data[0]
-    let csrfToken = loginRes?.csrfToken
-    console.log("jwt", token)
-    console.log("csrfToken", csrfToken)
-
-    let newUser = {
-        data: {
-            loginName: "test_u",
-            email: "email@email.com",
-            activated: true,
-            workflowEmailingActivated: true
-        }
-    }
-    const endpoint = "add/U"
-    const response2 = await fetch(baseUrl + endpoint, {
-        body: JSON.stringify(newUser),
-        method: "POST",
-        headers: {
-            "X-PriceFx-jwt": token,
-            "X-PriceFx-Csrf-Token": csrfToken
-        }
-    })
-    console.log("response2", response2)
-    let json2 = await response2.json()
-    console.log("json2", json2)
-}
-*/
