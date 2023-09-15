@@ -1,13 +1,14 @@
 import { Storage } from "@plasmohq/storage"
 
-import { addProtocol, generateRandomPassword, generateRandomString } from "@/lib/utils"
-import type { Login, LoginData } from "@/types/types"
+import { addProtocol, generateRandomPassword } from "@/lib/utils"
+import type { Login, LoginData, LoginMinimal } from "@/types/types"
 
 const JWT_EXPIRY_MINUTES = 5
 
 export interface CreateAdminResult {
     success: boolean
     message?: string
+    login?: LoginMinimal
 }
 
 interface ApiCredential {
@@ -31,7 +32,7 @@ export function usePricefxAutomation() {
         const responseJson = await response.json()
         if (responseJson?.response?.errors) {
             const concatErrors = Object.values(responseJson.response.errors)
-                .map((e) => e.errorMessage)
+                .map((e: any) => e.errorMessage)
                 .join("\n")
             throw new Error(concatErrors)
         } else if (response?.ok === false) {
@@ -131,12 +132,18 @@ export function usePricefxAutomation() {
             })
         })
 
-        const responseJson = await getValidatedResponseJson(response)
-        // no return result for password change success
+        await getValidatedResponseJson(response)
+        // no return result to return
     }
 
-    const assignBusinessRole = async (login: Login, auth: ApiCredential, businessRoleId: number) => {
-        const endpoint = `accountmanager.changepassword/${businessRoleId}`
+    const assignRole = async (
+        login: Login,
+        auth: ApiCredential,
+        userId: string,
+        uniqueName: string,
+        isBusinessRole: boolean = false
+    ) => {
+        const endpoint = `accountmanager.assign${isBusinessRole ? "business" : ""}role/${userId}`
         const baseUrl = getApiBaseUrl(login)
         const response = await fetch(baseUrl + endpoint, {
             method: "POST",
@@ -146,26 +153,32 @@ export function usePricefxAutomation() {
             },
             body: JSON.stringify({
                 data: {
-                    newPassword: password
+                    assign: true,
+                    uniqueName: uniqueName
                 }
             })
         })
 
-        const responseJson = await getValidatedResponseJson(response)
-        // no return result for password change success
+        await getValidatedResponseJson(response)
+        // no return result to return
     }
 
     const makeAdmin = async (login: Login, auth: ApiCredential, userId: string): Promise<void> => {
-        const baseUrl = getApiBaseUrl(login)
+        // manually assign "admin" user role just in case BR's don't cover it, the user can always elevate themselves
+        await assignRole(login, auth, userId, "ADMIN")
 
-        // get business roles from partition
-        const businesRoles = await fetchObjects(login, auth, "BR")
+        try {
+            // get business roles from partition
+            const businessRoles = await fetchObjects(login, auth, "BR")
 
-        console.log("BRs", businesRoles)
-
-        // assign all business roles to user, assuming one of them should be "AllRoles" or similar
-
-        // manually assign single "admin" permission just in case BR's don't cover it, the user can always update themselves
+            // assign all business roles to user, assuming one of them should be "AllRoles" or similar
+            for (const businessRole of businessRoles) {
+                await assignRole(login, auth, userId, businessRole.uniqueName, true)
+            }
+        } catch (e) {
+            console.log("Error assigning business roles", e)
+            // don't need to throw error on failed business role, as long as user-admin single perm above was ok
+        }
     }
 
     async function createAdmin(
@@ -183,7 +196,7 @@ export function usePricefxAutomation() {
             // create user
             stage = "creating user"
             const userResult = await addUser(login, auth, newUserName, newUserEmail)
-            const userId = userResult.typedId.split(".")[1]
+            const userId = userResult.typedId.split(".")[0]
 
             // set password
             stage = "setting password"
@@ -191,10 +204,18 @@ export function usePricefxAutomation() {
 
             // make admin
             stage = "setting permissions"
-            await makeAdmin(login, auth, userResult.typedId)
+            await makeAdmin(login, auth, userId)
 
+            const newLogin: LoginMinimal = {
+                url: login.url,
+                partition: login.partition,
+                username: newUserName,
+                password: password
+            }
+            console.log("New User Created: ", newLogin)
             return {
-                success: true
+                success: true,
+                login: newLogin
             }
         } catch (e) {
             const errorMessage = `Error creating admin while ${stage}: \r\n\r\n ${e.message}}`

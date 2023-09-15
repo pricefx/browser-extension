@@ -6,6 +6,7 @@ import { CheckCircle } from "lucide-react"
 
 import ConfirmDialogControlled from "@/features/ConfirmDialog"
 import UserCreationDialog from "@/features/UserCreationDialog"
+import { usePricefxAutomation } from "@/hooks/usePricefxAutomation"
 import { UNITY_LOGIN_PATH } from "@/lib/defaults"
 import { decryptLogins, encryptAndSave, getEncryptedLogins } from "@/lib/storage"
 import { isLoginEqual } from "@/lib/utils"
@@ -133,8 +134,9 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
         setData(data.filter((login) => !login.isSelected))
     }
 
+    const { createAdmin } = usePricefxAutomation()
     const handleCreateUser = async ({ newUserEmail, newUserName, password }) => {
-        //createAdmin(newUserEmail, newUserName, selectedRowData, password)
+        await createAdmin(newUserEmail, newUserName, selectedRowData, password)
     }
 
     const selectedRowCount = data.filter((login) => login.isSelected).length
