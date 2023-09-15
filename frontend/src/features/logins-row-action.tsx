@@ -1,4 +1,4 @@
-import { Archive, ArrowUpRight, Copy, Key, MoreHorizontal, Pen, Star, Trash } from "lucide-react"
+import { Archive, ArrowUpRight, Copy, Key, MoreHorizontal, Pen, Star, Trash, UserPlus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -19,6 +19,7 @@ interface DataTableRowActionsProps<TData> {
     archiveAction: (login: LoginData) => void
     deleteAction: (login: LoginData) => void
     favouriteAction: (login: LoginData) => void
+    createAdminAction: (login: LoginData) => void
 }
 
 export function LoginsRowAction<TData>({
@@ -29,7 +30,8 @@ export function LoginsRowAction<TData>({
     duplicateAction,
     archiveAction,
     deleteAction,
-    favouriteAction
+    favouriteAction,
+    createAdminAction
 }: DataTableRowActionsProps<TData>) {
     const stopPropagation = (e, fn) => {
         e.stopPropagation()
@@ -81,6 +83,13 @@ export function LoginsRowAction<TData>({
                     <Trash className="mr-2 h-3.5 w-3.5" />
                     Delete
                     {/*<DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>*/}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={(e) => stopPropagation(e, createAdminAction)}>
+                    <UserPlus className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    Quick Create <br />
+                    New Admin
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

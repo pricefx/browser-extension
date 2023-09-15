@@ -10,6 +10,7 @@ import { LoginsRowAction } from "@/features/logins-row-action"
 import LoginsRowEdit from "@/features/logins-row-edit"
 import Spinner from "@/features/spinner"
 import Table from "@/features/table"
+import { usePricefxAutomation } from "@/hooks/usePricefxAutomation"
 import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils"
 import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
@@ -259,6 +260,27 @@ const LoginsTable = ({
     const rowDeleteAction = (login: LoginData) => {
         setDeleteCandidate(login)
         setConfirmDeleteSingle(true)
+    }
+
+    const pricefxAutomation = usePricefxAutomation()
+    const createAdminAction = async (login: LoginData) => {
+        // capture email
+        const email = "test@test.com"
+        const result = await pricefxAutomation.createAdmin(email, login)
+
+        toast({
+            variant: result.success ? "success" : "destructive",
+            description: (
+                <div className={"flex gap-2"}>
+                    {result.success ? (
+                        <Check className={"h-5 w-5 !text-green-500"} />
+                    ) : (
+                        <X className={"h-5 w-5 !text-red-500"} />
+                    )}
+                    {result.success ? "User Created, Details copied to Clipboard!" : result.message ?? "Unknown Error"}
+                </div>
+            )
+        })
     }
 
     const compactRows = true
@@ -522,6 +544,7 @@ const LoginsTable = ({
                                         archiveAction={rowArchiveAction}
                                         deleteAction={rowDeleteAction}
                                         favouriteAction={rowFavouriteAction}
+                                        createAdminAction={createAdminAction}
                                     />
                                 </Table.TD>
                             </tr>
