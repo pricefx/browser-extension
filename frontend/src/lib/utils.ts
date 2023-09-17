@@ -227,7 +227,7 @@ export const MIN_SAFE_PASSWORD_LENGTH = 8
 export function passwordInsecure(password: string) {
     const insecurePatterns = ["password", "start123", "changeme", "change_m3_pl3ase"]
     return (
-        password.length < MIN_SAFE_PASSWORD_LENGTH ||
+        (!!password && password.length < MIN_SAFE_PASSWORD_LENGTH) ||
         insecurePatterns.some((pattern) => password.toLowerCase().includes(pattern.toLowerCase()))
     )
 }
