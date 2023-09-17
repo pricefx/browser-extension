@@ -513,7 +513,7 @@ const LoginsTable = ({
                                                         }}
                                                     />
                                                 </TooltipTrigger>
-                                                <TooltipContent className={"text-white"}>
+                                                <TooltipContent>
                                                     <p>Weak Password! Click to Fix</p>
                                                 </TooltipContent>
                                             </Tooltip>
