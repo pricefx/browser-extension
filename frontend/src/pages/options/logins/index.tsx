@@ -40,6 +40,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
     const [activeData, setActiveData] = useState<LoginData[]>([])
     const [pasteLoginOpen, setPasteLoginOpen] = useState(false)
     const [createUserDialogOpen, setCreateUserDialogOpen] = useState(false)
+    const [updatePasswordDialogOpen, setUpdatePasswordDialogOpen] = useState(false)
     const [selectedRowData, setSelectedRowData] = useState<LoginData>({} as LoginData)
 
     const [globalLoginPath, setGlobalLoginPath] = useStorage(
@@ -249,6 +250,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                 setConfirmDeleteSingle={setConfirmDeleteSingle}
                 setPasteLoginOpen={setPasteLoginOpen}
                 setCreateUserDialogOpen={setCreateUserDialogOpen}
+                setUpdatePasswordDialogOpen={setUpdatePasswordDialogOpen}
                 setSelectedRowData={setSelectedRowData}
             />
             <ArchiveTable archivedData={archivedData} restoreLogin={restoreLogin} />
