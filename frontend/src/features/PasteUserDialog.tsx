@@ -1,4 +1,5 @@
 import React, { type FormEvent, useEffect, useState } from "react"
+import * as yaml from "js-yaml"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -9,9 +10,8 @@ import {
     DialogHeader,
     DialogTitle
 } from "@/components/ui/dialog"
-import {Textarea} from "@/components/ui/textarea";
-import * as yaml from "js-yaml";
-import {checkDuplicateLogin, isEmptyObject} from "@/lib/utils";
+import { Textarea } from "@/components/ui/textarea"
+import { checkDuplicateLogin, isEmptyObject } from "@/lib/utils"
 
 const requiredFields = ["url", "username", "partition", "password"]
 const PasswordDialog = ({ open, setOpen, confirmAction, logins }) => {
@@ -24,12 +24,11 @@ const PasswordDialog = ({ open, setOpen, confirmAction, logins }) => {
         }
     }, [open])
 
-
     const handleConfirmation = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         let trimmed = textarea.startsWith(",") ? textarea.substring(1) : textarea
         trimmed = trimmed.endsWith(",") ? trimmed.substring(0, trimmed.length - 1) : trimmed
-        
+
         let parsed
         try {
             parsed = JSON.parse(trimmed)
@@ -37,11 +36,9 @@ const PasswordDialog = ({ open, setOpen, confirmAction, logins }) => {
             // if json parse fails try to parse as yaml
             try {
                 parsed = yaml.load(trimmed)
-
-            } catch (e) {
-            }
+            } catch (e) {}
         }
-        
+
         if (parsed) {
             let errors = []
             requiredFields.forEach((field) => {
@@ -55,7 +52,14 @@ const PasswordDialog = ({ open, setOpen, confirmAction, logins }) => {
                 let changedLogins = [...logins, parsed]
                 const duplicateLogin = checkDuplicateLogin(changedLogins)
                 if (!isEmptyObject(duplicateLogin)) {
-                    setParseError("Duplicate login: " + duplicateLogin.duplicate.username + ", " + duplicateLogin.duplicate.url + ", " + duplicateLogin.duplicate.partition)
+                    setParseError(
+                        "Duplicate login: " +
+                            duplicateLogin.duplicate.username +
+                            ", " +
+                            duplicateLogin.duplicate.url +
+                            ", " +
+                            duplicateLogin.duplicate.partition
+                    )
                 } else {
                     confirmAction(changedLogins)
                     setOpen(false)
@@ -71,15 +75,13 @@ const PasswordDialog = ({ open, setOpen, confirmAction, logins }) => {
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
                     <DialogTitle>Paste Login</DialogTitle>
-                    <DialogDescription>
-                        <p>Paste json or yaml below to create a new login</p>
-                    </DialogDescription>
+                    <DialogDescription>Paste json or yaml below to create a new login</DialogDescription>
                 </DialogHeader>
                 <form id="createUser" onSubmit={handleConfirmation}>
                     <div className="grid gap-4 py-4">
                         <Textarea
                             rows={7}
-                            onChange={e => setTextarea(e.target.value)}
+                            onChange={(e) => setTextarea(e.target.value)}
                             value={textarea}
                             className={parseError ? "border-red-500" : ""}
                             onClick={() => setParseError("")}
@@ -87,7 +89,7 @@ const PasswordDialog = ({ open, setOpen, confirmAction, logins }) => {
                     </div>
                 </form>
                 <DialogFooter>
-                    <span className={'mr-auto text-base font-semibold text-red-500'}>{parseError}</span>
+                    <span className={"mr-auto text-base font-semibold text-red-500"}>{parseError}</span>
                     <Button type={"submit"} form="createUser">
                         Create
                     </Button>

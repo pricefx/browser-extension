@@ -1,4 +1,4 @@
-import { Archive, ArrowUpRight, Copy, Key, MoreHorizontal, Pen, Star, Trash, UserPlus } from "lucide-react"
+import { Archive, ArrowUpRight, Copy, Key, Lock, MoreHorizontal, Pen, Star, Trash, UserPlus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -19,6 +19,7 @@ interface DataTableRowActionsProps<TData> {
     archiveAction: (login: LoginData) => void
     deleteAction: (login: LoginData) => void
     favouriteAction: (login: LoginData) => void
+    updatePasswordAction: (login: LoginData) => void
     createAdminAction: (login: LoginData) => void
 }
 
@@ -31,6 +32,7 @@ export function LoginsRowAction<TData>({
     archiveAction,
     deleteAction,
     favouriteAction,
+    updatePasswordAction,
     createAdminAction
 }: DataTableRowActionsProps<TData>) {
     const stopPropagation = (e, fn) => {
@@ -48,7 +50,7 @@ export function LoginsRowAction<TData>({
                     <span className="sr-only">Open menu</span>
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" >
+            <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, doLoginAction)}>
                     <ArrowUpRight className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
                     Log In
@@ -86,6 +88,10 @@ export function LoginsRowAction<TData>({
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={(e) => stopPropagation(e, updatePasswordAction)}>
+                    <Lock className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    Update Password
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, createAdminAction)}>
                     <UserPlus className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
                     Create Admin User

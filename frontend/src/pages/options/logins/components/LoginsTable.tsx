@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import React, { useEffect, useState } from "react"
 import { clsx } from "clsx"
 import { AlertTriangle, Archive, Check, ClipboardPaste, Plus, Star, Trash2, X, XCircle } from "lucide-react"
 
@@ -6,11 +6,12 @@ import { BackgroundMessage } from "@/background"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { LoginsRowAction } from "@/features/logins-row-action"
 import LoginsRowEdit from "@/features/logins-row-edit"
 import Spinner from "@/features/spinner"
 import Table from "@/features/table"
-import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils"
+import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual, passwordInsecure } from "@/lib/utils"
 import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
 import type { LoginData } from "@/types/types"
@@ -60,6 +61,7 @@ const LoginsTable = ({
     setConfirmDeleteSingle,
     setPasteLoginOpen,
     setCreateUserDialogOpen,
+    setUpdatePasswordDialogOpen,
     setSelectedRowData
 }) => {
     const [filteredData, setFilteredData] = useState<LoginData[]>([])
@@ -160,7 +162,7 @@ const LoginsTable = ({
         e.preventDefault()
         await sessionStorage.set(StorageKey.MasterPassword, masterPasswordValue)
         await secureStorage.setPassword(masterPasswordValue)
-        void init()
+        init()
     }
 
     const isPasswordValid = () => {
@@ -266,6 +268,10 @@ const LoginsTable = ({
     const createAdminAction = async (login: LoginData) => {
         setSelectedRowData(login)
         setCreateUserDialogOpen(true)
+    }
+    const updatePasswordAction = async (login: LoginData) => {
+        setSelectedRowData(login)
+        setUpdatePasswordDialogOpen(true)
     }
 
     const compactRows = true
@@ -468,8 +474,9 @@ const LoginsTable = ({
                             </Table.TD>
                         </tr>
                     )}
-                    {filteredData?.map((item, i) =>
-                        item.isEditing ? (
+                    {filteredData?.map((item, i) => {
+                        const weakPassword = passwordInsecure(item.password)
+                        return item.isEditing ? (
                             <LoginsRowEdit
                                 raiseRowData={handleSaveRowEditData}
                                 key={i}
@@ -483,7 +490,8 @@ const LoginsTable = ({
                                 className={clsx(
                                     "cursor-pointer hover:bg-slate-50 hover:dark:bg-slate-950 items-center",
                                     {
-                                        "bg-slate-400 dark:bg-slate-600": item.isSelected
+                                        "bg-slate-400 dark:bg-slate-600": item.isSelected,
+                                        "!bg-red-700 !bg-opacity-50": weakPassword
                                     }
                                 )}
                                 onClick={() => rowSelectAction(item)}>
@@ -493,6 +501,23 @@ const LoginsTable = ({
                                     className={"flex justify-center p-1 text-base"}>
                                     {item.isSelected ? (
                                         <Check className={"h-5 w-5 text-foreground"} />
+                                    ) : weakPassword ? (
+                                        <TooltipProvider delayDuration={0}>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <AlertTriangle
+                                                        className={"h-5 w-5 text-red-500"}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            updatePasswordAction(item)
+                                                        }}
+                                                    />
+                                                </TooltipTrigger>
+                                                <TooltipContent className={"text-white"}>
+                                                    <p>Weak Password! Click to Fix</p>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
                                     ) : (
                                         item.isFavourite && <Star className={"h-5 w-5 text-amber-500"} />
                                     )}
@@ -533,12 +558,13 @@ const LoginsTable = ({
                                         archiveAction={rowArchiveAction}
                                         deleteAction={rowDeleteAction}
                                         favouriteAction={rowFavouriteAction}
+                                        updatePasswordAction={updatePasswordAction}
                                         createAdminAction={createAdminAction}
                                     />
                                 </Table.TD>
                             </tr>
                         )
-                    )}
+                    })}
                 </Table.TBody>
             </Table>
         </Container>
