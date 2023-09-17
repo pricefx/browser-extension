@@ -43,6 +43,7 @@ export function usePricefxAutomation() {
     }
 
     const authenticate = async (login: Login): Promise<ApiCredential> => {
+        if (!login.username || !login?.password) throw new Error("Must have a username & password to use api")
         const endpoint = `accountmanager.getjsonwebtoken/${JWT_EXPIRY_MINUTES}`
         const baseUrl = getApiBaseUrl(login)
         const response = await fetch(baseUrl + endpoint, {
@@ -187,7 +188,7 @@ export function usePricefxAutomation() {
         login: Login,
         password?: string
     ): Promise<CreateAdminResult> {
-        let stage = ""
+        let stage = "starting"
         try {
             // get jwt
             stage = "authenticating"
