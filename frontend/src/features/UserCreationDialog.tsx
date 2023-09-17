@@ -13,14 +13,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
 import Spinner from "@/features/spinner"
-import { DEFAULT_PASSWORD_LENGTH, generateRandomPassword } from "@/lib/utils"
+import { DEFAULT_PASSWORD_LENGTH, MIN_SAFE_PASSWORD_LENGTH, generateRandomPassword } from "@/lib/utils"
 
-const defaultPasswordLength = [24]
 const UserCreationDialog = ({ open, setOpen, confirmAction }) => {
     const [email, setEmail] = useState("")
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
-    const [pwLength, setPwLength] = useState(defaultPasswordLength)
+    const [pwLength, setPwLength] = useState([DEFAULT_PASSWORD_LENGTH])
     const [isSubmitted, setIsSubmitted] = useState<boolean>(false)
 
     useEffect(() => {
@@ -28,7 +27,7 @@ const UserCreationDialog = ({ open, setOpen, confirmAction }) => {
             setEmail("")
             setUsername("")
             setPassword(generateRandomPassword(pwLength[0]))
-            setPwLength(defaultPasswordLength)
+            setPwLength([DEFAULT_PASSWORD_LENGTH])
         }
     }, [open])
 
@@ -64,13 +63,11 @@ const UserCreationDialog = ({ open, setOpen, confirmAction }) => {
                     <>
                         <DialogHeader>
                             <DialogTitle>Create Admin User</DialogTitle>
-                            <DialogDescription>
-                                <ul>
-                                    <li>Creates a new admin user on the partition.</li>
-                                    <li>Applies all available Business Roles.</li>
-                                    <li>Copies new user credentials to the clipboard.</li>
-                                </ul>
-                            </DialogDescription>
+                            <ul>
+                                <li>Creates a new admin user on the partition.</li>
+                                <li>Applies all available Business Roles.</li>
+                                <li>Copies new user credentials to the clipboard.</li>
+                            </ul>
                         </DialogHeader>
                         <form id="createUser" onSubmit={handleConfirmation}>
                             <div className="grid gap-4 py-4">
@@ -117,7 +114,7 @@ const UserCreationDialog = ({ open, setOpen, confirmAction }) => {
                                     </Label>
                                     <Slider
                                         defaultValue={[DEFAULT_PASSWORD_LENGTH]}
-                                        min={8}
+                                        min={MIN_SAFE_PASSWORD_LENGTH}
                                         max={96}
                                         step={1}
                                         value={pwLength}

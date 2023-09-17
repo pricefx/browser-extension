@@ -5,6 +5,12 @@ import type { Login, LoginData, LoginMinimal } from "@/types/types"
 
 const JWT_EXPIRY_MINUTES = 5
 
+export interface UpdatePasswordResult {
+    success: boolean
+    message?: string
+    login?: LoginMinimal
+}
+
 export interface CreateAdminResult {
     success: boolean
     message?: string
@@ -116,7 +122,7 @@ export function usePricefxAutomation() {
         login: Login,
         auth: ApiCredential,
         userId: string,
-        password: string = generateRandomPassword()
+        password: string
     ): Promise<void> => {
         const endpoint = `accountmanager.changepassword/${userId}`
         const baseUrl = getApiBaseUrl(login)
@@ -129,6 +135,32 @@ export function usePricefxAutomation() {
             body: JSON.stringify({
                 data: {
                     newPassword: password
+                }
+            })
+        })
+
+        await getValidatedResponseJson(response)
+        // no return result to return
+    }
+
+    const changeSelfPassword = async (
+        login: Login,
+        auth: ApiCredential,
+        oldPassword: string,
+        newPassword: string
+    ): Promise<void> => {
+        const endpoint = `accountmanager.changepassword`
+        const baseUrl = getApiBaseUrl(login)
+        const response = await fetch(baseUrl + endpoint, {
+            method: "POST",
+            headers: {
+                "X-PriceFx-jwt": auth.jwt,
+                "X-PriceFx-Csrf-Token": auth.csrfToken
+            },
+            body: JSON.stringify({
+                data: {
+                    newPassword: newPassword,
+                    oldPassword: oldPassword
                 }
             })
         })
@@ -182,6 +214,35 @@ export function usePricefxAutomation() {
         }
     }
 
+    async function updateSelfPassword(login: Login, newPassword: string): Promise<UpdatePasswordResult> {
+        let stage = "starting"
+        try {
+            stage = "authenticating"
+            const auth = await authenticate(login)
+
+            stage = "updating password"
+            await changeSelfPassword(login, auth, login.password, newPassword)
+
+            stage = "returning"
+            return {
+                success: true,
+                login: {
+                    url: login.url,
+                    partition: login.partition,
+                    username: login.username,
+                    password: newPassword
+                }
+            }
+        } catch (e) {
+            const errorMessage = `Error updating password while ${stage}: \r\n\r\n ${e.message}`
+            console.log(errorMessage, e)
+            return {
+                success: false,
+                message: errorMessage
+            }
+        }
+    }
+
     async function createAdmin(
         newUserEmail: string,
         newUserName: string,
@@ -228,5 +289,5 @@ export function usePricefxAutomation() {
         }
     }
 
-    return { createAdmin }
+    return { updateSelfPassword, createAdmin }
 }

@@ -222,7 +222,7 @@ export function generateRandomPassword(length: number = DEFAULT_PASSWORD_LENGTH)
     return password
 }
 
-const MIN_SAFE_PASSWORD_LENGTH = 8
+export const MIN_SAFE_PASSWORD_LENGTH = 8
 
 export function passwordInsecure(password: string) {
     const insecurePatterns = ["password", "start123", "changeme", "change_m3_pl3ase"]
