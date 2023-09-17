@@ -301,17 +301,17 @@ const LoginsTable = ({
                             </Button>
                             <Button variant={"ghost"} className={"ml-4"} onClick={archiveSelected}>
                                 <Archive className="mr-2 h-5 w-5" />
-                                Archive {selectedRowCount} logins
+                                Archive {selectedRowCount}
                             </Button>
                             <Button variant={"destructive"} className={"ml-4"} onClick={() => setConfirmDelete(true)}>
                                 <Trash2 className="mr-2 h-5 w-5" />
-                                Delete {selectedRowCount} logins
+                                Delete {selectedRowCount}
                             </Button>
                         </>
                     )}
                     <Button variant={"secondary"} className={"ml-auto"} onClick={() => setPasteLoginOpen(true)}>
                         <ClipboardPaste className="mr-2 h-5 w-5" />
-                        Paste new login
+                        Paste login
                     </Button>
                     {!newLogin && (
                         <Button variant={"gradient"} className={"ml-2"} onClick={() => setNewLogin(true)}>
