@@ -26,7 +26,7 @@ export type PartialLogin = {
     url: string
     partition: string
     username: string
-    colour: string
+    colour?: string
 }
 
 export type LoginPathSettings = {

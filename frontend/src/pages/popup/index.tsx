@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import ThemeToggle from "@/features/theme-toggle"
-import { GITGREP_SUFFIX } from "@/lib/defaults"
+import { GITGREP_SUFFIX, RELEASE_NOTES_URL } from "@/lib/defaults"
 import { decryptLogins, getEncryptedLogins } from "@/lib/storage"
 import Home from "@/pages/popup/home"
 import Unlock from "@/pages/popup/unlock"
@@ -13,7 +13,7 @@ import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import { SecureStorage } from "@plasmohq/storage/dist/secure"
 import { useEffect, useState } from "react"
-import { ChevronLeft, Gitlab, Lock, Settings, Stars } from "lucide-react"
+import { ChevronLeft, Gitlab, Lock, Settings, Ship, Stars } from "lucide-react"
 
 import Forgot from "@/pages/popup/forgot"
 
@@ -158,8 +158,10 @@ const IndexPopup = () => {
                 {isLoginPage && (
                     <>
                         <ThemeToggle className={"fixed right-0 top-0 mr-1 mt-1 p-1"} />
-                        <Stars className="mr-2 h-4 w-4 " />
-                        <span className={"font-bold"}>New version is here!</span>
+                        <Ship className="mr-2 h-4 w-4 " />
+                        <a className={"font-bold"} target={"_blank"} href={RELEASE_NOTES_URL}>
+                            What's new in this release?
+                        </a>
                     </>
                 )}
                 {isHomePage && (

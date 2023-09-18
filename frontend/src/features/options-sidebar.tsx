@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import ThemeToggle from "@/features/theme-toggle"
+import { JIRA_PROJECT_URL, RELEASE_NOTES_URL } from "@/lib/defaults"
 import { clearChunkedData } from "@/lib/storage"
 import { round } from "@/lib/utils"
 import { StorageKey } from "@/storage/keys"
@@ -54,7 +55,12 @@ const OptionsSidebar = ({ navigation, raiseNav, version, page }) => {
                 <div className="flex grow flex-col gap-y-8 overflow-y-auto bg-gray-300 px-6 dark:bg-gray-900">
                     <div className="flex h-20 shrink-0 items-end space-x-2">
                         <img className="h-10 w-auto" src={logo} alt="Pfx" />
-                        <Badge variant={"outlineFaded"} className="">
+                        <Badge
+                            variant={"outlineFaded"}
+                            className="cursor-pointer"
+                            onClick={() => {
+                                window.open(RELEASE_NOTES_URL, "_blank")
+                            }}>
                             {version}
                         </Badge>
                     </div>
@@ -101,12 +107,7 @@ const OptionsSidebar = ({ navigation, raiseNav, version, page }) => {
                                 </div>
                                 <div className="m-4 flex">
                                     <ThemeToggle className={""} />
-                                    <a
-                                        href={
-                                            "https://pricefx.atlassian.net/jira/software/c/projects/PFCHROEX/boards/351"
-                                        }
-                                        target={"_blank"}
-                                        className={"w-9 px-0"}>
+                                    <a href={JIRA_PROJECT_URL} target={"_blank"} className={"w-9 px-0"}>
                                         <Button variant={"ghost"} className={"w-9 px-0"}>
                                             <div className={"h-5 w-5"}>
                                                 <svg
