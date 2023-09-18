@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import ThemeToggle from "@/features/theme-toggle"
+import { JIRA_PROJECT_URL } from "@/lib/defaults"
 import { clearChunkedData } from "@/lib/storage"
 import { round } from "@/lib/utils"
 import { StorageKey } from "@/storage/keys"
@@ -101,12 +102,7 @@ const OptionsSidebar = ({ navigation, raiseNav, version, page }) => {
                                 </div>
                                 <div className="m-4 flex">
                                     <ThemeToggle className={""} />
-                                    <a
-                                        href={
-                                            "https://pricefx.atlassian.net/jira/software/c/projects/PFCHROEX/boards/351"
-                                        }
-                                        target={"_blank"}
-                                        className={"w-9 px-0"}>
+                                    <a href={JIRA_PROJECT_URL} target={"_blank"} className={"w-9 px-0"}>
                                         <Button variant={"ghost"} className={"w-9 px-0"}>
                                             <div className={"h-5 w-5"}>
                                                 <svg

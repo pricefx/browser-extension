@@ -2,24 +2,23 @@ import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import { SecureStorage } from "@plasmohq/storage/secure"
 import { useEffect, useState } from "react"
-import { ArchiveRestore, CheckCircle } from "lucide-react"
+import * as yaml from "js-yaml"
+import { CheckCircle, ClipboardCopy } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
-import Code from "@/features/Code"
 import ConfirmDialogControlled from "@/features/ConfirmDialog"
+import PasswordUpdateDialog from "@/features/PasswordUpdateDialog"
+import PasteUserDialog from "@/features/PasteUserDialog"
+import UserCreationDialog from "@/features/UserCreationDialog"
+import { type CreateAdminResult, type UpdatePasswordResult, usePricefxAutomation } from "@/hooks/usePricefxAutomation"
 import { UNITY_LOGIN_PATH } from "@/lib/defaults"
 import { decryptLogins, encryptAndSave, getEncryptedLogins } from "@/lib/storage"
 import { isLoginEqual } from "@/lib/utils"
-import { Container } from "@/pages/options"
 import ArchiveTable from "@/pages/options/logins/components/ArchiveTable"
 import LoginPath from "@/pages/options/logins/components/LoginPath"
 import LoginsTable from "@/pages/options/logins/components/LoginsTable"
 import Onboarding from "@/pages/options/logins/components/Onboarding"
 import { StorageKey } from "@/storage/keys"
-import type { LoginData } from "@/types/types"
+import type { Login, LoginData } from "@/types/types"
 
 type Props = {
     sessionStorage: Storage
@@ -40,6 +39,10 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
     const [deleteCandidate, setDeleteCandidate] = useState<LoginData | null>(null)
     const [isVaultInitialised, setIsVaultInitialised] = useState(false)
     const [activeData, setActiveData] = useState<LoginData[]>([])
+    const [pasteLoginOpen, setPasteLoginOpen] = useState(false)
+    const [createUserDialogOpen, setCreateUserDialogOpen] = useState(false)
+    const [passwordUpdateDialogOpen, setPasswordUpdateDialogOpen] = useState(false)
+    const [selectedRowData, setSelectedRowData] = useState<LoginData>({} as LoginData)
 
     const [globalLoginPath, setGlobalLoginPath] = useStorage(
         {
@@ -136,6 +139,100 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
         setData(data.filter((login) => !login.isSelected))
     }
 
+    const { updateSelfPassword, createAdmin } = usePricefxAutomation()
+    const handlePasswordUpdate = async ({ newPassword }) => {
+        let updatePasswordResult: UpdatePasswordResult
+        try {
+            updatePasswordResult = await updateSelfPassword(selectedRowData, newPassword)
+        } catch (e) {
+            // ensuring an error in updatePasswordResult doesn't prevent closure of dialog
+        }
+
+        setPasswordUpdateDialogOpen(false)
+        if (!updatePasswordResult?.success === true) {
+            toast({
+                variant: "destructive",
+                duration: 10 * 1000, // 10 seconds
+                description: updatePasswordResult?.message
+            })
+            return
+        }
+
+        const modifiedData = data.map((l) => {
+            if (isLoginEqual(l, selectedRowData)) {
+                return { ...l, password: newPassword }
+            } else {
+                return l
+            }
+        })
+        setData(modifiedData)
+
+        toast({
+            variant: "success",
+            duration: 10 * 1000, // 10 seconds
+            description: (
+                <div className={"flex flex-row justify-between gap-2"}>
+                    <div className="flex items-center gap-2">
+                        <CheckCircle className={"h-5 w-5 !text-green-500"} />
+                        Password Updated in Partition & Saved to Vault
+                    </div>
+                </div>
+            )
+        })
+    }
+    const handleCreateUser = async ({ newUserEmail, newUserName, password }) => {
+        let createAdminResult: CreateAdminResult
+        try {
+            createAdminResult = await createAdmin(newUserEmail, newUserName, selectedRowData, password)
+        } catch (e) {
+            // ensuring an error in createAdminResult doesn't prevent closure of dialog
+        }
+
+        setCreateUserDialogOpen(false)
+        if (!createAdminResult?.success === true) {
+            toast({
+                variant: "destructive",
+                duration: 10 * 1000, // 10 seconds
+                description: createAdminResult?.message
+            })
+            return
+        }
+
+        const newLoginString = yaml.dump(createAdminResult.login).trim()
+        navigator.clipboard.writeText(newLoginString)
+
+        toast({
+            variant: "success",
+            duration: 30 * 1000, // 30 seconds
+            description: (
+                <>
+                    <div className={"flex flex-row justify-between gap-2"}>
+                        <div className="flex items-center gap-2">
+                            <CheckCircle className={"h-5 w-5 !text-green-500"} />
+                            Created & Copied to Clipboard
+                        </div>
+                        <ClipboardCopy
+                            className={
+                                "h-8 w-8 cursor-pointer rounded-md bg-gray-800 p-1 !text-gray-500 opacity-50 hover:!text-gray-700"
+                            }
+                            onClick={() => {
+                                navigator.clipboard.writeText(newLoginString)
+                            }}
+                        />
+                    </div>
+                    <br />
+                    <div className={"flex flex-row gap-2"}>
+                        <pre>{newLoginString}</pre>
+                    </div>
+                </>
+            )
+        })
+    }
+
+    const handleCreateUserFromPaste = async (logins: Login[]) => {
+        setData(logins)
+    }
+
     const selectedRowCount = data.filter((login) => login.isSelected).length
 
     if (!isVaultInitialised) {
@@ -144,6 +241,22 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
 
     return (
         <>
+            <PasteUserDialog
+                open={pasteLoginOpen}
+                setOpen={setPasteLoginOpen}
+                confirmAction={handleCreateUserFromPaste}
+                logins={data}
+            />
+            <PasswordUpdateDialog
+                open={passwordUpdateDialogOpen}
+                setOpen={setPasswordUpdateDialogOpen}
+                confirmAction={handlePasswordUpdate}
+            />
+            <UserCreationDialog
+                open={createUserDialogOpen}
+                setOpen={setCreateUserDialogOpen}
+                confirmAction={handleCreateUser}
+            />
             <ConfirmDialogControlled
                 title={"Are you sure?"}
                 description={"Are you sure you would like to permanently this login?"}
@@ -177,6 +290,10 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                 setDeleteCandidate={setDeleteCandidate}
                 selectedRowCount={selectedRowCount}
                 setConfirmDeleteSingle={setConfirmDeleteSingle}
+                setPasteLoginOpen={setPasteLoginOpen}
+                setCreateUserDialogOpen={setCreateUserDialogOpen}
+                setUpdatePasswordDialogOpen={setPasswordUpdateDialogOpen}
+                setSelectedRowData={setSelectedRowData}
             />
             <ArchiveTable archivedData={archivedData} restoreLogin={restoreLogin} />
             <div className={"h-16"}></div>

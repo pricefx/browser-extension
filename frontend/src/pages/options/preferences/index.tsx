@@ -1,6 +1,5 @@
 import { Storage } from "@plasmohq/storage"
 
-import useTheme from "@/features/use-theme"
 import { PartitionLabelPosition } from "@/lib/defaults"
 import { Container } from "@/pages/options"
 import PreferenceItemBool from "@/pages/options/preferences/components/PreferenceItemBool"

@@ -1,7 +1,6 @@
 import { useState } from "react"
-import { DatabaseBackup, Rocket, Sparkles } from "lucide-react"
+import { DatabaseBackup, Rocket } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import PasswordDialog from "@/features/PasswordDialog"
 import { Container } from "@/pages/options"
 

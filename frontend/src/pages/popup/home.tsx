@@ -63,13 +63,12 @@ const Home = ({ loginsFilter, syncStorage }) => {
             }
             setFilteredData(filtered)
             const grouped = groupBy(filtered, (l) => l.url)
-            const orderedGrouped = Object.keys(grouped).sort().reduce(
-                (obj, key) => {
-                    obj[key] = grouped[key];
-                    return obj;
-                },
-                {}
-            );
+            const orderedGrouped = Object.keys(grouped)
+                .sort()
+                .reduce((obj, key) => {
+                    obj[key] = grouped[key]
+                    return obj
+                }, {})
             setFilteredDataGrouped(orderedGrouped)
             setFavouriteData(filtered.filter((l) => l.isFavourite))
         }
@@ -89,18 +88,15 @@ const Home = ({ loginsFilter, syncStorage }) => {
             void setRecentLogins((prev) => intersectArrays(data, prev))
         }
     }, [data])
-    function groupBy<T, K extends string | number | symbol>(
-        array: T[],
-        keySelector: (item: T) => K
-    ): Record<K, T[]> {
+    function groupBy<T, K extends string | number | symbol>(array: T[], keySelector: (item: T) => K): Record<K, T[]> {
         return array.reduce((result: Record<K, T[]>, item: T) => {
-            const key: K = keySelector(item);
+            const key: K = keySelector(item)
             if (!result[key]) {
-                result[key] = [];
+                result[key] = []
             }
-            result[key].push(item);
-            return result;
-        }, {} as Record<K, T[]>);
+            result[key].push(item)
+            return result
+        }, {} as Record<K, T[]>)
     }
 
     const init = async () => {
@@ -216,7 +212,7 @@ const Home = ({ loginsFilter, syncStorage }) => {
                 </>
             )}
             {Object.entries(filteredDataGrouped).map(([url, logins]) => (
-                <div className={'m-3 rounded-md border-2'}>
+                <div className={"m-3 rounded-md border-2"}>
                     <div
                         key={url}
                         className={
@@ -234,7 +230,7 @@ const Home = ({ loginsFilter, syncStorage }) => {
                     ))}
                 </div>
             ))}
-            <div className={'h-2'}></div>
+            <div className={"h-2"}></div>
         </div>
     )
 }

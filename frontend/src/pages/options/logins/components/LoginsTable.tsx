@@ -1,27 +1,17 @@
-import { useEffect, useState } from "react"
+import React, { useEffect, useState } from "react"
 import { clsx } from "clsx"
-import { AlertTriangle, Archive, Check, Plus, Star, Trash2, X, XCircle } from "lucide-react"
+import { AlertTriangle, Archive, Check, ClipboardPaste, Plus, Star, Trash2, X, XCircle } from "lucide-react"
 
 import { BackgroundMessage } from "@/background"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger
-} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { LoginsRowAction } from "@/features/logins-row-action"
 import LoginsRowEdit from "@/features/logins-row-edit"
 import Spinner from "@/features/spinner"
 import Table from "@/features/table"
-import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual } from "@/lib/utils"
+import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual, passwordInsecure } from "@/lib/utils"
 import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
 import type { LoginData } from "@/types/types"
@@ -68,7 +58,11 @@ const LoginsTable = ({
     navigateToBackup,
     setDeleteCandidate,
     selectedRowCount,
-    setConfirmDeleteSingle
+    setConfirmDeleteSingle,
+    setPasteLoginOpen,
+    setCreateUserDialogOpen,
+    setUpdatePasswordDialogOpen,
+    setSelectedRowData
 }) => {
     const [filteredData, setFilteredData] = useState<LoginData[]>([])
     const [filterText, setFilterText] = useState("")
@@ -168,7 +162,7 @@ const LoginsTable = ({
         e.preventDefault()
         await sessionStorage.set(StorageKey.MasterPassword, masterPasswordValue)
         await secureStorage.setPassword(masterPasswordValue)
-        void init()
+        init()
     }
 
     const isPasswordValid = () => {
@@ -238,7 +232,7 @@ const LoginsTable = ({
     }
 
     const rowPasswordToClipboardAction = (login: LoginData) => {
-        void navigator.clipboard.writeText(login.password)
+        navigator.clipboard.writeText(login.password)
         toast({
             variant: "success",
             description: (
@@ -271,6 +265,14 @@ const LoginsTable = ({
         setDeleteCandidate(login)
         setConfirmDeleteSingle(true)
     }
+    const createAdminAction = async (login: LoginData) => {
+        setSelectedRowData(login)
+        setCreateUserDialogOpen(true)
+    }
+    const updatePasswordAction = async (login: LoginData) => {
+        setSelectedRowData(login)
+        setUpdatePasswordDialogOpen(true)
+    }
 
     const compactRows = true
 
@@ -278,20 +280,26 @@ const LoginsTable = ({
         <Container>
             <div className={clsx(cardClasses, "sticky top-0")}>
                 <div className="flex py-2">
-                    <Input
-                        autoFocus
-                        className={"w-64 border-slate-500 bg-transparent font-semibold"}
-                        type={"text"}
-                        placeholder={activeData.length ? `Filter ${activeData.length ?? ""} logins..` : ""}
-                        disabled={activeData.length === 0}
-                        value={filterText}
-                        onChange={(e) => setFilterText(e.target.value)}
-                    />
-                    {filterText && (
-                        <Button variant={"ghost"} className={"p-2.5"} onClick={() => setFilterText("")}>
-                            <X className="h-5 w-5 text-slate-400" />
-                        </Button>
-                    )}
+                    <div className="flex items-center justify-end">
+                        <Input
+                            autoFocus
+                            className={"w-64 border-slate-500 bg-transparent font-semibold"}
+                            type={"text"}
+                            placeholder={activeData.length ? `Filter ${activeData.length ?? ""} logins..` : ""}
+                            disabled={activeData.length === 0}
+                            value={filterText}
+                            onChange={(e) => setFilterText(e.target.value)}
+                        />
+                        {filterText && (
+                            <Button
+                                variant={"ghost"}
+                                className={"absolute mr-1 px-3"}
+                                size={"sm"}
+                                onClick={() => setFilterText("")}>
+                                <X className="h-5 w-5 text-slate-400" />
+                            </Button>
+                        )}
+                    </div>
                     {selectedRowCount > 0 && (
                         <>
                             <Button variant={"ghost"} className={"ml-auto"} onClick={clearSelected}>
@@ -299,16 +307,20 @@ const LoginsTable = ({
                             </Button>
                             <Button variant={"ghost"} className={"ml-4"} onClick={archiveSelected}>
                                 <Archive className="mr-2 h-5 w-5" />
-                                Archive {selectedRowCount} logins
+                                Archive {selectedRowCount}
                             </Button>
                             <Button variant={"destructive"} className={"ml-4"} onClick={() => setConfirmDelete(true)}>
                                 <Trash2 className="mr-2 h-5 w-5" />
-                                Delete {selectedRowCount} logins
+                                Delete {selectedRowCount}
                             </Button>
                         </>
                     )}
+                    <Button variant={"secondary"} className={"ml-auto"} onClick={() => setPasteLoginOpen(true)}>
+                        <ClipboardPaste className="mr-2 h-5 w-5" />
+                        Paste login
+                    </Button>
                     {!newLogin && (
-                        <Button variant={"gradient"} className={"ml-auto"} onClick={() => setNewLogin(true)}>
+                        <Button variant={"gradient"} className={"ml-2"} onClick={() => setNewLogin(true)}>
                             <Plus className="mr-2 h-5 w-5" />
                             New Login
                         </Button>
@@ -468,8 +480,9 @@ const LoginsTable = ({
                             </Table.TD>
                         </tr>
                     )}
-                    {filteredData?.map((item, i) =>
-                        item.isEditing ? (
+                    {filteredData?.map((item, i) => {
+                        const weakPassword = passwordInsecure(item.password)
+                        return item.isEditing ? (
                             <LoginsRowEdit
                                 raiseRowData={handleSaveRowEditData}
                                 key={i}
@@ -483,7 +496,8 @@ const LoginsTable = ({
                                 className={clsx(
                                     "cursor-pointer hover:bg-slate-50 hover:dark:bg-slate-950 items-center",
                                     {
-                                        "bg-slate-400 dark:bg-slate-600": item.isSelected
+                                        "bg-slate-400 dark:bg-slate-600": item.isSelected,
+                                        "!bg-red-700 !bg-opacity-50": weakPassword
                                     }
                                 )}
                                 onClick={() => rowSelectAction(item)}>
@@ -493,6 +507,23 @@ const LoginsTable = ({
                                     className={"flex justify-center p-1 text-base"}>
                                     {item.isSelected ? (
                                         <Check className={"h-5 w-5 text-foreground"} />
+                                    ) : weakPassword ? (
+                                        <TooltipProvider delayDuration={0}>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <AlertTriangle
+                                                        className={"h-5 w-5 text-red-500"}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            updatePasswordAction(item)
+                                                        }}
+                                                    />
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <p>Weak Password! Click to Fix</p>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
                                     ) : (
                                         item.isFavourite && <Star className={"h-5 w-5 text-amber-500"} />
                                     )}
@@ -533,11 +564,13 @@ const LoginsTable = ({
                                         archiveAction={rowArchiveAction}
                                         deleteAction={rowDeleteAction}
                                         favouriteAction={rowFavouriteAction}
+                                        updatePasswordAction={updatePasswordAction}
+                                        createAdminAction={createAdminAction}
                                     />
                                 </Table.TD>
                             </tr>
                         )
-                    )}
+                    })}
                 </Table.TBody>
             </Table>
         </Container>

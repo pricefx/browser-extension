@@ -23,32 +23,37 @@ const LoginPath = ({ globalLoginPath, setGlobalLoginPath }) => {
             <div className="flex items-center">
                 <div className="grid w-full max-w-sm items-center gap-1.5">
                     <Label htmlFor="global-login-path">Login Path</Label>
-                    <div className="flex items-center justify-end ">
+                    <div className="flex items-center justify-end">
                         <Input
                             id="global-login-path"
                             value={value}
                             onChange={(e) => setValue(e.target.value)}
                             className={"max-w-sm border-slate-500 bg-transparent font-semibold"}
                         />
-                        {value !== UNITY_LOGIN_PATH && <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button
-                                        variant={"ghost"}
-                                        className={"absolute mr-1 px-3"}
-                                        size={"sm"}
-                                        onClick={() => setValue(UNITY_LOGIN_PATH)}>
-                                        <RotateCcw className={"h-5 w-5 text-slate-500"} />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Reset path to: {UNITY_LOGIN_PATH}</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>}
+                        {value !== UNITY_LOGIN_PATH && (
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            variant={"ghost"}
+                                            className={"absolute mr-1 px-3"}
+                                            size={"sm"}
+                                            onClick={() => setValue(UNITY_LOGIN_PATH)}>
+                                            <RotateCcw className={"h-5 w-5 text-slate-500"} />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Reset path to: {UNITY_LOGIN_PATH}</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        )}
                     </div>
                     {!value?.endsWith("#/login") && (
-                        <div className={"flex items-center border-l-4 border-amber-500 bg-amber-500/20 p-1 pl-4 text-sm text-amber-600 dark:text-amber-500"}>
+                        <div
+                            className={
+                                "flex items-center border-l-4 border-amber-500 bg-amber-500/20 p-1 pl-4 text-sm text-amber-600 dark:text-amber-500"
+                            }>
                             Path should end with '#/login'
                         </div>
                     )}

@@ -6,8 +6,6 @@ import { ChevronsUpDown } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { CommandShortcut } from "@/components/ui/command"
-import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import Code from "@/features/Code"
 import { StorageKey } from "@/storage/keys"

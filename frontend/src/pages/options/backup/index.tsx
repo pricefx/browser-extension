@@ -1,17 +1,7 @@
-import { Storage } from "@plasmohq/storage"
 import { SecureStorage } from "@plasmohq/storage/dist/secure"
 import { useEffect, useRef, useState } from "react"
 import { Check, FileDown, FileInput, Unlock, XCircle } from "lucide-react"
 
-import {
-    AlertDialog,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle
-} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

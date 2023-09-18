@@ -5,6 +5,8 @@ import { Container } from "@/pages/options"
 import CommandMenu from "@/pages/options/dev-tools/command-menu"
 import Gitgrep from "@/pages/options/dev-tools/gitgrep"
 import NavBar from "@/pages/options/dev-tools/nav-bar"
+import RelatedDataloads from "@/pages/options/dev-tools/related-dataloads";
+import PrettyJsonLogs from "@/pages/options/dev-tools/pretty-json-logs";
 
 const syncStorage = new Storage({
     area: "sync"
@@ -23,6 +25,8 @@ const DevTools = () => {
                         <Gitgrep theme={theme} syncStorage={syncStorage} />
                         <CommandMenu theme={theme} syncStorage={syncStorage} />
                         <NavBar syncStorage={syncStorage} />
+                        <RelatedDataloads syncStorage={syncStorage} />
+                        <PrettyJsonLogs syncStorage={syncStorage} />
                     </div>
                 </div>
             </Container>

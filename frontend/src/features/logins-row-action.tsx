@@ -1,6 +1,5 @@
-import { Archive, ArrowUpRight, Check, Copy, Key, MoreHorizontal, Pen, Star, Trash } from "lucide-react"
+import { Archive, ArrowUpRight, Copy, Key, Lock, MoreHorizontal, Pen, Star, Trash, UserPlus } from "lucide-react"
 
-import { BackgroundMessage } from "@/background"
 import { Button } from "@/components/ui/button"
 import {
     DropdownMenu,
@@ -20,6 +19,8 @@ interface DataTableRowActionsProps<TData> {
     archiveAction: (login: LoginData) => void
     deleteAction: (login: LoginData) => void
     favouriteAction: (login: LoginData) => void
+    updatePasswordAction: (login: LoginData) => void
+    createAdminAction: (login: LoginData) => void
 }
 
 export function LoginsRowAction<TData>({
@@ -30,7 +31,9 @@ export function LoginsRowAction<TData>({
     duplicateAction,
     archiveAction,
     deleteAction,
-    favouriteAction
+    favouriteAction,
+    updatePasswordAction,
+    createAdminAction
 }: DataTableRowActionsProps<TData>) {
     const stopPropagation = (e, fn) => {
         e.stopPropagation()
@@ -47,7 +50,7 @@ export function LoginsRowAction<TData>({
                     <span className="sr-only">Open menu</span>
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-[160px]">
+            <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, doLoginAction)}>
                     <ArrowUpRight className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
                     Log In
@@ -82,6 +85,16 @@ export function LoginsRowAction<TData>({
                     <Trash className="mr-2 h-3.5 w-3.5" />
                     Delete
                     {/*<DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>*/}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={(e) => stopPropagation(e, updatePasswordAction)}>
+                    <Lock className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    Update Password
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => stopPropagation(e, createAdminAction)}>
+                    <UserPlus className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    Create Admin User
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

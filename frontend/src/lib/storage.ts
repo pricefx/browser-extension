@@ -29,7 +29,11 @@ export function compressToArray(sessions: Login[]) {
         if (url.charAt(session.url.length - 1) === "/") {
             session.url = url.slice(0, session.url.length - 1)
         }
-        return Object.values(session).map((value) => (value === false ? "" : value))
+        const ordered = []
+        for (const [i, key] of dataKeyMap.entries()) {
+            ordered[i] = session[key] ?? ""
+        }
+        return ordered
     })
 }
 

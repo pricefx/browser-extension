@@ -133,7 +133,9 @@ const LoginDropdown = () => {
                             type={"password"}
                             onChange={(e) => setPasswordInput(e.target.value)}
                         />
-                        <Button variant={"gradient"} className={"border-solid border-transparent"}>Unlock</Button>
+                        <Button variant={"gradient"} className={"border-solid border-transparent"}>
+                            Unlock
+                        </Button>
                     </form>
                 ) : (
                     filteredLogins.map((l) => (
