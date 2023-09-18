@@ -23,7 +23,7 @@ const LoginPath = ({ globalLoginPath, setGlobalLoginPath }) => {
             <div className="flex items-center">
                 <div className="grid w-full max-w-sm items-center gap-1.5">
                     <Label htmlFor="global-login-path">Login Path</Label>
-                    <div className="flex items-center justify-end ">
+                    <div className="flex items-center justify-end">
                         <Input
                             id="global-login-path"
                             value={value}

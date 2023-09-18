@@ -280,20 +280,26 @@ const LoginsTable = ({
         <Container>
             <div className={clsx(cardClasses, "sticky top-0")}>
                 <div className="flex py-2">
-                    <Input
-                        autoFocus
-                        className={"w-64 border-slate-500 bg-transparent font-semibold"}
-                        type={"text"}
-                        placeholder={activeData.length ? `Filter ${activeData.length ?? ""} logins..` : ""}
-                        disabled={activeData.length === 0}
-                        value={filterText}
-                        onChange={(e) => setFilterText(e.target.value)}
-                    />
-                    {filterText && (
-                        <Button variant={"ghost"} className={"p-2.5"} onClick={() => setFilterText("")}>
-                            <X className="h-5 w-5 text-slate-400" />
-                        </Button>
-                    )}
+                    <div className="flex items-center justify-end">
+                        <Input
+                            autoFocus
+                            className={"w-64 border-slate-500 bg-transparent font-semibold"}
+                            type={"text"}
+                            placeholder={activeData.length ? `Filter ${activeData.length ?? ""} logins..` : ""}
+                            disabled={activeData.length === 0}
+                            value={filterText}
+                            onChange={(e) => setFilterText(e.target.value)}
+                        />
+                        {filterText && (
+                            <Button
+                                variant={"ghost"}
+                                className={"absolute mr-1 px-3"}
+                                size={"sm"}
+                                onClick={() => setFilterText("")}>
+                                <X className="h-5 w-5 text-slate-400" />
+                            </Button>
+                        )}
+                    </div>
                     {selectedRowCount > 0 && (
                         <>
                             <Button variant={"ghost"} className={"ml-auto"} onClick={clearSelected}>
