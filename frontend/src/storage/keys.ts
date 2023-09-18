@@ -18,6 +18,7 @@ export enum StorageKey {
     PrefGitgrepSuffix = "pref-gitgrep-suffix",
     PrefCommandMenuEnabled = "pref-command-menu-enabled",
     PrefNavBarEnabled = "pref-nav-bar-enabled",
+    PrefPrettyJsonLogsEnabled = "pref-pretty-json-enabled",
     PrefScrollBarsMinified = "pref-scroll-bars-minified",
     PrefGradientHeaderEverywhere = "pref-gradient-header-everywhere",
     PrefPfxDarkMode = "pref-pfx-dark-mode",
