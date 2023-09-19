@@ -1,3 +1,6 @@
+import {StorageKey} from "@/storage/keys";
+import React from "react";
+
 export interface LoginData extends Login {
     isEditing?: boolean
     isSelected?: boolean
@@ -38,4 +41,12 @@ export type LoginPathSettings = {
 export type SelectOption = {
     value: string
     label: string
+}
+
+export type PreferenceData = {
+    title: string
+    description: string
+    exampleImage: string
+    preferenceKey: StorageKey
+    children?: React.JSX.Element
 }
