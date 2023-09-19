@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
 import { doLogin, getKey, isWhiteOrEmpty } from "@/lib/utils"
 
 export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
@@ -161,4 +162,4 @@ const LoginDropdown = () => {
         </DropdownMenu>
     )
 }
-export default LoginDropdown
+export default PricefxAppOnly(LoginDropdown)
