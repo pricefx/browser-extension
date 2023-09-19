@@ -7,6 +7,7 @@ import { Settings } from "lucide-react"
 import type { PlasmoCSConfig } from "plasmo"
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
 import { StorageKey } from "@/storage/keys"
 
 // export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
@@ -171,7 +172,6 @@ const NavBar = () => {
     useEffect(() => {
         let intervalId = setInterval(() => {
             let breadcrumbs = document.getElementsByClassName("ucAppHeader__title")
-
             if (breadcrumbs && breadcrumbs.length > 0) {
                 breadcrumbs[0].remove()
                 clearInterval(intervalId)
@@ -221,4 +221,4 @@ const NavBar = () => {
         </div>
     )
 }
-export default NavBar
+export default PricefxAppOnly(NavBar)
