@@ -38,6 +38,7 @@ const IndexPopup = () => {
     const [loginsFilter, setLoginsFilter] = useState("")
     const [isUnlockError, setIsUnlockError] = useState(false)
 
+
     useEffect(() => {
         void init()
     }, [])
@@ -55,7 +56,11 @@ const IndexPopup = () => {
     )
 
     const init = async () => {
-        const password = await sessionStorage.get(StorageKey.MasterPassword)
+        let devPassword = process.env.PLASMO_PUBLIC_DEV_PASSWORD
+        if (devPassword) {
+            await sessionStorage.set(StorageKey.MasterPassword, devPassword)
+        }
+        const password = devPassword ?? await sessionStorage.get(StorageKey.MasterPassword)
         if (password) {
             setPage(Page.Partitions)
         } else {
