@@ -105,17 +105,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true
 })
 
-chrome.runtime.onInstalled.addListener(function (object) {
+chrome.runtime.onInstalled?.addListener(function (object) {
     let navigateTo = process.env.PLASMO_PUBLIC_ON_HOT_RELOAD
     if (navigateTo) {
         let internalUrl = chrome.runtime.getURL(navigateTo);
-        console.log("object.reason", object.reason)
-        console.log("internalUrl", internalUrl)
-        
-        
+
         if (object.reason === chrome.runtime.OnInstalledReason.UPDATE){
             chrome.tabs.create({ url: internalUrl }, function (tab) {
-                
+
             });
         }
     }
