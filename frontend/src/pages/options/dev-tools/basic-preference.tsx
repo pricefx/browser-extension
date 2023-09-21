@@ -1,13 +1,18 @@
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import React from "react"
 import { clsx } from "clsx"
-import { ChevronsUpDown } from "lucide-react"
+import { ChevronsUpDown, Wrench } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Switch } from "@/components/ui/switch"
 
-const BasicPreference = ({ data: { exampleImage, title, description, preferenceKey }, syncStorage, children }) => {
+const BasicPreference = ({
+    data: { exampleImage, title, description, preferenceKey, configurePage },
+    syncStorage,
+    setConfigPage,
+    children
+}) => {
     const [prefEnabled, setPrefEnabled] = useStorage({
         key: preferenceKey,
         instance: syncStorage
@@ -18,6 +23,11 @@ const BasicPreference = ({ data: { exampleImage, title, description, preferenceK
             {row}
         </p>
     ))
+
+    const handleConfigPageClick = (e) => {
+        e.stopPropagation()
+        setConfigPage(configurePage)
+    }
 
     return (
         <div className="flex justify-center">
@@ -34,6 +44,12 @@ const BasicPreference = ({ data: { exampleImage, title, description, preferenceK
                     </div>
 
                     <div className={"flex justify-end"}>
+                        {configurePage && (
+                            <Button variant="outline" className="-mt-2 mr-2 border-slate-300 p-2 dark:border-slate-600" onClick={handleConfigPageClick}>
+                                <Wrench className="h-5 w-5" />
+                                <span className="sr-only">Configure navbar</span>
+                            </Button>
+                        )}
                         <Switch checked={prefEnabled} onCheckedChange={setPrefEnabled} />
                     </div>
                 </div>
