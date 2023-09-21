@@ -49,4 +49,5 @@ export type PreferenceData = {
     exampleImage: string
     preferenceKey: StorageKey
     children?: React.JSX.Element
+    configurePage?: string
 }
