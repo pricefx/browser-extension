@@ -8,6 +8,7 @@ import type { PlasmoCSConfig } from "plasmo"
 import NavBar from "@/features/NavBar"
 import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
 import { StorageKey } from "@/storage/keys"
+import {navItemsDefault} from "@/lib/data";
 
 // export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
 //     return document.getElementById("pfxui-login__submit-button")
@@ -55,68 +56,6 @@ interface CommandData {
 //     }, 500)
 // }, 500)
 
-const navItemsData = [
-    { label: "DB", href: "#/dashboards", tooltip: "Dashboards" },
-    { label: "", href: "" },
-    { label: "DS", href: "#/pa/data-manager/datasources", tooltip: "Data Sources" },
-    { label: "DM", href: "#/pa/data-manager/datamarts", tooltip: "Datamarts" },
-    { label: "DL", href: "#/pa/data-manager/dataloads", tooltip: "Dataloads" },
-    { label: "", href: "" },
-    { label: "PL", href: "#/pb/pricelists", tooltip: "Pricelists" },
-    { label: "PG", href: "#/pb/lpgs", tooltip: "Live Price Grids" },
-    { label: "", href: "" },
-    { label: "Q", href: "#/qc/quotes", tooltip: "Quotes" },
-    { label: "CT", href: "#/pm/contracts", tooltip: "Contracts" },
-    { label: "RA", href: "#/rm/rebate-agreements", tooltip: "Rebate Agreements" },
-    // { label: "RR", href: "#/rm/rebate-records" , tooltip: "},
-    { label: "", href: "" },
-    { label: "P", href: "#/md/products", tooltip: "Product Master" },
-    { label: "PX", href: "#/md/product-extensions", tooltip: "Product Extensions" },
-    {
-        label: "PX",
-        href: "#/administration/configuration/md/product-master-extension",
-        icon: <Settings className={"h-3 w-3"} />,
-        tooltip: "PX Configuration"
-    },
-    { label: "", href: "" },
-    { label: "C", href: "#/md/customers", tooltip: "Customer Master" },
-    { label: "CX", href: "#/md/customer-extensions", tooltip: "Customer Extensions" },
-    {
-        label: "CX",
-        href: "#/administration/configuration/md/customer-master-extension",
-        icon: <Settings className={"h-3 w-3"} />,
-        tooltip: "CX Configuration"
-    },
-    { label: "", href: "" },
-    { label: "PP", href: "#/parameters", tooltip: "Company Parameters" },
-    {
-        label: "CF",
-        href: "#/administration/configuration/system-configuration/calculation-flow",
-        tooltip: "Calculation Flow"
-    },
-    {
-        label: "CFS",
-        href: "#/administration/configuration/cfs/calculated-field-sets",
-        tooltip: "Calculated Field Sets"
-    },
-    { label: "U", href: "#/administration/useradmin", tooltip: "User Admin" },
-    { label: "", href: "" },
-    {
-        label: "GS",
-        href: "#/administration/configuration/system-configuration/general-settings",
-        tooltip: "General Settings"
-    }, //icon: cogIcon},
-    { label: "Logic", href: "#/administration/logics/calculationlogics/genericlogic", tooltip: "Logics" },
-    { label: "", href: "" },
-    { label: "Jobs", href: "#/administration/logs/jobs", tooltip: "Jobs" },
-    {
-        label: "Logs",
-        href: "/pricefx/{{partition}}/servelog",
-        target: "_blank",
-        tooltip: "Logs"
-    },
-    { label: "", href: "" }
-]
 
 export const getStyle = () => {
     const style = document.createElement("style")
@@ -158,7 +97,7 @@ const NavBarContent = () => {
 
     useEffect(() => {
         if (partition) {
-            let newNavItems = navItemsData.map((navItem) => {
+            let newNavItems = navItemsDefault.map((navItem) => {
                 if (navItem.href.includes("{{partition}}")) {
                     navItem.href = navItem.href.replace("{{partition}}", partition)
                 }

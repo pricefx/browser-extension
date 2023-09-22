@@ -1,18 +1,27 @@
-import { useStorage } from "@plasmohq/storage/dist/hook"
+import {useStorage} from "@plasmohq/storage/dist/hook"
 import React from "react"
-import { clsx } from "clsx"
-import { ChevronsUpDown, Wrench } from "lucide-react"
+import {clsx} from "clsx"
+import {ChevronsUpDown, Settings, Wrench} from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { Switch } from "@/components/ui/switch"
+import {Button} from "@/components/ui/button"
+import {Collapsible, CollapsibleContent, CollapsibleTrigger} from "@/components/ui/collapsible"
+import {Switch} from "@/components/ui/switch"
+import type {PreferenceData} from "@/types/types";
+import {Storage} from "@plasmohq/storage"
 
+type BasicPreferenceProps = {
+    data: PreferenceData
+    syncStorage: Storage
+    setConfigPage: React.Dispatch<React.SetStateAction<string>>
+    children: React.JSX.Element
+}
 const BasicPreference = ({
-    data: { exampleImage, title, description, preferenceKey, configurePage },
+    data,
     syncStorage,
     setConfigPage,
     children
-}) => {
+} : BasicPreferenceProps) => {
+    const { exampleImage, title, description, preferenceKey, configurePage } = data
     const [prefEnabled, setPrefEnabled] = useStorage({
         key: preferenceKey,
         instance: syncStorage
@@ -45,8 +54,8 @@ const BasicPreference = ({
 
                     <div className={"flex justify-end"}>
                         {configurePage && (
-                            <Button variant="outline" className="-mt-2 mr-2 border-slate-300 p-2 dark:border-slate-600" onClick={handleConfigPageClick}>
-                                <Wrench className="h-5 w-5" />
+                            <Button variant="ghost" className="-mt-2 mr-1" onClick={handleConfigPageClick}>
+                                <Settings className="icon-md" />
                                 <span className="sr-only">Configure navbar</span>
                             </Button>
                         )}
@@ -59,7 +68,7 @@ const BasicPreference = ({
                         <div className="flex items-center justify-between">
                             <Button variant="ghost" className="p-2">
                                 <div className="text-sm font-semibold">Example</div>
-                                <ChevronsUpDown className="ml-2 h-4 w-4" />
+                                <ChevronsUpDown className="icon-sm ml-2" />
                                 <span className="sr-only">Toggle</span>
                             </Button>
                         </div>

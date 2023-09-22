@@ -1,12 +1,24 @@
 import { clsx } from "clsx"
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import {Settings, Wrench} from "lucide-react";
+import {SPACE} from "@/lib/data";
 
 const NavBar = ({ navItems }) => {
+
+    const getIcon = (icon: string) => {
+        switch (icon) {
+            case "Settings":
+                return <Settings className="icon-sm" />
+            case "Wrench":
+                return <Wrench className="icon-sm" />
+        }
+    }
+
     return (
         <>
             {navItems.map((navItem, i) =>
-                navItem.label || navItem.icon ? (
+                navItem.label !== SPACE ? (
                     <TooltipProvider key={"navbar-item-" + i}>
                         <Tooltip>
                             <TooltipTrigger asChild>
@@ -19,10 +31,10 @@ const NavBar = ({ navItems }) => {
                                     target={navItem.target}>
                                     <span
                                         className={clsx(
-                                            "gap-1 mx-0.5 my-1 flex h-7 items-center justify-center rounded-lg border-2 border-white/50 hover:border-white px-1 py-3.5 text-sm text-white hover:bg-opacity-70",
+                                            "font-sans gap-1 mx-0.5 my-1 flex h-7 items-center justify-center rounded-lg border-2 border-white/50 hover:border-white px-1 py-3.5 text-sm text-white hover:bg-opacity-70",
                                             navItem.label.length < 3 && !navItem.icon ? "w-8" : ""
                                         )}>
-                                        {navItem.icon}
+                                        {getIcon(navItem.icon)}
                                         {navItem.label}
                                     </span>
                                 </a>

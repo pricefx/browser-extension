@@ -56,7 +56,7 @@ const IndexPopup = () => {
     )
 
     const init = async () => {
-        let devPassword = process.env.PLASMO_PUBLIC_DEV_PASSWORD
+        const devPassword = process.env.PLASMO_PUBLIC_DEV_PASSWORD
         if (devPassword) {
             await sessionStorage.set(StorageKey.MasterPassword, devPassword)
         }
