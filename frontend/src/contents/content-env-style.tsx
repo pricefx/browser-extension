@@ -6,6 +6,7 @@ import cssText from "data-text:@/style.css"
 import type { PlasmoCSConfig, PlasmoGetInlineAnchor } from "plasmo"
 
 import { BackgroundMessage } from "@/background"
+import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
 import { PartitionLabelPosition } from "@/lib/defaults"
 import { addProtocol, insertBefore, isWhiteOrEmpty } from "@/lib/utils"
 import { StorageKey } from "@/storage/keys"
@@ -208,4 +209,4 @@ const EnvStyle = () => {
         )
     }
 }
-export default EnvStyle
+export default PricefxAppOnly(EnvStyle)

@@ -1,3 +1,5 @@
+import { Storage } from "@plasmohq/storage"
+import { useStorage } from "@plasmohq/storage/dist/hook"
 import { useEffect, useState } from "react"
 import { clsx } from "clsx"
 import cssText from "data-text:@/style.css"
@@ -8,9 +10,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
+import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
 import { StorageKey } from "@/storage/keys"
-import {Storage} from "@plasmohq/storage";
-import {useStorage} from "@plasmohq/storage/dist/hook";
 
 export const config: PlasmoCSConfig = {
     matches: ["https://*.pricefx.com/*", "https://*.pricefx.eu/*", "*://*/sfdc/", "http://localhost/*"]
@@ -43,7 +44,6 @@ export const getStyle = () => {
     style.textContent = cssText
     return style
 }
-
 
 const syncStorage = new Storage({
     area: "sync"
@@ -128,7 +128,7 @@ const DataloadDropdown = () => {
         } catch (e) {}
     }
 
-    if (!relatedDlsEnabled || !window.location.hash.endsWith("DM") && !window.location.hash.endsWith("DS")) {
+    if (!relatedDlsEnabled || (!window.location.hash.endsWith("DM") && !window.location.hash.endsWith("DS"))) {
         return null
     }
     const chevronClass = "ml-1 h-5 w-5 font-bold"
@@ -179,4 +179,4 @@ const DataloadDropdown = () => {
         </DropdownMenu>
     )
 }
-export default DataloadDropdown
+export default PricefxAppOnly(DataloadDropdown)

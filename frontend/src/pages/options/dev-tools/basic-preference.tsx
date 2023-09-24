@@ -1,22 +1,23 @@
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import React from "react"
 import { clsx } from "clsx"
-import example from "data-base64:/assets/related-dls.png"
+import { ChevronsUpDown } from "lucide-react"
 
-import { Label } from "@/components/ui/label"
+import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Switch } from "@/components/ui/switch"
-import { StorageKey } from "@/storage/keys"
-import navBarExample from "data-base64:/assets/dev-tools-nav-bar-example.png";
-import {Collapsible, CollapsibleContent, CollapsibleTrigger} from "@/components/ui/collapsible";
-import {Button} from "@/components/ui/button";
-import {ChevronsUpDown} from "lucide-react";
-import commandMenuExample from "data-base64:*";
 
-const RelatedDataloads = ({ syncStorage }) => {
+const BasicPreference = ({ data: { exampleImage, title, description, preferenceKey }, syncStorage, children }) => {
     const [prefEnabled, setPrefEnabled] = useStorage({
-        key: StorageKey.PrefRelatedDLEnabled,
+        key: preferenceKey,
         instance: syncStorage
     })
+
+    const descriptionRows = description.split("\n").map((row, i) => (
+        <p key={title + i} className="text-sm text-muted-foreground">
+            {row}
+        </p>
+    ))
 
     return (
         <div className="flex justify-center">
@@ -27,17 +28,16 @@ const RelatedDataloads = ({ syncStorage }) => {
                 )}
                 onClick={() => setPrefEnabled((x) => !x)}>
                 <div className={"mt-2 grid grid-cols-2 gap-2 space-x-4"}>
-                    <div className="w-96 space-y-1 ">
-                        <p className="text-base font-semibold leading-none">Related Dataloads</p>
-                        <p className="text-sm text-muted-foreground">
-                            Show links to related dataloads on a DS/DM page.
-                        </p>
+                    <div className="w-96 space-y-2 ">
+                        <p className="text-base font-semibold leading-none">{title}</p>
+                        {descriptionRows}
                     </div>
 
                     <div className={"flex justify-end"}>
                         <Switch checked={prefEnabled} onCheckedChange={setPrefEnabled} />
                     </div>
                 </div>
+                {children}
                 <Collapsible>
                     <CollapsibleTrigger onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-between">
@@ -49,7 +49,7 @@ const RelatedDataloads = ({ syncStorage }) => {
                         </div>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
-                    <img className={"mt-2"} src={example} alt={"gitgrep example"} />
+                        <img className={"mt-2"} src={exampleImage} alt={"example"} />
                     </CollapsibleContent>
                 </Collapsible>
             </div>
@@ -57,4 +57,4 @@ const RelatedDataloads = ({ syncStorage }) => {
     )
 }
 
-export default RelatedDataloads
+export default BasicPreference

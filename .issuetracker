@@ -1,0 +1,7 @@
+# Integration with Issue Tracker
+#
+# (note that '\' need to be escaped).
+
+[issuetracker "Issue Tracker Rule"]
+  regex = "(PFCHROEX-\\d+)"
+  url = "https://pricefx.atlassian.net/browse/$1"

@@ -1,16 +1,62 @@
 import { Storage } from "@plasmohq/storage"
+import React from "react"
+import navBarImage from "data-base64:/assets/dev-tools-nav-bar-example.png"
+import prettyLogsImage from "data-base64:/assets/pretty-logs.png"
+import relatedDlsImage from "data-base64:/assets/related-dls.png"
+import { AlertTriangle } from "lucide-react"
 
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import Code from "@/features/Code"
 import useTheme from "@/features/use-theme"
 import { Container } from "@/pages/options"
+import BasicPreference from "@/pages/options/dev-tools/basic-preference"
 import CommandMenu from "@/pages/options/dev-tools/command-menu"
 import Gitgrep from "@/pages/options/dev-tools/gitgrep"
-import NavBar from "@/pages/options/dev-tools/nav-bar"
-import RelatedDataloads from "@/pages/options/dev-tools/related-dataloads";
-import PrettyJsonLogs from "@/pages/options/dev-tools/pretty-json-logs";
+import { StorageKey } from "@/storage/keys"
+import type { PreferenceData } from "@/types/types"
+
+const PREFS: PreferenceData[] = [
+    {
+        title: "Nav Bar",
+        description: "Say goodbye to nested menus and hello to a quick new way of navigating Pricefx.",
+        exampleImage: navBarImage,
+        preferenceKey: StorageKey.PrefNavBarEnabled
+    },
+    {
+        title: "Related Dataloads",
+        description: "Show links to related dataloads on a DS/DM page.",
+        exampleImage: relatedDlsImage,
+        preferenceKey: StorageKey.PrefRelatedDLEnabled
+    },
+    {
+        title: "Pretty JSON Logs",
+        description:
+            "Format JSON logs in a more readable way, with Colour!\nLogs the json to the console for easier navigation of large json objects, eg: contracts/quotes",
+        exampleImage: prettyLogsImage,
+        preferenceKey: StorageKey.PrefPrettyJsonLogsEnabled,
+        children: (
+            <Alert variant={"warning"} className="mt-2">
+                <AlertTriangle className="h-5 w-5" />
+                <div>
+                    <AlertDescription>
+                        <p>
+                            In order for the json formatting to be applied you must encode your variable/s with
+                            api.jsonEncode()
+                        </p>
+                        <p>
+                            <Code>api.logInfo("#####", api.jsonEncode(["SomeLabel": myVariable], false))</Code>
+                        </p>
+                    </AlertDescription>
+                </div>
+            </Alert>
+        )
+    }
+]
 
 const syncStorage = new Storage({
     area: "sync"
 })
+
 const DevTools = () => {
     const [theme] = useTheme()
 
@@ -24,9 +70,11 @@ const DevTools = () => {
                         </p>
                         <Gitgrep theme={theme} syncStorage={syncStorage} />
                         <CommandMenu theme={theme} syncStorage={syncStorage} />
-                        <NavBar syncStorage={syncStorage} />
-                        <RelatedDataloads syncStorage={syncStorage} />
-                        <PrettyJsonLogs syncStorage={syncStorage} />
+                        {PREFS.map((data, i) => (
+                            <BasicPreference key={data.title + i} data={data} syncStorage={syncStorage}>
+                                {data.children}
+                            </BasicPreference>
+                        ))}
                     </div>
                 </div>
             </Container>

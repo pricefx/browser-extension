@@ -16,6 +16,7 @@ import {
     CommandList,
     CommandSeparator
 } from "@/components/ui/command"
+import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
 import { invertBoolean } from "@/lib/utils"
 import { StorageKey } from "@/storage/keys"
 
@@ -723,4 +724,4 @@ const CommandLauncherItem = ({ openCommandNewWindow, handleCommand, item, value,
         </CommandItem>
     )
 }
-export default ContentCommandMenu
+export default PricefxAppOnly(ContentCommandMenu)
