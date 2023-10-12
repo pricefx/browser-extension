@@ -1,26 +1,21 @@
-import {useStorage} from "@plasmohq/storage/dist/hook"
+import { Storage } from "@plasmohq/storage"
+import { useStorage } from "@plasmohq/storage/dist/hook"
 import React from "react"
-import {clsx} from "clsx"
-import {ChevronsUpDown, Settings, Wrench} from "lucide-react"
+import { clsx } from "clsx"
+import { ChevronsUpDown, Settings } from "lucide-react"
 
-import {Button} from "@/components/ui/button"
-import {Collapsible, CollapsibleContent, CollapsibleTrigger} from "@/components/ui/collapsible"
-import {Switch} from "@/components/ui/switch"
-import type {PreferenceData} from "@/types/types";
-import {Storage} from "@plasmohq/storage"
+import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { Switch } from "@/components/ui/switch"
+import type { PreferenceData } from "@/types/types"
 
 type BasicPreferenceProps = {
     data: PreferenceData
     syncStorage: Storage
-    setConfigPage: React.Dispatch<React.SetStateAction<string>>
     children: React.JSX.Element
+    handleNav: (s: string) => void
 }
-const BasicPreference = ({
-    data,
-    syncStorage,
-    setConfigPage,
-    children
-} : BasicPreferenceProps) => {
+const BasicPreference = ({ data, syncStorage, handleNav, children }: BasicPreferenceProps) => {
     const { exampleImage, title, description, preferenceKey, configurePage } = data
     const [prefEnabled, setPrefEnabled] = useStorage({
         key: preferenceKey,
@@ -35,7 +30,7 @@ const BasicPreference = ({
 
     const handleConfigPageClick = (e) => {
         e.stopPropagation()
-        setConfigPage(configurePage)
+        handleNav(configurePage)
     }
 
     return (
@@ -54,10 +49,12 @@ const BasicPreference = ({
 
                     <div className={"flex justify-end"}>
                         {configurePage && (
-                            <Button variant="ghost" className="-mt-2 mr-1" onClick={handleConfigPageClick}>
-                                <Settings className="icon-md" />
-                                <span className="sr-only">Configure navbar</span>
-                            </Button>
+                            <a href={configurePage}>
+                                <Button variant="ghost" className="-mt-2 mr-1" onClick={handleConfigPageClick}>
+                                    <Settings className="icon-md" />
+                                    <span className="sr-only">Configure navbar</span>
+                                </Button>
+                            </a>
                         )}
                         <Switch checked={prefEnabled} onCheckedChange={setPrefEnabled} />
                     </div>

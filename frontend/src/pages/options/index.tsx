@@ -9,27 +9,24 @@ import Logins from "@/pages/options/logins/index"
 import Preferences from "@/pages/options/preferences"
 
 import "@/style.css"
-import { useEffect, useState } from "react"
-import { DatabaseBackup, LogIn, Settings2, Zap } from "lucide-react"
+import React, { useEffect, useState } from "react"
+import { DatabaseBackup, LogIn, Router, Settings2, Zap } from "lucide-react"
 
+import { Page } from "@/lib/utils"
 import Backup from "@/pages/options/backup/index"
+import NavbarConfig from "@/pages/options/dev-tools/navbar-config"
 
-enum Page {
-    LOGINS = "#logins",
-    PREFERENCES = "#preferences",
-    DEV_TOOLS = "#dev-tools",
-    BACKUP = "#backup"
-}
-
-//
 const defaultNavigation = Page.LOGINS
 
 const navigation = [
-    { name: "Logins", href: Page.LOGINS, icon: LogIn, current: true },
-    { name: "Preferences", href: Page.PREFERENCES, icon: Settings2, current: false },
-    { name: "Dev Tools", href: Page.DEV_TOOLS, icon: Zap, current: false },
-    { name: "Backup / Restore", href: Page.BACKUP, icon: DatabaseBackup, current: false }
+    { name: "Logins", href: Page.LOGINS, icon: LogIn, current: true, show: true },
+    { name: "Preferences", href: Page.PREFERENCES, icon: Settings2, current: false, show: true },
+    { name: "Dev Tools", href: Page.DEV_TOOLS, icon: Zap, current: false, show: true },
+    { name: "NavBar Config", href: Page.DEV_TOOLS_NAVBAR, icon: Zap, current: false, show: false },
+    { name: "Backup / Restore", href: Page.BACKUP, icon: DatabaseBackup, current: false, show: true }
 ]
+
+const subNavs = [{ parent: Page.DEV_TOOLS, href: Page.DEV_TOOLS_NAVBAR }]
 
 const sessionStorage = new Storage({
     area: "session"
@@ -58,7 +55,7 @@ const OptionsIndex = () => {
     const manifest = chrome.runtime.getManifest()
     const { toast } = useToast()
 
-    const router = (page) => {
+    const Router = ({ page }) => {
         switch (page) {
             case Page.LOGINS:
                 return (
@@ -72,7 +69,9 @@ const OptionsIndex = () => {
             case Page.PREFERENCES:
                 return <Preferences />
             case Page.DEV_TOOLS:
-                return <DevTools />
+                return <DevTools handleNav={handleNav} />
+            case Page.DEV_TOOLS_NAVBAR:
+                return <NavbarConfig handleNav={handleNav} />
             case Page.BACKUP:
                 return (
                     <Backup
@@ -91,15 +90,28 @@ const OptionsIndex = () => {
     }, [])
 
     useEffect(() => {
-        let current = nav.find((item) => item.current)
-        setPage(current.href)
-        document.title = `${manifest.name} - ${current.name}`
+        let currents = nav.filter((item) => item.current)
+        if (currents.length === 1) {
+            setPage(currents[0].href)
+            document.title = `${manifest.name} - ${currents[0].name}`
+        } else {
+            let sub = currents.find((item) => !item.show)
+            setPage(sub.href)
+            document.title = `${manifest.name} - ${sub.name}`
+        }
     }, [nav])
 
     const handleNav = (href) => {
         setNav(
             nav.map((item) => {
-                item.current = item.href === href
+                let [page, subPage] = href.split("/")
+                item.current = subPage ? item.href.split("/")[0] === page : item.href === href
+                if (item.current) {
+                    console.log("item", item)
+                }
+                if (subPage) {
+                    setPage(item.href)
+                }
                 return item
             })
         )
@@ -108,8 +120,16 @@ const OptionsIndex = () => {
     return (
         <>
             <Toaster />
-            <OptionsSidebar navigation={nav} raiseNav={handleNav} version={manifest.version} page={page} />
-            <div className={"mt-16 space-y-8"}>{router(page)}</div>
+            <OptionsSidebar
+                // navigation={nav}
+                navigation={nav.filter((n) => n.show)}
+                raiseNav={handleNav}
+                version={manifest.version}
+                page={page}
+            />
+            <div className={"mt-16 space-y-8"}>
+                <Router page={page} />
+            </div>
         </>
     )
 }
