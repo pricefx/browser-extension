@@ -19,12 +19,12 @@ const ThemeToggle_old = (props) => {
             {isDarkTheme ? (
                 <>
                     {/*Light Theme*/}
-                    <Sun className="h-5 w-5" />
+                    <Sun className="icon-md" />
                 </>
             ) : (
                 <>
                     {/*Dark Theme*/}
-                    <Moon className="h-5 w-5" />
+                    <Moon className="icon-md" />
                 </>
             )}
         </Button>

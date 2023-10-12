@@ -108,7 +108,7 @@ const LoginDropdown = () => {
                             "leading-tight grayscale gap-1",
                             isReact ? "h-8 text-sm mx-1 " : "h-10 text-base mx-2"
                         )}>
-                        <Lock className={"h-5 w-5"} />
+                        <Lock className={"icon-md"} />
                         Unlock Vault
                     </Button>
                 ) : (
@@ -119,7 +119,7 @@ const LoginDropdown = () => {
                             isReact ? "h-8 text-sm mx-1 " : "h-10 text-base mx-2"
                         )}>
                         Vault Logins
-                        <ChevronDown className="ml-1 h-5 w-5 font-bold" />
+                        <ChevronDown className="icon-md ml-1 font-bold" />
                     </Button>
                 )}
             </DropdownMenuTrigger>

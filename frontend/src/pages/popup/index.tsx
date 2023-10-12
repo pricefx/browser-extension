@@ -163,7 +163,7 @@ const IndexPopup = () => {
                 {isLoginPage && (
                     <>
                         <ThemeToggle className={"fixed right-0 top-0 mr-1 mt-1 p-1"} />
-                        <Ship className="mr-2 h-4 w-4 " />
+                        <Ship className="icon-sm mr-2 " />
                         <a className={"font-bold"} target={"_blank"} href={RELEASE_NOTES_URL}>
                             What's new in this release?
                         </a>
@@ -178,7 +178,7 @@ const IndexPopup = () => {
                                         className={"fixed left-0 top-0 ml-1 mt-1 px-3"}
                                         variant={"ghost"}
                                         onClick={handleLock}>
-                                        <Lock className="h-5 w-5" />
+                                        <Lock className="icon-md" />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -193,7 +193,7 @@ const IndexPopup = () => {
                                         className={"fixed right-0 top-0 mr-1 mt-1 h-10 px-3"}
                                         variant={"ghost"}
                                         onClick={openOptionsTab}>
-                                        <Settings className="h-5 w-5" />
+                                        <Settings className="icon-md" />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -210,7 +210,7 @@ const IndexPopup = () => {
                         />
                         {gitgrepEnabled && (
                             <Button variant={"ghost"} className={"-ml-11 px-3"} onClick={handleGitgrepSearch}>
-                                <Gitlab className={"h-5 w-5 text-orange-600"} />
+                                <Gitlab className={"icon-md text-orange-600"} />
                             </Button>
                         )}
                     </>
@@ -218,7 +218,7 @@ const IndexPopup = () => {
                 {isForgotPasswordPage && (
                     <>
                         <Button className={"fixed left-0 top-0 ml-1 mt-1 px-3"} variant={"ghost"} onClick={handleLock}>
-                            <ChevronLeft className="h-5 w-5" />
+                            <ChevronLeft className="icon-md" />
                         </Button>
                     </>
                 )}

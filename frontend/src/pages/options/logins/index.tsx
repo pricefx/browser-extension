@@ -67,7 +67,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                 toast({
                     description: (
                         <div className={"flex gap-2"}>
-                            <CheckCircle className={"h-5 w-5 !text-green-500"} />
+                            <CheckCircle className={"icon-md !text-green-500"} />
                             Vault Updated
                         </div>
                     )
@@ -173,7 +173,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
             description: (
                 <div className={"flex flex-row justify-between gap-2"}>
                     <div className="flex items-center gap-2">
-                        <CheckCircle className={"h-5 w-5 !text-green-500"} />
+                        <CheckCircle className={"icon-md !text-green-500"} />
                         Password Updated in Partition & Saved to Vault
                     </div>
                 </div>
@@ -208,7 +208,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                 <>
                     <div className={"flex flex-row justify-between gap-2"}>
                         <div className="flex items-center gap-2">
-                            <CheckCircle className={"h-5 w-5 !text-green-500"} />
+                            <CheckCircle className={"icon-md !text-green-500"} />
                             Created & Copied to Clipboard
                         </div>
                         <ClipboardCopy

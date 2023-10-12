@@ -65,19 +65,19 @@ const ThemeToggle = (props) => {
                 <DropdownMenuItem
                     onClick={() => setTheme(Theme.Light)}
                     className={themePreference === Theme.Light ? menuItemStyle[themePreference] : ""}>
-                    <Sun className="mr-2 h-4 w-4" />
+                    <Sun className="icon-sm mr-2" />
                     <span>Light</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     onClick={() => setTheme(Theme.Dark)}
                     className={themePreference === Theme.Dark ? menuItemStyle[themePreference] : ""}>
-                    <Moon className="mr-2 h-4 w-4" />
+                    <Moon className="icon-sm mr-2" />
                     <span>Dark</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     onClick={() => setTheme(Theme.System)}
                     className={themePreference === Theme.System ? menuItemStyle[themePreference] : ""}>
-                    <Laptop className="mr-2 h-4 w-4" />
+                    <Laptop className="icon-sm mr-2" />
                     <span>System</span>
                 </DropdownMenuItem>
             </DropdownMenuContent>
