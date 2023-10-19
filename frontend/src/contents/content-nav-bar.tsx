@@ -2,13 +2,13 @@ import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import { useEffect, useState } from "react"
 import cssText from "data-text:@/style.css"
-import { Settings } from "lucide-react"
 import type { PlasmoCSConfig } from "plasmo"
 
-import NavBar from "@/features/NavBar"
 import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
+import NavBar from "@/features/NavBar"
+import { navItemsDefault } from "@/lib/data"
+import { decompressNavbarFromArray } from "@/lib/storage"
 import { StorageKey } from "@/storage/keys"
-import {navItemsDefault} from "@/lib/data";
 
 // export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
 //     return document.getElementById("pfxui-login__submit-button")
@@ -56,7 +56,6 @@ interface CommandData {
 //     }, 500)
 // }, 500)
 
-
 export const getStyle = () => {
     const style = document.createElement("style")
     style.textContent = cssText
@@ -74,9 +73,13 @@ const NavBarContent = () => {
         key: StorageKey.PrefNavBarEnabled,
         instance: syncStorage
     })
+    const [storedCompressedNavItems] = useStorage({
+        key: StorageKey.NavBarConfig,
+        instance: syncStorage
+    })
 
     useEffect(() => {
-        let interval: NodeJS.Timeout
+        let interval: NodeJS.Timer
         if (navBarEnabled) {
             interval = setInterval(() => {
                 const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition)
@@ -96,28 +99,43 @@ const NavBarContent = () => {
     }, [navBarEnabled])
 
     useEffect(() => {
-        if (partition) {
-            let newNavItems = navItemsDefault.map((navItem) => {
+        if (partition && storedCompressedNavItems?.length > 0) {
+            void init()
+        }
+    }, [partition, storedCompressedNavItems])
+
+    useEffect(() => {
+        let intervalId: NodeJS.Timer
+        if (navBarEnabled) {
+            intervalId = setInterval(() => {
+                let breadcrumbs = document.getElementsByClassName("ucAppHeader__title")
+                if (breadcrumbs && breadcrumbs.length > 0) {
+                    breadcrumbs[0].remove()
+                    clearInterval(intervalId)
+                }
+            }, 1000)
+        }
+
+        return () => clearInterval(intervalId)
+    }, [navBarEnabled])
+
+    const init = async () => {
+        let newNavItems = []
+        if (storedCompressedNavItems?.length > 0) {
+            newNavItems = decompressNavbarFromArray(storedCompressedNavItems)
+        } else {
+            newNavItems = navItemsDefault
+        }
+
+        setNavItems(
+            newNavItems.map((navItem) => {
                 if (navItem.href.includes("{{partition}}")) {
                     navItem.href = navItem.href.replace("{{partition}}", partition)
                 }
                 return navItem
             })
-            setNavItems(newNavItems)
-        }
-    }, [partition])
-
-    useEffect(() => {
-        let intervalId = setInterval(() => {
-            let breadcrumbs = document.getElementsByClassName("ucAppHeader__title")
-            if (breadcrumbs && breadcrumbs.length > 0) {
-                breadcrumbs[0].remove()
-                clearInterval(intervalId)
-            }
-        }, 1000)
-
-        return () => clearInterval(intervalId)
-    }, [])
+        )
+    }
 
     if (!navBarEnabled || !partition) {
         return <></>

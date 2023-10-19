@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import * as yaml from "js-yaml"
 import { CheckCircle, ClipboardCopy } from "lucide-react"
 
+import { toast, useToast } from "@/components/ui/use-toast"
 import ConfirmDialogControlled from "@/features/ConfirmDialog"
 import PasswordUpdateDialog from "@/features/PasswordUpdateDialog"
 import PasteUserDialog from "@/features/PasteUserDialog"
@@ -22,14 +23,13 @@ import type { Login, LoginData } from "@/types/types"
 
 type Props = {
     sessionStorage: Storage
-    toast: any
     navigateToBackup: () => void
     syncStorage: Storage
 }
 
 const secureStorage = new SecureStorage()
 
-const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props) => {
+const Logins = ({ sessionStorage, navigateToBackup, syncStorage }: Props) => {
     const [storageData, setStorageData] = useState<LoginData[]>([])
     const [isStorageLoaded, setIsStorageLoaded] = useState(false)
     const [data, setData] = useState<LoginData[]>([])
@@ -43,6 +43,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
     const [createUserDialogOpen, setCreateUserDialogOpen] = useState(false)
     const [passwordUpdateDialogOpen, setPasswordUpdateDialogOpen] = useState(false)
     const [selectedRowData, setSelectedRowData] = useState<LoginData>({} as LoginData)
+    const { toast } = useToast()
 
     const [globalLoginPath, setGlobalLoginPath] = useStorage(
         {

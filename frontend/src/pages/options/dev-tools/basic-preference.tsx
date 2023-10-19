@@ -50,7 +50,7 @@ const BasicPreference = ({ data, syncStorage, handleNav, children }: BasicPrefer
                     <div className={"flex justify-end"}>
                         {configurePage && (
                             <a href={configurePage}>
-                                <Button variant="ghost" className="-mt-2 mr-1" onClick={handleConfigPageClick}>
+                                <Button variant="ghost" className="-mt-2 mr-2" onClick={handleConfigPageClick}>
                                     <Settings className="icon-md" />
                                     <span className="sr-only">Configure navbar</span>
                                 </Button>
