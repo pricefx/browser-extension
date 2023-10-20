@@ -44,6 +44,7 @@ const EnvStyle = () => {
         key: StorageKey.PrefPartitionLabelPosition,
         instance: syncStorage
     })
+    const isLoginPage = window.location.hash.startsWith("#/login")
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -186,6 +187,7 @@ const EnvStyle = () => {
     }
 
     if (
+        isLoginPage ||
         colour === undefined ||
         labelPosition === PartitionLabelPosition.HIDDEN ||
         labelPosition === undefined ||
