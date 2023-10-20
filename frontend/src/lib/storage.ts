@@ -5,6 +5,8 @@ import type { Login, NavItem } from "@/types/types"
 
 const storageMax = chrome.storage.sync.QUOTA_BYTES || 102400
 const chunkSize = (chrome.storage.sync.QUOTA_BYTES_PER_ITEM || 8192) - 100
+
+// NEVER modify this array, only append to it. Order is CRITICAL to the compression/decompression of the data
 const loginKeySet = [
     "url",
     "partition",
@@ -16,7 +18,10 @@ const loginKeySet = [
     "isFavourite",
     "isArchived"
 ]
-const navbarKeySet = ["id", "label", "href", "tooltip", "icon"]
+
+// NEVER modify this array, only append to it. Order is CRITICAL to the compression/decompression of the data
+const navbarKeySet = ["id", "label", "href", "enabled", "tooltip", "icon"]
+
 const HTTPS = "https://"
 
 // "compresses" the data by removing the HTTPS prefix from the url

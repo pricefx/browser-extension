@@ -66,7 +66,10 @@ const NavBar = ({ navItems, highlightSpacers, testUrl = "" }: NavBarProps) => {
                         </Tooltip>
                     </TooltipProvider>
                 ) : (
-                    <div key={"navbar-spacer-" + i} className={cn("w-2", { "bg-red-500": highlightSpacers })} />
+                    <div
+                        key={"navbar-spacer-" + i}
+                        className={cn("w-2 min-w-[8px]", { "bg-red-500": highlightSpacers })}
+                    />
                 )
             )}
         </>

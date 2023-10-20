@@ -4,6 +4,7 @@ export const navItemsDefault = [
         id: 1,
         label: "DB",
         href: "#/dashboards",
+        enabled: true,
         tooltip: "Dashboards",
         icon: ""
     },
@@ -11,6 +12,7 @@ export const navItemsDefault = [
         id: 2,
         label: "__S__",
         href: "",
+        enabled: true,
         tooltip: "",
         icon: ""
     },
@@ -18,6 +20,7 @@ export const navItemsDefault = [
         id: 3,
         label: "DS",
         href: "#/pa/data-manager/datasources",
+        enabled: true,
         tooltip: "Data Sources",
         icon: ""
     },
@@ -25,6 +28,7 @@ export const navItemsDefault = [
         id: 4,
         label: "DM",
         href: "#/pa/data-manager/datamarts",
+        enabled: true,
         tooltip: "Datamarts",
         icon: ""
     },
@@ -32,6 +36,7 @@ export const navItemsDefault = [
         id: 5,
         label: "DL",
         href: "#/pa/data-manager/dataloads",
+        enabled: true,
         tooltip: "Dataloads",
         icon: ""
     },
@@ -39,6 +44,7 @@ export const navItemsDefault = [
         id: 6,
         label: "__S__",
         href: "",
+        enabled: true,
         tooltip: "",
         icon: ""
     },
@@ -46,6 +52,7 @@ export const navItemsDefault = [
         id: 7,
         label: "PL",
         href: "#/pb/pricelists",
+        enabled: true,
         tooltip: "Pricelists",
         icon: ""
     },
@@ -53,6 +60,7 @@ export const navItemsDefault = [
         id: 8,
         label: "PG",
         href: "#/pb/lpgs",
+        enabled: true,
         tooltip: "Live Price Grids",
         icon: ""
     },
@@ -60,6 +68,7 @@ export const navItemsDefault = [
         id: 9,
         label: "__S__",
         href: "",
+        enabled: true,
         tooltip: "",
         icon: ""
     },
@@ -67,6 +76,7 @@ export const navItemsDefault = [
         id: 10,
         label: "Q",
         href: "#/qc/quotes",
+        enabled: true,
         tooltip: "Quotes",
         icon: ""
     },
@@ -74,6 +84,7 @@ export const navItemsDefault = [
         id: 11,
         label: "CT",
         href: "#/pm/contracts",
+        enabled: true,
         tooltip: "Contracts",
         icon: ""
     },
@@ -81,6 +92,7 @@ export const navItemsDefault = [
         id: 12,
         label: "RA",
         href: "#/rm/rebate-agreements",
+        enabled: true,
         tooltip: "Rebate Agreements",
         icon: ""
     },
@@ -88,6 +100,7 @@ export const navItemsDefault = [
         id: 13,
         label: "__S__",
         href: "",
+        enabled: true,
         tooltip: "",
         icon: ""
     },
@@ -95,6 +108,7 @@ export const navItemsDefault = [
         id: 14,
         label: "P",
         href: "#/md/products",
+        enabled: true,
         tooltip: "Product Master",
         icon: ""
     },
@@ -102,6 +116,7 @@ export const navItemsDefault = [
         id: 15,
         label: "PX",
         href: "#/md/product-extensions",
+        enabled: true,
         tooltip: "Product Extensions",
         icon: ""
     },
@@ -109,6 +124,7 @@ export const navItemsDefault = [
         id: 16,
         label: "PX",
         href: "#/administration/configuration/md/product-master-extension",
+        enabled: true,
         tooltip: "PX Configuration",
         icon: "Settings"
     },
@@ -116,6 +132,7 @@ export const navItemsDefault = [
         id: 17,
         label: "__S__",
         href: "",
+        enabled: true,
         tooltip: "",
         icon: ""
     },
@@ -123,6 +140,7 @@ export const navItemsDefault = [
         id: 18,
         label: "C",
         href: "#/md/customers",
+        enabled: true,
         tooltip: "Customer Master",
         icon: ""
     },
@@ -130,6 +148,7 @@ export const navItemsDefault = [
         id: 19,
         label: "CX",
         href: "#/md/customer-extensions",
+        enabled: true,
         tooltip: "Customer Extensions",
         icon: ""
     },
@@ -137,6 +156,7 @@ export const navItemsDefault = [
         id: 20,
         label: "CX",
         href: "#/administration/configuration/md/customer-master-extension",
+        enabled: true,
         tooltip: "CX Configuration",
         icon: "Settings"
     },
@@ -144,6 +164,7 @@ export const navItemsDefault = [
         id: 21,
         label: "__S__",
         href: "",
+        enabled: true,
         tooltip: "",
         icon: ""
     },
@@ -151,6 +172,7 @@ export const navItemsDefault = [
         id: 22,
         label: "PP",
         href: "#/parameters",
+        enabled: true,
         tooltip: "Company Parameters",
         icon: ""
     },
@@ -158,6 +180,7 @@ export const navItemsDefault = [
         id: 23,
         label: "CF",
         href: "#/administration/configuration/system-configuration/calculation-flow",
+        enabled: true,
         tooltip: "Calculation Flow",
         icon: ""
     },
@@ -165,6 +188,7 @@ export const navItemsDefault = [
         id: 24,
         label: "CFS",
         href: "#/administration/configuration/cfs/calculated-field-sets",
+        enabled: true,
         tooltip: "Calculated Field Sets",
         icon: ""
     },
@@ -172,6 +196,7 @@ export const navItemsDefault = [
         id: 25,
         label: "U",
         href: "#/administration/useradmin",
+        enabled: true,
         tooltip: "User Admin",
         icon: ""
     },
@@ -179,6 +204,7 @@ export const navItemsDefault = [
         id: 26,
         label: "__S__",
         href: "",
+        enabled: true,
         tooltip: "",
         icon: ""
     },
@@ -186,6 +212,7 @@ export const navItemsDefault = [
         id: 27,
         label: "GS",
         href: "#/administration/configuration/system-configuration/general-settings",
+        enabled: true,
         tooltip: "General Settings",
         icon: ""
     },
@@ -193,6 +220,7 @@ export const navItemsDefault = [
         id: 28,
         label: "Logic",
         href: "#/administration/logics/calculationlogics/genericlogic",
+        enabled: true,
         tooltip: "Logics",
         icon: ""
     },
@@ -200,6 +228,7 @@ export const navItemsDefault = [
         id: 29,
         label: "__S__",
         href: "",
+        enabled: true,
         tooltip: "",
         icon: ""
     },
@@ -207,6 +236,7 @@ export const navItemsDefault = [
         id: 30,
         label: "Jobs",
         href: "#/administration/logs/jobs",
+        enabled: true,
         tooltip: "Jobs",
         icon: ""
     },
@@ -214,6 +244,7 @@ export const navItemsDefault = [
         id: 31,
         label: "Logs",
         href: "/pricefx/{{partition}}/servelog",
+        enabled: true,
         tooltip: "Logs",
         icon: ""
     }

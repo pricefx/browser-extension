@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 import * as yaml from "js-yaml"
 import { CheckCircle, ClipboardCopy } from "lucide-react"
 
-import { toast, useToast } from "@/components/ui/use-toast"
+import { useToast } from "@/components/ui/use-toast"
 import ConfirmDialogControlled from "@/features/ConfirmDialog"
 import PasswordUpdateDialog from "@/features/PasswordUpdateDialog"
 import PasteUserDialog from "@/features/PasteUserDialog"
@@ -66,6 +66,7 @@ const Logins = ({ sessionStorage, navigateToBackup, syncStorage }: Props) => {
         if (password) {
             await encryptAndSave(password, secureStorage, data, () => {
                 toast({
+                    variant: "success",
                     description: (
                         <div className={"flex gap-2"}>
                             <CheckCircle className={"icon-md !text-green-500"} />

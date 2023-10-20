@@ -3,11 +3,31 @@ import React, { useEffect, useState } from "react"
 import { DndContext, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core"
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { ArrowLeft, CheckCircle, GripVertical, Info, Plus, RotateCcw, RotateCw, Trash } from "lucide-react"
+import {
+    ArrowLeft,
+    CheckCircle,
+    GripVertical,
+    Info,
+    Plus,
+    RotateCcw,
+    RotateCw,
+    Settings,
+    Trash,
+    Wrench
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue
+} from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { ToastAction } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
@@ -44,10 +64,12 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
     useEffect(() => {
         let items = deepClone(navItems)
         setNavItemsParsed(
-            items.map((item) => {
-                item.href = item.href.replace("{{partition}}", testPartition)
-                return item
-            })
+            items
+                .filter((navItem) => navItem.enabled)
+                .map((item) => {
+                    item.href = item.href.replace("{{partition}}", testPartition)
+                    return item
+                })
         )
     }, [testPartition, navItems])
 
@@ -115,10 +137,10 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
 
         return (
             <div
-                className={cn(
-                    "group flex items-center gap-2 rounded-md bg-background",
-                    !navItem.label ? "ring-2 ring-amber-400 dark:ring-amber-600" : ""
-                )}
+                className={cn("group flex items-center gap-2 rounded-md bg-background", {
+                    "bg-background/30": !navItem.enabled,
+                    "ring-2 ring-amber-400 dark:ring-amber-600": !navItem.label
+                })}
                 style={style}>
                 <Button
                     variant={"blank"}
@@ -131,36 +153,75 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                 <div className={"m-2 flex w-full items-center justify-start"}>
                     {navItem.label === SPACE ? (
                         <span
-                            className={
-                                "mx-0.5 flex h-7 w-full items-center justify-center gap-1 rounded-md bg-slate-500 bg-opacity-10 px-1 py-4 text-sm font-semibold"
-                            }>
+                            className={cn(
+                                "mx-0.5 flex h-7 w-full items-center justify-center gap-1 rounded-md bg-slate-500 bg-opacity-10 px-1 py-4 text-sm font-semibold",
+                                {
+                                    "opacity-30": !navItem.enabled
+                                }
+                            )}>
                             Spacer
                         </span>
                     ) : (
-                        <div className={"flex items-center gap-2"}>
-                            <Input
-                                className={"max-w-[5rem]"}
-                                value={data.label}
-                                placeholder="Label"
-                                onChange={(e) => handleItemChange(e.target.value, "label", navItem.id)}
-                                onBlur={() => raiseItemChange(data["label"], "label", navItem.id)}
-                            />
-                            <Input
-                                className={"min-w-[20rem]"}
-                                value={data.href}
-                                placeholder="Path"
-                                onChange={(e) => handleItemChange(e.target.value, "href", navItem.id)}
-                                onBlur={() => raiseItemChange(data["href"], "href", navItem.id)}
-                            />
-                            <Input
-                                value={data.tooltip}
-                                placeholder="Tooltip"
-                                onChange={(e) => handleItemChange(e.target.value, "tooltip", navItem.id)}
-                                onBlur={() => raiseItemChange(data["tooltip"], "tooltip", navItem.id)}
-                            />
+                        <div
+                            className={cn("grid", {
+                                "opacity-30": !navItem.enabled
+                            })}>
+                            <div className={"grid grid-cols-12 gap-x-2"}>
+                                <Input
+                                    value={data.label}
+                                    placeholder="Label"
+                                    onChange={(e) => handleItemChange(e.target.value, "label", navItem.id)}
+                                    onBlur={() => raiseItemChange(data["label"], "label", navItem.id)}
+                                />
+                                <Input
+                                    className={"col-span-4"}
+                                    value={data.href}
+                                    placeholder="Path"
+                                    onChange={(e) => handleItemChange(e.target.value, "href", navItem.id)}
+                                    onBlur={() => raiseItemChange(data["href"], "href", navItem.id)}
+                                />
+                                <Input
+                                    className={"col-span-2"}
+                                    value={data.tooltip}
+                                    placeholder="Tooltip"
+                                    onChange={(e) => handleItemChange(e.target.value, "tooltip", navItem.id)}
+                                    onBlur={() => raiseItemChange(data["tooltip"], "tooltip", navItem.id)}
+                                />
+                                <div className={"col-span-2"}>
+                                    <Select
+                                        onValueChange={(value) => raiseItemChange(value, "icon", navItem.id)}
+                                        defaultValue={data.icon || undefined}>
+                                        <SelectTrigger className="w-[220px]">
+                                            <SelectValue placeholder="Select icon" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectGroup>
+                                                <SelectItem value="Settings">
+                                                    <span className={"flex items-center gap-2"}>
+                                                        <Settings className={"icon-sm"} />
+                                                        Settings
+                                                    </span>
+                                                </SelectItem>
+                                                <SelectItem value="Wrench">
+                                                    <span className={"flex items-center gap-2"}>
+                                                        <Wrench className={"icon-sm"} />
+                                                        Wrench
+                                                    </span>
+                                                </SelectItem>
+                                                <SelectItem value={null}>Clear</SelectItem>
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
                         </div>
                     )}
-                    <div className="invisible ml-auto pl-2 group-hover:visible">
+                    <div className="invisible ml-auto flex items-center gap-2 pl-2 opacity-100 group-hover:visible">
+                        <Switch
+                            className={"data-[state=unchecked]:bg-slate-400 dark:data-[state=unchecked]:bg-slate-600"}
+                            checked={navItem.enabled}
+                            onCheckedChange={(value) => raiseItemChange(value, "enabled", navItem.id)}
+                        />
                         <Button className={"mx-1"} variant={"destructive"} onClick={() => raiseItemDelete(navItem.id)}>
                             <Trash className={"icon-sm"} />
                         </Button>
@@ -209,7 +270,7 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
             item.id++
             return item
         })
-        newNavItems.unshift({ id: 1, label, href: "", tooltip: "", icon: "" })
+        newNavItems.unshift({ id: 1, label, href: "", enabled: true, tooltip: "", icon: "" })
         setNavItems(newNavItems)
     }
 
@@ -222,7 +283,7 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
             </a>
             <Container>
                 <div className="flex justify-center">
-                    <div className={"w-full space-y-4"}>
+                    <div className={"h-full w-full space-y-4 "}>
                         <p className={"py-4 text-base font-semibold"}>Configure the Navbar.</p>
                         <div className="ml-auto flex items-end space-x-2">
                             <div className={""}>
@@ -291,9 +352,11 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                                 <Label htmlFor="highlight-spacers">Highlight Spacers</Label>
                             </div>
                         </div>
-                        <div className={"mx-auto flex w-full justify-center bg-[#004761]"} id={"nav-preview"}>
-                            <NavBar navItems={navItemsParsed} highlightSpacers={highlightSpacers} testUrl={testUrl} />
-                        </div>
+                    </div>
+                </div>
+                <div className="sticky top-0 z-50 mt-2">
+                    <div className={"mx-auto flex w-full justify-center bg-[#004761]"} id={"nav-preview"}>
+                        <NavBar navItems={navItemsParsed} highlightSpacers={highlightSpacers} testUrl={testUrl} />
                     </div>
                 </div>
                 <div className="mt-20 space-y-2">

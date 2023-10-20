@@ -99,7 +99,7 @@ const NavBarContent = () => {
     }, [navBarEnabled])
 
     useEffect(() => {
-        if (partition && storedCompressedNavItems?.length > 0) {
+        if (partition) {
             void init()
         }
     }, [partition, storedCompressedNavItems])
@@ -120,20 +120,18 @@ const NavBarContent = () => {
     }, [navBarEnabled])
 
     const init = async () => {
-        let newNavItems = []
-        if (storedCompressedNavItems?.length > 0) {
-            newNavItems = decompressNavbarFromArray(storedCompressedNavItems)
-        } else {
-            newNavItems = navItemsDefault
-        }
+        let newNavItems =
+            storedCompressedNavItems?.length > 0 ? decompressNavbarFromArray(storedCompressedNavItems) : navItemsDefault
 
         setNavItems(
-            newNavItems.map((navItem) => {
-                if (navItem.href.includes("{{partition}}")) {
-                    navItem.href = navItem.href.replace("{{partition}}", partition)
-                }
-                return navItem
-            })
+            newNavItems
+                .filter((navItem) => navItem.enabled)
+                .map((navItem) => {
+                    if (navItem.href.includes("{{partition}}")) {
+                        navItem.href = navItem.href.replace("{{partition}}", partition)
+                    }
+                    return navItem
+                })
         )
     }
 

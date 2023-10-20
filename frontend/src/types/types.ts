@@ -57,6 +57,7 @@ export type NavItem = {
     id: number
     label: string
     href: string
+    enabled: boolean
     tooltip: string
     icon: string
 }
