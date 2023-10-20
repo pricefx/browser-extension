@@ -130,7 +130,6 @@ const syncStorage = new Storage({
 })
 
 const NavBar = () => {
-    console.log("NAV BAR RENDER")
     const [partition, setPartition] = useState(undefined)
     const [navItems, setNavItems] = useState([])
     const [navBarEnabled] = useStorage({
