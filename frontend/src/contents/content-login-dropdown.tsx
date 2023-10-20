@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { clsx } from "clsx"
 import cssText from "data-text:@/style.css"
-import { ChevronDown, Lock } from "lucide-react"
+import { ChevronDown, Lock, Star } from "lucide-react"
 import type { PlasmoCSConfig, PlasmoGetInlineAnchor } from "plasmo"
 
 import { BackgroundMessage } from "@/background"
@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
-import { doLogin, getKey, isWhiteOrEmpty } from "@/lib/utils"
+import { cn, doLogin, getKey, isWhiteOrEmpty } from "@/lib/utils"
+import type { Login } from "@/types/types"
 
 export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
     return (
@@ -70,7 +71,9 @@ const LoginDropdown = () => {
             (response) => {
                 setVaultHasData(response?.vaultHasData)
                 if (response && response.data) {
-                    let logins = response.data.filter((login) => login.url.includes(window.location.hostname))
+                    let logins: Login[] = response.data
+                        .filter((login) => login.url.includes(window.location.hostname))
+                        .sort((a: Login, b: Login) => (a.isFavourite === b.isFavourite ? 0 : a.isFavourite ? -1 : 1))
                     setFilteredLogins(logins)
                     setIsVaultLocked(false)
                 } else if (response && response.error) {
@@ -100,7 +103,7 @@ const LoginDropdown = () => {
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild>
                 {isVaultLocked ? (
                     <Button
                         variant={"gradient"}
@@ -139,24 +142,29 @@ const LoginDropdown = () => {
                         </Button>
                     </form>
                 ) : (
-                    filteredLogins.map((l) => (
-                        <DropdownMenuItem
-                            key={getKey(l)}
-                            className={isReact ? "text-sm " : "text-base"}
-                            onClick={() => doLogin(l)}>
-                            <Badge
-                                variant={"outline"}
-                                className={clsx("mr-2 border-0 text-white", isReact ? "text-sm " : "text-base", {
-                                    "text-foreground": isWhiteOrEmpty(l.colour)
-                                })}
-                                style={{
-                                    backgroundColor: isWhiteOrEmpty(l.colour) ? undefined : l.colour
-                                }}>
-                                {l.partition}
-                            </Badge>
-                            <div className={"ml-auto"}>{l.username}</div>
-                        </DropdownMenuItem>
-                    ))
+                    <div className={"mini-scroll max-h-44 overflow-y-scroll"}>
+                        {[...filteredLogins, ...filteredLogins, ...filteredLogins].map((l) => (
+                            <DropdownMenuItem
+                                key={getKey(l)}
+                                className={isReact ? "text-sm " : "text-base"}
+                                onClick={() => doLogin(l)}>
+                                <Star
+                                    className={cn("icon-sm invisible mr-2 text-amber-500", { visible: l.isFavourite })}
+                                />
+                                <Badge
+                                    variant={"outline"}
+                                    className={clsx("mr-2 border-0 text-white", isReact ? "text-sm " : "text-base", {
+                                        "text-foreground": isWhiteOrEmpty(l.colour)
+                                    })}
+                                    style={{
+                                        backgroundColor: isWhiteOrEmpty(l.colour) ? undefined : l.colour
+                                    }}>
+                                    {l.partition}
+                                </Badge>
+                                <div className={"ml-auto mr-1"}>{l.username}</div>
+                            </DropdownMenuItem>
+                        ))}
+                    </div>
                 )}
             </DropdownMenuContent>
         </DropdownMenu>
