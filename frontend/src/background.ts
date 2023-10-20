@@ -30,7 +30,7 @@ const devPassword = process.env.PLASMO_PUBLIC_DEV_PASSWORD
 if (devPassword) {
     void sessionStorage.set(StorageKey.MasterPassword, devPassword)
 }
-chrome.management.getSelf(async ({ installType }) => {
+chrome.management?.getSelf(async ({ installType }) => {
     const isDev = installType == "developments"
     if (!isDev) {
         let pw = await sessionStorage.get(StorageKey.MasterPassword)

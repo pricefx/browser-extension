@@ -51,7 +51,7 @@ const OptionsSidebar = ({ navigation, raiseNav, version, page }) => {
 
     return (
         <div>
-            <div className="fixed inset-y-0 z-50 flex w-72 flex-col">
+            <div className="fixed inset-y-0 z-50 flex w-52 flex-col xl:w-72">
                 <div className="flex grow flex-col gap-y-8 overflow-y-auto bg-gray-300 px-6 dark:bg-gray-900">
                     <div className="flex h-20 shrink-0 items-end space-x-2">
                         <img className="h-10 w-auto" src={logo} alt="Pfx" />

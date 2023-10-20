@@ -34,10 +34,10 @@ const syncStorage = new Storage({
 
 export const Container = ({ children }) => {
     return (
-        <div className={"ml-72"}>
+        <div className={"ml-52 xl:ml-72"}>
             <div
                 className={
-                    "container mx-auto rounded-md bg-gradient-to-r from-gray-200 to-slate-100 py-8 dark:from-gray-800 dark:to-slate-900"
+                    "mx-auto rounded-md bg-gradient-to-r from-gray-200 to-slate-100 px-2 py-4 xl:container dark:from-gray-800 dark:to-slate-900 xl:py-8"
                 }>
                 {children}
             </div>
