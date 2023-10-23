@@ -1,13 +1,22 @@
+import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import React from "react"
 import { clsx } from "clsx"
-import { ChevronsUpDown } from "lucide-react"
+import { ChevronsUpDown, Settings } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Switch } from "@/components/ui/switch"
+import type { PreferenceData } from "@/types/types"
 
-const BasicPreference = ({ data: { exampleImage, title, description, preferenceKey }, syncStorage, children }) => {
+type BasicPreferenceProps = {
+    data: PreferenceData
+    syncStorage: Storage
+    children: React.JSX.Element
+    handleNav: (s: string) => void
+}
+const BasicPreference = ({ data, syncStorage, handleNav, children }: BasicPreferenceProps) => {
+    const { exampleImage, title, description, preferenceKey, configurePage } = data
     const [prefEnabled, setPrefEnabled] = useStorage({
         key: preferenceKey,
         instance: syncStorage
@@ -18,6 +27,11 @@ const BasicPreference = ({ data: { exampleImage, title, description, preferenceK
             {row}
         </p>
     ))
+
+    const handleConfigPageClick = (e) => {
+        e.stopPropagation()
+        handleNav(configurePage)
+    }
 
     return (
         <div className="flex justify-center">
@@ -34,6 +48,14 @@ const BasicPreference = ({ data: { exampleImage, title, description, preferenceK
                     </div>
 
                     <div className={"flex justify-end"}>
+                        {configurePage && (
+                            <a href={configurePage}>
+                                <Button variant="ghost" className="-mt-2 mr-2" onClick={handleConfigPageClick}>
+                                    <Settings className="icon-md" />
+                                    <span className="sr-only">Configure navbar</span>
+                                </Button>
+                            </a>
+                        )}
                         <Switch checked={prefEnabled} onCheckedChange={setPrefEnabled} />
                     </div>
                 </div>
@@ -43,7 +65,7 @@ const BasicPreference = ({ data: { exampleImage, title, description, preferenceK
                         <div className="flex items-center justify-between">
                             <Button variant="ghost" className="p-2">
                                 <div className="text-sm font-semibold">Example</div>
-                                <ChevronsUpDown className="ml-2 h-4 w-4" />
+                                <ChevronsUpDown className="icon-sm ml-2" />
                                 <span className="sr-only">Toggle</span>
                             </Button>
                         </div>

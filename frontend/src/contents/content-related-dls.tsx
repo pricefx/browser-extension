@@ -19,7 +19,7 @@ export const config: PlasmoCSConfig = {
 
 export const watchOverlayAnchor: PlasmoWatchOverlayAnchor = (updatePosition) => {
     const interval = setInterval(() => {
-        updatePosition()
+        void updatePosition()
     }, 420)
 
     return () => {
@@ -131,7 +131,7 @@ const DataloadDropdown = () => {
     if (!relatedDlsEnabled || (!window.location.hash.endsWith("DM") && !window.location.hash.endsWith("DS"))) {
         return null
     }
-    const chevronClass = "ml-1 h-5 w-5 font-bold"
+    const chevronClass = "ml-1 icon-md font-bold"
 
     return (
         <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -148,7 +148,7 @@ const DataloadDropdown = () => {
                     </Button>
                 </div>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className={"absolute left-12 z-[2147483647] mt-5"}>
+            <DropdownMenuContent className={"absolute left-12 z-[1000] mt-5"}>
                 {dataLoads.length > 0 ? (
                     dataLoads.map((dl) => (
                         <DropdownMenuItem>

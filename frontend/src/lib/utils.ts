@@ -231,3 +231,14 @@ export function passwordInsecure(password: string) {
         insecurePatterns.some((pattern) => password.toLowerCase().includes(pattern.toLowerCase()))
     )
 }
+export enum Page {
+    LOGINS = "#logins",
+    PREFERENCES = "#preferences",
+    DEV_TOOLS = "#dev-tools",
+    DEV_TOOLS_NAVBAR = "#dev-tools/navbar",
+    BACKUP = "#backup"
+}
+
+export const deepClone = (objList: any[]) => {
+    return objList.map((obj) => ({ ...obj }))
+}

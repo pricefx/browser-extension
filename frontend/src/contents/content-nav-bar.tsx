@@ -1,13 +1,13 @@
 import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import { useEffect, useState } from "react"
-import { clsx } from "clsx"
 import cssText from "data-text:@/style.css"
-import { Settings } from "lucide-react"
 import type { PlasmoCSConfig } from "plasmo"
 
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
+import NavBar from "@/features/NavBar"
+import { navItemsDefault } from "@/lib/data"
+import { decompressNavbarFromArray } from "@/lib/storage"
 import { StorageKey } from "@/storage/keys"
 
 // export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
@@ -56,69 +56,6 @@ interface CommandData {
 //     }, 500)
 // }, 500)
 
-const navItemsData = [
-    { label: "DB", href: "#/dashboards", tooltip: "Dashboards" },
-    { label: "", href: "" },
-    { label: "DS", href: "#/pa/data-manager/datasources", tooltip: "Data Sources" },
-    { label: "DM", href: "#/pa/data-manager/datamarts", tooltip: "Datamarts" },
-    { label: "DL", href: "#/pa/data-manager/dataloads", tooltip: "Dataloads" },
-    { label: "", href: "" },
-    { label: "PL", href: "#/pb/pricelists", tooltip: "Pricelists" },
-    { label: "PG", href: "#/pb/lpgs", tooltip: "Live Price Grids" },
-    { label: "", href: "" },
-    { label: "Q", href: "#/qc/quotes", tooltip: "Quotes" },
-    { label: "CT", href: "#/pm/contracts", tooltip: "Contracts" },
-    { label: "RA", href: "#/rm/rebate-agreements", tooltip: "Rebate Agreements" },
-    // { label: "RR", href: "#/rm/rebate-records" , tooltip: "},
-    { label: "", href: "" },
-    { label: "P", href: "#/md/products", tooltip: "Product Master" },
-    { label: "PX", href: "#/md/product-extensions", tooltip: "Product Extensions" },
-    {
-        label: "PX",
-        href: "#/administration/configuration/md/product-master-extension",
-        icon: <Settings className={"h-3 w-3"} />,
-        tooltip: "PX Configuration"
-    },
-    { label: "", href: "" },
-    { label: "C", href: "#/md/customers", tooltip: "Customer Master" },
-    { label: "CX", href: "#/md/customer-extensions", tooltip: "Customer Extensions" },
-    {
-        label: "CX",
-        href: "#/administration/configuration/md/customer-master-extension",
-        icon: <Settings className={"h-3 w-3"} />,
-        tooltip: "CX Configuration"
-    },
-    { label: "", href: "" },
-    { label: "PP", href: "#/parameters", tooltip: "Company Parameters" },
-    {
-        label: "CF",
-        href: "#/administration/configuration/system-configuration/calculation-flow",
-        tooltip: "Calculation Flow"
-    },
-    {
-        label: "CFS",
-        href: "#/administration/configuration/cfs/calculated-field-sets",
-        tooltip: "Calculated Field Sets"
-    },
-    { label: "U", href: "#/administration/useradmin", tooltip: "User Admin" },
-    { label: "", href: "" },
-    {
-        label: "GS",
-        href: "#/administration/configuration/system-configuration/general-settings",
-        tooltip: "General Settings"
-    }, //icon: cogIcon},
-    { label: "Logic", href: "#/administration/logics/calculationlogics/genericlogic", tooltip: "Logics" },
-    { label: "", href: "" },
-    { label: "Jobs", href: "#/administration/logs/jobs", tooltip: "Jobs" },
-    {
-        label: "Logs",
-        href: "/pricefx/{{partition}}/servelog",
-        target: "_blank",
-        tooltip: "Logs"
-    },
-    { label: "", href: "" }
-]
-
 export const getStyle = () => {
     const style = document.createElement("style")
     style.textContent = cssText
@@ -129,16 +66,20 @@ const syncStorage = new Storage({
     area: "sync"
 })
 
-const NavBar = () => {
+const NavBarContent = () => {
     const [partition, setPartition] = useState(undefined)
     const [navItems, setNavItems] = useState([])
     const [navBarEnabled] = useStorage({
         key: StorageKey.PrefNavBarEnabled,
         instance: syncStorage
     })
+    const [storedCompressedNavItems] = useStorage({
+        key: StorageKey.NavBarConfig,
+        instance: syncStorage
+    })
 
     useEffect(() => {
-        let interval: NodeJS.Timeout
+        let interval: NodeJS.Timer
         if (navBarEnabled) {
             interval = setInterval(() => {
                 const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition)
@@ -159,27 +100,40 @@ const NavBar = () => {
 
     useEffect(() => {
         if (partition) {
-            let newNavItems = navItemsData.map((navItem) => {
-                if (navItem.href.includes("{{partition}}")) {
-                    navItem.href = navItem.href.replace("{{partition}}", partition)
-                }
-                return navItem
-            })
-            setNavItems(newNavItems)
+            void init()
         }
-    }, [partition])
+    }, [partition, storedCompressedNavItems])
 
     useEffect(() => {
-        let intervalId = setInterval(() => {
-            let breadcrumbs = document.getElementsByClassName("ucAppHeader__title")
-            if (breadcrumbs && breadcrumbs.length > 0) {
-                breadcrumbs[0].remove()
-                clearInterval(intervalId)
-            }
-        }, 1000)
+        let intervalId: NodeJS.Timer
+        if (navBarEnabled) {
+            intervalId = setInterval(() => {
+                let breadcrumbs = document.getElementsByClassName("ucAppHeader__title")
+                if (breadcrumbs && breadcrumbs.length > 0) {
+                    breadcrumbs[0].remove()
+                    clearInterval(intervalId)
+                }
+            }, 1000)
+        }
 
         return () => clearInterval(intervalId)
-    }, [])
+    }, [navBarEnabled])
+
+    const init = async () => {
+        let newNavItems =
+            storedCompressedNavItems?.length > 0 ? decompressNavbarFromArray(storedCompressedNavItems) : navItemsDefault
+
+        setNavItems(
+            newNavItems
+                .filter((navItem) => navItem.enabled)
+                .map((navItem) => {
+                    if (navItem.href.includes("{{partition}}")) {
+                        navItem.href = navItem.href.replace("{{partition}}", partition)
+                    }
+                    return navItem
+                })
+        )
+    }
 
     if (!navBarEnabled || !partition) {
         return <></>
@@ -187,38 +141,8 @@ const NavBar = () => {
 
     return (
         <div className={"fixed inset-x-0 top-0 mx-auto flex w-fit justify-center"}>
-            {navItems.map((navItem, i) =>
-                navItem.label || navItem.icon ? (
-                    <TooltipProvider key={"navbar-item-" + i}>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <a
-                                    key={navItem.label + i}
-                                    href={navItem.href}
-                                    className={
-                                        "group flex gap-x-2 rounded-md text-sm font-semibold leading-6 text-indigo-200 hover:text-white"
-                                    }
-                                    target={navItem.target}>
-                                    <span
-                                        className={clsx(
-                                            "gap-1 mx-0.5 my-1 flex h-7 items-center justify-center rounded-lg border-2 border-white/50 hover:border-white px-1 py-3.5 text-sm text-white hover:bg-opacity-70",
-                                            navItem.label.length < 3 && !navItem.icon ? "w-8" : ""
-                                        )}>
-                                        {navItem.icon}
-                                        {navItem.label}
-                                    </span>
-                                </a>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{navItem.tooltip}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                ) : (
-                    <div key={"navbar-spacer-" + i} className={"w-2"} />
-                )
-            )}
+            <NavBar navItems={navItems} />
         </div>
     )
 }
-export default PricefxAppOnly(NavBar)
+export default PricefxAppOnly(NavBarContent)

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { toast, useToast } from "@/components/ui/use-toast"
 import PasswordDialog from "@/features/PasswordDialog"
 import { decryptLogins, encryptAndSave, getEncryptedLogins } from "@/lib/storage"
 import { formatTodayDate } from "@/lib/utils"
@@ -22,7 +23,7 @@ const passwordPromptTextJSON = "Create A Vault password that will be used to sec
 const passwordPromptTextEncrypted = "Enter the password that was used to encrypt this backup."
 
 const secureStorage = new SecureStorage()
-const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
+const Backup = ({ sessionStorage, navigateToLogins }) => {
     const [selected, setSelected] = useState(BackupType.Encrypted)
     const [encryptedString, setEncryptedString] = useState("")
     const [json, setJson] = useState("")
@@ -31,6 +32,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
     const [passwordModalOpen, setPasswordModalOpen] = useState(false)
 
     const fileUpload = useRef<HTMLInputElement>(null)
+    const { toast } = useToast()
 
     useEffect(() => {
         void init()

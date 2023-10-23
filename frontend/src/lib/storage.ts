@@ -1,11 +1,13 @@
 import type { SecureStorage } from "@plasmohq/storage/secure"
 
 import { StorageKey } from "@/storage/keys"
-import type { Login } from "@/types/types"
+import type { Login, NavItem } from "@/types/types"
 
 const storageMax = chrome.storage.sync.QUOTA_BYTES || 102400
 const chunkSize = (chrome.storage.sync.QUOTA_BYTES_PER_ITEM || 8192) - 100
-const dataKeyMap = [
+
+// NEVER modify this array, only append to it. Order is CRITICAL to the compression/decompression of the data
+const loginKeySet = [
     "url",
     "partition",
     "username",
@@ -16,12 +18,16 @@ const dataKeyMap = [
     "isFavourite",
     "isArchived"
 ]
+
+// NEVER modify this array, only append to it. Order is CRITICAL to the compression/decompression of the data
+const navbarKeySet = ["id", "label", "href", "enabled", "tooltip", "icon"]
+
 const HTTPS = "https://"
 
 // "compresses" the data by removing the HTTPS prefix from the url
 // as well as transforming the object into an array, so we do not store the keys
-export function compressToArray(sessions: Login[]) {
-    return sessions.map((session) => {
+export function compressLoginsToArray(sessions: Login[]) {
+    const data = sessions.map((session) => {
         const url = session.url.trim()
         if (url.startsWith(HTTPS)) {
             session.url = url.replace(HTTPS, "")
@@ -29,19 +35,36 @@ export function compressToArray(sessions: Login[]) {
         if (url.charAt(session.url.length - 1) === "/") {
             session.url = url.slice(0, session.url.length - 1)
         }
+        return session
+    })
+    return compressToArray(data, loginKeySet)
+}
+export function compressNavbarToArray(navItems: NavItem[]) {
+    return compressToArray(navItems, navbarKeySet)
+}
+export function compressToArray(data: any[], orderedKeySet: string[]) {
+    return data.map((x) => {
         const ordered = []
-        for (const [i, key] of dataKeyMap.entries()) {
-            ordered[i] = session[key] ?? ""
+        for (const [i, key] of orderedKeySet.entries()) {
+            ordered[i] = x[key] ?? ""
         }
         return ordered
     })
 }
 
-// reverses the compression done by compressToArray
-export function decompressFromArray(data: string[][]): Login[] {
+// reverses the compression done by compressLoginsToArray
+export function decompressLoginsFromArray(data: string[][]): Login[] {
+    return decompressFromArray(data, loginKeySet)
+}
+
+export function decompressNavbarFromArray(data: string[][]): NavItem[] {
+    return decompressFromArray(data, navbarKeySet)
+}
+
+export function decompressFromArray(data: string[][], orderedKeySet: string[]): any[] {
     return data.map((login) => {
         let obj = {} as Login
-        for (const [i, key] of dataKeyMap.entries()) {
+        for (const [i, key] of orderedKeySet.entries()) {
             obj[key] = login[i] ?? ""
         }
         return obj
@@ -81,10 +104,10 @@ export async function decryptLogins(password: string, secureStorage: SecureStora
         decrypted = await legacy_decrypt(encrypted, password)
 
         // migrate to new encryption
-        let data = decompressFromArray(JSON.parse(decrypted))
+        let data = decompressLoginsFromArray(JSON.parse(decrypted))
         await encryptAndSave(password, secureStorage, data, () => {})
     }
-    return decompressFromArray(JSON.parse(decrypted))
+    return decompressLoginsFromArray(JSON.parse(decrypted))
 }
 
 export function chunkString(encrypted: string) {
@@ -115,7 +138,7 @@ export const encryptAndSave = async (
     callback = () => {}
 ) => {
     await secureStorage.setPassword(password)
-    let encryptedData = await secureStorage.encrypt(JSON.stringify(compressToArray(data)))
+    let encryptedData = await secureStorage.encrypt(JSON.stringify(compressLoginsToArray(data)))
     let encryptedDataChunks = chunkString(encryptedData)
     chrome.storage.sync.set(encryptedDataChunks, () => {
         clearChunkedData([], encryptedDataChunks["chunkKeys"])

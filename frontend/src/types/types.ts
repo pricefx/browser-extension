@@ -1,5 +1,6 @@
-import {StorageKey} from "@/storage/keys";
-import React from "react";
+import React from "react"
+
+import { StorageKey } from "@/storage/keys"
 
 export interface LoginData extends Login {
     isEditing?: boolean
@@ -49,4 +50,14 @@ export type PreferenceData = {
     exampleImage: string
     preferenceKey: StorageKey
     children?: React.JSX.Element
+    configurePage?: string
+}
+
+export type NavItem = {
+    id: number
+    label: string
+    href: string
+    enabled: boolean
+    tooltip: string
+    icon: string
 }

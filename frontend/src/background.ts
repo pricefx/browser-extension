@@ -76,7 +76,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                     response = { data, error: false, vaultHasData }
                 } catch (e) {}
             }
-            console.log("response", response)
             sendResponse(response)
             return response
         } else if (request.message === BackgroundMessage.LAUNCH_NEW_WINDOW) {
