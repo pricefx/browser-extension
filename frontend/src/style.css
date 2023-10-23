@@ -76,14 +76,6 @@
         @apply bg-background text-foreground;
     }
 
-    body::-webkit-scrollbar {
-        display: none !important;
-    }
-
-    html::-webkit-scrollbar {
-        display: none !important;
-    }
-
     input[type="color"] {
         -webkit-appearance: none;
         padding: 0;
@@ -121,5 +113,15 @@
 
     .icon-xs {
         @apply h-3 w-3;
+    }
+
+    .mini-scroll::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .mini-scroll::-webkit-scrollbar-thumb {
+        background: var(--foreground);
+        border-radius: 5px;
     }
 }
