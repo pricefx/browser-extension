@@ -155,7 +155,7 @@ const DataloadDropdown = () => {
                             <a
                                 href={"/app/modules/#/pa/data-manager/dataloads/" + dl.typedId}
                                 className={"flex w-full text-slate-800"}>
-                                {dl.type}
+                                {dl.type?.includes("CALCULATION") ? dl.label : dl.type}
                                 <Badge
                                     variant={"outline"}
                                     className={clsx("ml-2 border-0 rounded-sm text-xs bg-secondary", {
