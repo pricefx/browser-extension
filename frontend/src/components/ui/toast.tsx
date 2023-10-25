@@ -29,6 +29,7 @@ const toastVariants = cva(
         variants: {
             variant: {
                 default: "bg-background border",
+                success: "bg-background border-green-500",
                 destructive: "group destructive border-destructive bg-destructive text-destructive-foreground"
             }
         },
@@ -73,7 +74,7 @@ const ToastClose = React.forwardRef<
         )}
         toast-close=""
         {...props}>
-        <X className="h-4 w-4" />
+        <X className="icon-sm" />
     </ToastPrimitives.Close>
 ))
 ToastClose.displayName = ToastPrimitives.Close.displayName

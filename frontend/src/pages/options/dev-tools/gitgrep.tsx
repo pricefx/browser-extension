@@ -51,7 +51,7 @@ const Gitgrep = ({ syncStorage, theme }) => {
                             <div className="flex items-center justify-between">
                                 <Button variant="ghost" className="p-2">
                                     <div className="text-sm font-semibold">Example</div>
-                                    <ChevronsUpDown className="ml-2 h-4 w-4" />
+                                    <ChevronsUpDown className="icon-sm ml-2" />
                                     <span className="sr-only">Toggle</span>
                                 </Button>
                             </div>

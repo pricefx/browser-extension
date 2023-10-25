@@ -618,7 +618,6 @@ const ContentCommandMenu = () => {
     }
 
     const handleCommandInput = (value: string) => {
-        console.log("value", value)
         setStoredInput(value)
     }
     // const handleCommandInput = (value: string) => {

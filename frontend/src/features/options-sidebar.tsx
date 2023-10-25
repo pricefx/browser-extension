@@ -51,7 +51,7 @@ const OptionsSidebar = ({ navigation, raiseNav, version, page }) => {
 
     return (
         <div>
-            <div className="fixed inset-y-0 z-50 flex w-72 flex-col">
+            <div className="fixed inset-y-0 z-50 flex w-52 flex-col xl:w-72">
                 <div className="flex grow flex-col gap-y-8 overflow-y-auto bg-gray-300 px-6 dark:bg-gray-900">
                     <div className="flex h-20 shrink-0 items-end space-x-2">
                         <img className="h-10 w-auto" src={logo} alt="Pfx" />
@@ -74,7 +74,7 @@ const OptionsSidebar = ({ navigation, raiseNav, version, page }) => {
                                                         : "dark:text-gray-400 text-gray-600 hover:dark:text-white hover:text-black hover:dark:border-gray-800 hover:border-gray-400",
                                                     "group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold border-2 border-transparent"
                                                 )}>
-                                                <item.icon className="h-6 w-6 shrink-0" aria-hidden="true" />
+                                                <item.icon className="icon-lg shrink-0" aria-hidden="true" />
                                                 {item.name}
                                             </a>
                                         </li>
@@ -104,7 +104,7 @@ const OptionsSidebar = ({ navigation, raiseNav, version, page }) => {
                                     <ThemeToggle className={""} />
                                     <a href={JIRA_PROJECT_URL} target={"_blank"} className={"w-9 px-0"}>
                                         <Button variant={"ghost"} className={"w-9 px-0"}>
-                                            <div className={"h-5 w-5"}>
+                                            <div className={"icon-md"}>
                                                 <svg
                                                     className="fill-current"
                                                     xmlns="http://www.w3.org/2000/svg"
@@ -121,7 +121,7 @@ const OptionsSidebar = ({ navigation, raiseNav, version, page }) => {
                                         target={"_blank"}
                                         className={"w-9 px-0"}>
                                         <Button variant={"ghost"} className={"w-9 px-0"}>
-                                            <div className={"h-6 w-6"}>
+                                            <div className={"icon-lg"}>
                                                 <svg
                                                     className="fill-current"
                                                     xmlns="http://www.w3.org/2000/svg"
@@ -139,7 +139,7 @@ const OptionsSidebar = ({ navigation, raiseNav, version, page }) => {
                                                         variant={"destructive"}
                                                         className={"ml-auto w-9 px-0"}
                                                         onClick={handleDeleteAllLogins}>
-                                                        <Radiation className={"h-5 w-5"} />
+                                                        <Radiation className={"icon-md"} />
                                                     </Button>
                                                 </TooltipTrigger>
                                                 <TooltipContent>

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import * as yaml from "js-yaml"
 import { CheckCircle, ClipboardCopy } from "lucide-react"
 
+import { useToast } from "@/components/ui/use-toast"
 import ConfirmDialogControlled from "@/features/ConfirmDialog"
 import PasswordUpdateDialog from "@/features/PasswordUpdateDialog"
 import PasteUserDialog from "@/features/PasteUserDialog"
@@ -22,14 +23,13 @@ import type { Login, LoginData } from "@/types/types"
 
 type Props = {
     sessionStorage: Storage
-    toast: any
     navigateToBackup: () => void
     syncStorage: Storage
 }
 
 const secureStorage = new SecureStorage()
 
-const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props) => {
+const Logins = ({ sessionStorage, navigateToBackup, syncStorage }: Props) => {
     const [storageData, setStorageData] = useState<LoginData[]>([])
     const [isStorageLoaded, setIsStorageLoaded] = useState(false)
     const [data, setData] = useState<LoginData[]>([])
@@ -43,6 +43,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
     const [createUserDialogOpen, setCreateUserDialogOpen] = useState(false)
     const [passwordUpdateDialogOpen, setPasswordUpdateDialogOpen] = useState(false)
     const [selectedRowData, setSelectedRowData] = useState<LoginData>({} as LoginData)
+    const { toast } = useToast()
 
     const [globalLoginPath, setGlobalLoginPath] = useStorage(
         {
@@ -65,9 +66,10 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
         if (password) {
             await encryptAndSave(password, secureStorage, data, () => {
                 toast({
+                    variant: "success",
                     description: (
                         <div className={"flex gap-2"}>
-                            <CheckCircle className={"h-5 w-5 !text-green-500"} />
+                            <CheckCircle className={"icon-md !text-green-500"} />
                             Vault Updated
                         </div>
                     )
@@ -173,7 +175,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
             description: (
                 <div className={"flex flex-row justify-between gap-2"}>
                     <div className="flex items-center gap-2">
-                        <CheckCircle className={"h-5 w-5 !text-green-500"} />
+                        <CheckCircle className={"icon-md !text-green-500"} />
                         Password Updated in Partition & Saved to Vault
                     </div>
                 </div>
@@ -208,7 +210,7 @@ const Logins = ({ sessionStorage, toast, navigateToBackup, syncStorage }: Props)
                 <>
                     <div className={"flex flex-row justify-between gap-2"}>
                         <div className="flex items-center gap-2">
-                            <CheckCircle className={"h-5 w-5 !text-green-500"} />
+                            <CheckCircle className={"icon-md !text-green-500"} />
                             Created & Copied to Clipboard
                         </div>
                         <ClipboardCopy

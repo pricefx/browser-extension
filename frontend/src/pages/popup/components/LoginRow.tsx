@@ -22,7 +22,7 @@ const LoginRow = ({ login, handleLoginLaunch, handleFavourite }) => {
                 )}
                 onClick={(e) => handleFavourite(e, login)}>
                 <div className={"flex justify-center"}>
-                    <Star className={"h-5 w-5"} />
+                    <Star className={"icon-md"} />
                 </div>
             </Button>
             <div

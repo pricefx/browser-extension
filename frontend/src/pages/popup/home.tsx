@@ -187,7 +187,7 @@ const Home = ({ loginsFilter, syncStorage }) => {
                                         variant={"ghost"}
                                         className={"text-slate-500"}
                                         onClick={() => setPrefShowRecentLogins(false)}>
-                                        <EyeOff className={"h-4 w-4"} />
+                                        <EyeOff className={"icon-sm"} />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side={"bottom"}>

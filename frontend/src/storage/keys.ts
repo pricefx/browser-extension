@@ -7,6 +7,7 @@ export enum StorageKey {
     EncryptedLogins = "encryptedSessions",
     RecentLogins = "recent-logins",
     LoginPathSettings = "autoLaunchUris",
+    NavBarConfig = "navBarConfig",
 
     /* Pricefx App controlled */
     SystemPartition = "pfx_partition",

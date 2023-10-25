@@ -39,7 +39,7 @@ const LoginPath = ({ globalLoginPath, setGlobalLoginPath }) => {
                                             className={"absolute mr-1 px-3"}
                                             size={"sm"}
                                             onClick={() => setValue(UNITY_LOGIN_PATH)}>
-                                            <RotateCcw className={"h-5 w-5 text-slate-500"} />
+                                            <RotateCcw className={"icon-md text-slate-500"} />
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>

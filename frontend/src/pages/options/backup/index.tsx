@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { toast, useToast } from "@/components/ui/use-toast"
 import PasswordDialog from "@/features/PasswordDialog"
 import { decryptLogins, encryptAndSave, getEncryptedLogins } from "@/lib/storage"
 import { formatTodayDate } from "@/lib/utils"
@@ -22,7 +23,7 @@ const passwordPromptTextJSON = "Create A Vault password that will be used to sec
 const passwordPromptTextEncrypted = "Enter the password that was used to encrypt this backup."
 
 const secureStorage = new SecureStorage()
-const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
+const Backup = ({ sessionStorage, navigateToLogins }) => {
     const [selected, setSelected] = useState(BackupType.Encrypted)
     const [encryptedString, setEncryptedString] = useState("")
     const [json, setJson] = useState("")
@@ -31,6 +32,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
     const [passwordModalOpen, setPasswordModalOpen] = useState(false)
 
     const fileUpload = useRef<HTMLInputElement>(null)
+    const { toast } = useToast()
 
     useEffect(() => {
         void init()
@@ -66,7 +68,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
                     variant: "destructive",
                     description: (
                         <div className={"flex gap-2"}>
-                            <XCircle className={"h-5 w-5 !text-red-500"} />
+                            <XCircle className={"icon-md !text-red-500"} />
                             Incorrect Password
                         </div>
                     )
@@ -113,7 +115,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
                             variant: "destructive",
                             description: (
                                 <div className={"flex gap-2"}>
-                                    <XCircle className={"h-5 w-5 !text-red-500"} />
+                                    <XCircle className={"icon-md !text-red-500"} />
                                     Error parsing JSON file
                                 </div>
                             )
@@ -132,7 +134,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
             toast({
                 description: (
                     <div className={"flex gap-2"}>
-                        <Check className={"h-5 w-5 !text-green-500"} />
+                        <Check className={"icon-md !text-green-500"} />
                         Successfully restored logins
                     </div>
                 )
@@ -166,7 +168,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
                     variant: "destructive",
                     description: (
                         <div className={"flex gap-2"}>
-                            <XCircle className={"h-5 w-5 !text-red-500"} />
+                            <XCircle className={"icon-md !text-red-500"} />
                             Incorrect Password
                         </div>
                     )
@@ -232,7 +234,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
                     </div>
                     <div className={"mx-auto mt-4 flex max-w-lg justify-end gap-4"}>
                         <Button variant={"outline"} onClick={() => fileUpload.current?.click()}>
-                            <FileInput className={"mr-2 h-5 w-5"} />
+                            <FileInput className={"icon-md mr-2"} />
                             Upload
                         </Button>
                         <Button
@@ -240,7 +242,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
                             onClick={() =>
                                 downloadTxtFile(encryptedString, `pricefx_vault_excrypted_${formatTodayDate()}.txt`)
                             }>
-                            <FileDown className={"mr-2 h-5 w-5"} />
+                            <FileDown className={"icon-md mr-2"} />
                             Download Backup
                         </Button>
                     </div>
@@ -269,7 +271,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
                                     Restore
                                 </Button>
                                 <Button variant={"outline"} onClick={() => fileUpload.current?.click()}>
-                                    <FileInput className={"mr-2 h-5 w-5"} />
+                                    <FileInput className={"icon-md mr-2"} />
                                     Upload
                                 </Button>
                                 <Button
@@ -278,7 +280,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
                                         downloadTxtFile(json, `pricefx_vault_json_${formatTodayDate()}.json`)
                                     }
                                     disabled={!validJson()}>
-                                    <FileDown className={"mr-2 h-5 w-5"} />
+                                    <FileDown className={"icon-md mr-2"} />
                                     Download
                                 </Button>
                             </div>
@@ -301,7 +303,7 @@ const Backup = ({ toast, sessionStorage, navigateToLogins }) => {
                                     onChange={(e) => setPw(e.target.value)}
                                 />
                                 <Button variant={"gradient"} type={"submit"}>
-                                    <Unlock className={"mr-2 h-4 w-4"} />
+                                    <Unlock className={"icon-sm mr-2"} />
                                     Unlock
                                 </Button>
                             </form>

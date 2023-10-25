@@ -1,5 +1,7 @@
 import { Storage } from "@plasmohq/storage"
 import { SecureStorage } from "@plasmohq/storage/dist/secure"
+import icon from "url:assets/icon-16.png"
+import lockedIcon from "url:assets/icon-locked-16.png"
 
 import { UNITY_LOGIN_PATH } from "@/lib/defaults"
 import { decryptLogins, getEncryptedLogins } from "@/lib/storage"
@@ -10,7 +12,9 @@ import type { Login, LoginPathSettings } from "@/types/types"
 const syncStorage = new Storage({
     area: "sync"
 })
-
+const sessionStorage = new Storage({
+    area: "session"
+})
 export const BackgroundMessage = {
     GET_DECRYPTED_LOGINS: "GET_DECRYPTED_LOGINS",
     LAUNCH_NEW_WINDOW: "LAUNCH_NEW_WINDOW",
@@ -18,12 +22,34 @@ export const BackgroundMessage = {
     GET_ENV_COLOUR: "GET_ENV_COLOUR"
 }
 
-const sessionStorage = new Storage({
-    area: "session"
-})
 const secureStorage = new SecureStorage()
 
 let data = {}
+
+const devPassword = process.env.PLASMO_PUBLIC_DEV_PASSWORD
+if (devPassword) {
+    void sessionStorage.set(StorageKey.MasterPassword, devPassword)
+}
+chrome.management?.getSelf(async ({ installType }) => {
+    const isDev = installType == "developments"
+    if (!isDev) {
+        let pw = await sessionStorage.get(StorageKey.MasterPassword)
+        if (!pw) {
+            await chrome.action.setIcon({ path: lockedIcon })
+        }
+        chrome.storage.onChanged.addListener((changes, namespace) => {
+            if (namespace === "session" && StorageKey.MasterPassword in changes) {
+                const { newValue } = changes[StorageKey.MasterPassword]
+                if (newValue) {
+                    void chrome.action.setIcon({ path: icon })
+                } else {
+                    void chrome.action.setIcon({ path: lockedIcon })
+                }
+            }
+        })
+    }
+})
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     const handleMessage = async () => {
         let tabId = sender?.tab?.id
@@ -50,7 +76,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                     response = { data, error: false, vaultHasData }
                 } catch (e) {}
             }
-            console.log("response", response)
             sendResponse(response)
             return response
         } else if (request.message === BackgroundMessage.LAUNCH_NEW_WINDOW) {
@@ -108,14 +133,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 chrome.runtime.onInstalled?.addListener(function (object) {
     let navigateTo = process.env.PLASMO_PUBLIC_ON_HOT_RELOAD
     if (navigateTo) {
-        let internalUrl = chrome.runtime.getURL(navigateTo);
+        let internalUrl = chrome.runtime.getURL(navigateTo)
 
-        if (object.reason === chrome.runtime.OnInstalledReason.UPDATE){
-            chrome.tabs.create({ url: internalUrl }, function (tab) {
-
-            });
+        if (object.reason === chrome.runtime.OnInstalledReason.UPDATE) {
+            chrome.tabs.create({ url: internalUrl }, (tab) => {})
         }
     }
-});
+})
 
 export {}

@@ -111,7 +111,7 @@ const LoginsTable = ({
                 description: (
                     <>
                         <div className={"flex gap-2"}>
-                            <XCircle className={"h-5 w-5 !text-red-500"} />
+                            <XCircle className={"icon-md !text-red-500"} />
                             Duplicate Login Detected!
                         </div>
                         <div className={"mt-2"}>
@@ -238,7 +238,7 @@ const LoginsTable = ({
             description: (
                 <>
                     <div className={"flex gap-2"}>
-                        <Check className={"h-5 w-5 !text-green-500"} />
+                        <Check className={"icon-md !text-green-500"} />
                         Password Copied to Clipboard!
                     </div>
                 </>
@@ -296,7 +296,7 @@ const LoginsTable = ({
                                 className={"absolute mr-1 px-3"}
                                 size={"sm"}
                                 onClick={() => setFilterText("")}>
-                                <X className="h-5 w-5 text-slate-400" />
+                                <X className="icon-md text-slate-400" />
                             </Button>
                         )}
                     </div>
@@ -306,22 +306,22 @@ const LoginsTable = ({
                                 Clear Selection
                             </Button>
                             <Button variant={"ghost"} className={"ml-4"} onClick={archiveSelected}>
-                                <Archive className="mr-2 h-5 w-5" />
+                                <Archive className="icon-md mr-2" />
                                 Archive {selectedRowCount}
                             </Button>
                             <Button variant={"destructive"} className={"ml-4"} onClick={() => setConfirmDelete(true)}>
-                                <Trash2 className="mr-2 h-5 w-5" />
+                                <Trash2 className="icon-md mr-2" />
                                 Delete {selectedRowCount}
                             </Button>
                         </>
                     )}
                     <Button variant={"secondary"} className={"ml-auto"} onClick={() => setPasteLoginOpen(true)}>
-                        <ClipboardPaste className="mr-2 h-5 w-5" />
+                        <ClipboardPaste className="icon-md mr-2" />
                         Paste login
                     </Button>
                     {!newLogin && (
                         <Button variant={"gradient"} className={"ml-2"} onClick={() => setNewLogin(true)}>
-                            <Plus className="mr-2 h-5 w-5" />
+                            <Plus className="icon-md mr-2" />
                             New Login
                         </Button>
                     )}
@@ -380,17 +380,17 @@ const LoginsTable = ({
                             </div>
                         </div>
                         <Button variant={"outline"} onClick={() => setNewLogin(false)}>
-                            <X className="h-5 w-5" />
+                            <X className="icon-md" />
                         </Button>
                         <Button variant={"gradient"} onClick={() => saveNewLogin()}>
-                            <Check className="h-5 w-5" />
+                            <Check className="icon-md" />
                         </Button>
                     </div>
                 )}
                 {!isVaultInitialised && (
                     <div className={"py-1"}>
                         <Alert variant={"warning"}>
-                            <AlertTriangle className="h-5 w-5" />
+                            <AlertTriangle className="icon-md" />
                             <div>
                                 <AlertTitle>No Vault password!</AlertTitle>
                                 <AlertDescription>
@@ -506,13 +506,13 @@ const LoginsTable = ({
                                     alignText={"center"}
                                     className={"flex justify-center p-1 text-base"}>
                                     {item.isSelected ? (
-                                        <Check className={"h-5 w-5 text-foreground"} />
+                                        <Check className={"icon-md text-foreground"} />
                                     ) : weakPassword ? (
                                         <TooltipProvider delayDuration={0}>
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
                                                     <AlertTriangle
-                                                        className={"h-5 w-5 text-red-500"}
+                                                        className={"icon-md text-red-500"}
                                                         onClick={(e) => {
                                                             e.stopPropagation()
                                                             updatePasswordAction(item)
@@ -525,7 +525,7 @@ const LoginsTable = ({
                                             </Tooltip>
                                         </TooltipProvider>
                                     ) : (
-                                        item.isFavourite && <Star className={"h-5 w-5 text-amber-500"} />
+                                        item.isFavourite && <Star className={"icon-md text-amber-500"} />
                                     )}
                                 </Table.TD>
                                 <Table.TD noPadding={compactRows} className={"text-base"}>

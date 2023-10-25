@@ -93,7 +93,7 @@ export function addStyle(css: string, elementId: string) {
     const style = document.createElement("style")
     style.textContent = css
     style.id = elementId
-    document.head.append(style)
+    document.head?.append(style)
 }
 
 export function removeStyle(elementId: string) {
@@ -230,4 +230,15 @@ export function passwordInsecure(password: string) {
         (!!password && password.length < MIN_SAFE_PASSWORD_LENGTH) ||
         insecurePatterns.some((pattern) => password.toLowerCase().includes(pattern.toLowerCase()))
     )
+}
+export enum Page {
+    LOGINS = "#logins",
+    PREFERENCES = "#preferences",
+    DEV_TOOLS = "#dev-tools",
+    DEV_TOOLS_NAVBAR = "#dev-tools/navbar",
+    BACKUP = "#backup"
+}
+
+export const deepClone = (objList: any[]) => {
+    return objList.map((obj) => ({ ...obj }))
 }

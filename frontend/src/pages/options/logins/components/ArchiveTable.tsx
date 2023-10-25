@@ -44,7 +44,7 @@ const ArchiveTable = ({ archivedData, restoreLogin }) => {
                             onClick={() => {
                                 restoreLogin(item)
                             }}>
-                            <ArchiveRestore className={"mr-2 h-5 w-5"} />
+                            <ArchiveRestore className={"icon-md mr-2"} />
                             Restore
                         </Button>
                     </div>
