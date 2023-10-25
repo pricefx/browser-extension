@@ -114,6 +114,14 @@
     .icon-xs {
         @apply h-3 w-3;
     }
+    
+    body::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    html::-webkit-scrollbar {
+        display: none !important;
+    }
 
     .mini-scroll::-webkit-scrollbar {
         width: 8px;

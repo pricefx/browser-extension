@@ -93,7 +93,7 @@ export function addStyle(css: string, elementId: string) {
     const style = document.createElement("style")
     style.textContent = css
     style.id = elementId
-    document.head.append(style)
+    document.head?.append(style)
 }
 
 export function removeStyle(elementId: string) {

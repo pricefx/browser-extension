@@ -170,7 +170,7 @@ export const navItemsDefault = [
     },
     {
         id: 22,
-        label: "PP",
+        label: "CP",
         href: "#/parameters",
         enabled: true,
         tooltip: "Company Parameters",

@@ -209,7 +209,7 @@ const DataloadDropdown = () => {
                                         <Badge
                                             variant={"outline"}
                                             className={clsx(
-                                                "ml-2 border-0 rounded-sm text-xs bg-secondary justify-center bg-slate-200 ",
+                                                "ml-2 border-0 rounded-sm text-xs justify-center bg-slate-200 ",
                                                 {
                                                     "bg-red-100 text-red-800": dl.status === "ERROR",
                                                     "bg-green-100 text-green-800": dl.status === "READY",
