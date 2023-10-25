@@ -1,4 +1,3 @@
-import { useEffect } from "react"
 import { clsx } from "clsx"
 import { Settings, Wrench } from "lucide-react"
 
@@ -14,9 +13,6 @@ type NavBarProps = {
 }
 
 const NavBar = ({ navItems, highlightSpacers, testUrl = "" }: NavBarProps) => {
-    useEffect(() => {
-        console.log("NavBar navItems", navItems[navItems.length - 1])
-    }, [navItems])
     const getIcon = (icon: string) => {
         switch (icon) {
             case "Settings":
