@@ -143,7 +143,7 @@ const LoginDropdown = () => {
                     </form>
                 ) : (
                     <div className={"mini-scroll max-h-44 overflow-y-scroll"}>
-                        {[...filteredLogins, ...filteredLogins, ...filteredLogins].map((l) => (
+                        {filteredLogins.map((l) => (
                             <DropdownMenuItem
                                 key={getKey(l)}
                                 className={isReact ? "text-sm " : "text-base"}
