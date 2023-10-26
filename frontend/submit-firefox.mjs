@@ -12,13 +12,54 @@ const client = new MozillaAddonsAPI({
 
 console.log("Submitting firefox...", Date.now())
 
-client.submit({
+submit({
     filePath: "build/firefox-mv3-prod.zip",
     version: package_json.version,
-    retry: {retries: 10, delay: 6000}
+    r: {retries: 10, delay: 6000}
 })
     .then(res => console.log("Submit response:", res, Date.now()))
     .catch(err => {
         console.error("Submit error:", err, Date.now())
         throw err
     })
+
+async function retry(
+    operation,
+    retries,
+    delay
+) {
+    for (let i = 0; i < retries; i++) {
+        if (await operation()) {
+            return true
+        }
+        await new Promise((r) => setTimeout(r, delay))
+    }
+
+    return false
+}
+
+async function submit({filePath, version = "1.0.0", r = {retries: 8, delay: 2400}}) {
+    console.log(r)
+    const uploadResult = await client.uploadFile({
+        filePath
+    })
+
+    const uploadValidated = await retry(
+        async () => {
+            const uploadStatus = await client.getUpload({
+                uploadUuid: uploadResult.uuid
+            })
+            return uploadStatus.valid
+        }, r.retries, r.delay
+    )
+
+    // Wait for upload to be validated
+    if (!uploadValidated) {
+        throw new Error("Upload has not been validated in time.")
+    }
+
+    return await client.createVersion({
+        uploadUuid: uploadResult.uuid,
+        version
+    })
+}
