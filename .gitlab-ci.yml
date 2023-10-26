@@ -46,6 +46,8 @@ publish-firefox:
   rules:
     - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]firefox\]/i'
       when: never
+    - if: '$CI_COMMIT_TITLE =~ /\[manual[ _-]firefox\]/i'
+      when: manual
     - when: on_success
   script:
     - cd frontend
@@ -59,6 +61,8 @@ publish-chrome:
   rules:
     - if: '$CI_COMMIT_TITLE =~ /\[skip[ _-]chrome\]/i'
       when: never
+    - if: '$CI_COMMIT_TITLE =~ /\[manual[ _-]chrome\]/i'
+      when: manual
     - when: on_success
   script:
     - cd frontend
