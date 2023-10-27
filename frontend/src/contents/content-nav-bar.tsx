@@ -59,6 +59,10 @@ interface CommandData {
 export const getStyle = () => {
     const style = document.createElement("style")
     style.textContent = cssText
+    style.textContent += `
+#plasmo-shadow-container {
+    z-index: 999 !important;    
+}`
     return style
 }
 
