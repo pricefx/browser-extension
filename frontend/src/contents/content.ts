@@ -1,6 +1,6 @@
 import type { PlasmoCSConfig } from "plasmo"
 
-import { BackgroundMessage } from "@/background"
+import { BackgroundMessage } from "@/lib/constants"
 import { doLogin } from "@/lib/utils"
 
 export const config: PlasmoCSConfig = {
