@@ -4,12 +4,12 @@ import cssText from "data-text:@/style.css"
 import { ChevronDown, Lock, Star } from "lucide-react"
 import type { PlasmoCSConfig, PlasmoGetInlineAnchor } from "plasmo"
 
-import { BackgroundMessage } from "@/background"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
+import { BackgroundMessage } from "@/lib/constants"
 import { cn, doLogin, getKey, isWhiteOrEmpty } from "@/lib/utils"
 import type { Login } from "@/types/types"
 

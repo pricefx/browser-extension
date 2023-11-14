@@ -1,7 +1,7 @@
 {
   "name": "browser-extension",
   "displayName": "Pricefx Vault",
-  "version": "2023.3.2",
+  "version": "2023.3.3",
   "description": "Development tool allowing quick login to stored partitions",
   "author": "Pricefx",
   "scripts": {
