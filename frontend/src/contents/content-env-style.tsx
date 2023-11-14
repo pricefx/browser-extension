@@ -196,6 +196,7 @@ const EnvStyle = () => {
     ) {
         return <></>
     } else if (labelPosition === PartitionLabelPosition.FOOTER) {
+        document.body.style.paddingBottom = "14px"
         return (
             <div
                 id={"PartitionLabelFooter"}
