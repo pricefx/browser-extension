@@ -1,4 +1,8 @@
 html {
-    filter: invert(85%) hue-rotate(180deg);
+    filter: brightness(85%) invert(85%) hue-rotate(180deg);
     font-weight: 600;
+}
+
+.ant-drawer-mask {
+    background: rgba(0, 0, 0, 0.1) !important;
 }
