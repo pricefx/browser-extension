@@ -66,7 +66,7 @@ const Preferences = () => {
                         </PreferenceItemBool>
                         <PreferenceItemBool
                             title={"Pricefx Dark Mode"}
-                            description={"(EXPERIMENTAL) Dark mode for Pricefx"}
+                            description={"Dark mode for Pricefx. (Feedback encouraged)"}
                             syncStorage={syncStorage}
                             storageKey={StorageKey.PrefPfxDarkMode}
                         />

@@ -13,8 +13,9 @@ import { Storage } from "@plasmohq/storage"
 import { useStorage } from "@plasmohq/storage/dist/hook"
 import { SecureStorage } from "@plasmohq/storage/dist/secure"
 import { useEffect, useState } from "react"
-import { ChevronLeft, Gitlab, Lock, Settings, Ship, Stars } from "lucide-react"
+import { ChevronLeft, Gitlab, Lock, Settings, Ship } from "lucide-react"
 
+import { searchGitGrep } from "@/lib/utils"
 import Forgot from "@/pages/popup/forgot"
 
 export enum Page {
@@ -38,7 +39,6 @@ const IndexPopup = () => {
     const [loginsFilter, setLoginsFilter] = useState("")
     const [isUnlockError, setIsUnlockError] = useState(false)
 
-
     useEffect(() => {
         void init()
     }, [])
@@ -60,7 +60,7 @@ const IndexPopup = () => {
         if (devPassword) {
             await sessionStorage.set(StorageKey.MasterPassword, devPassword)
         }
-        const password = devPassword ?? await sessionStorage.get(StorageKey.MasterPassword)
+        const password = devPassword ?? (await sessionStorage.get(StorageKey.MasterPassword))
         if (password) {
             setPage(Page.Partitions)
         } else {
@@ -104,13 +104,8 @@ const IndexPopup = () => {
 
     const handleGitgrepSearch = () => {
         if (loginsFilter !== "") {
-            const encodedSearchValue = gitgrepReplacer(loginsFilter) + "+" + encodeURIComponent(gitgrepSuffix)
-            window.open("https://gitgrep.pricefx.eu/search?q=" + encodedSearchValue, "_blank")
+            searchGitGrep(loginsFilter, gitgrepSuffix)
         }
-    }
-
-    const gitgrepReplacer = (value: string) => {
-        return value.replace(/[.*+?^${}()\-"'|[\]\\]/g, "\\$&")
     }
 
     const handleLock = () => {

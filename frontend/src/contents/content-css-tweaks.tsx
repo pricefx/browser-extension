@@ -6,6 +6,7 @@ import css_minifyScrollBars from "data-text:./css-tweaks/minify-scrollbars.css"
 import css_pfxDarkMode from "data-text:./css-tweaks/pfx-dark-mode.css"
 import type { PlasmoCSConfig } from "plasmo"
 
+import { isPricefxApp } from "@/components/utilities/PriceFxAppOnly"
 import { addStyle, removeStyle } from "@/lib/utils"
 import { StorageKey } from "@/storage/keys"
 
@@ -66,6 +67,7 @@ const CssTweaks = () => {
     useEffect(() => {
         const url = window.location.href
         if (
+            !isPricefxApp() ||
             url.includes("servelog") ||
             url.includes("servelokilog") ||
             url.includes("gitlab") ||

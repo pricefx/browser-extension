@@ -231,6 +231,7 @@ export function passwordInsecure(password: string) {
         insecurePatterns.some((pattern) => password.toLowerCase().includes(pattern.toLowerCase()))
     )
 }
+
 export enum Page {
     LOGINS = "#logins",
     PREFERENCES = "#preferences",
@@ -241,4 +242,14 @@ export enum Page {
 
 export const deepClone = (objList: any[]) => {
     return objList.map((obj) => ({ ...obj }))
+}
+
+const gitGrepEscape = (value: string) => {
+    return value.replace(/[.*+?^${}()\-"'|[\]\\]/g, "\\$&")
+}
+
+export const searchGitGrep = (searchTerm: string, searchSuffix: string | undefined | null = null) => {
+    const encodedSearchValue = gitGrepEscape(searchTerm)
+    const suffix = searchSuffix ? "+" + encodeURIComponent(searchSuffix) : ""
+    window.open("https://gitgrep.pricefx.eu/search?q=" + encodedSearchValue + suffix, "_blank")
 }
