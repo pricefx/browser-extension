@@ -38,8 +38,8 @@ const GitlabHeaderInject = () => {
         checkIsDashboard()
         setChecked()
 
-        if (document.querySelector("div.group-home-panel")) setContextType("In Group")
-        else if (document.querySelector("header.project-home-panel")) setContextType("In Project")
+        if (document.body.getAttribute("data-project")) setContextType("Project")
+        else if (document.body.getAttribute("data-group")) setContextType("Group")
         else setSearchInContext(false)
     }, [])
 
@@ -82,7 +82,7 @@ const GitlabHeaderInject = () => {
             />
             {!isDashboard && (
                 <div className={`mx-4`}>
-                    <label htmlFor={"pfxExt-CodeSearch-InContext"}>{contextType}</label>
+                    <label htmlFor={"pfxExt-CodeSearch-InContext"}>In {contextType}</label>
                     <input
                         id={"pfxExt-CodeSearch-InContext"}
                         onChange={(e) => setChecked(e.target.checked)}
