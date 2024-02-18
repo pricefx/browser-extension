@@ -29,7 +29,7 @@ export const getStyle = () => {
 
 // the component that will be injected at the location specified in above PlasmoGetInlineAnchor
 const GitlabHeaderInject = () => {
-    const [search, setSearch] = useState<string>("")
+    const [searchTerm, setSearchTerm] = useState<string>("")
     const [isDashboard, setIsDashboard] = useState<boolean>(false)
     const [searchInContext, setSearchInContext] = useState<boolean>(false)
     const [contextType, setContextType] = useState<string>("Context")
@@ -55,12 +55,11 @@ const GitlabHeaderInject = () => {
         else setSearchInContext(false)
     }
 
-    const doCodeSearch = (event: any) => {
-        const searchTerm = event.target.value.toString()
+    const doCodeSearch = () => {
         if (searchTerm) {
             const contextSuffix = searchInContext ? `r:${window.location.pathname.split("/-/")?.at(0)}` : ""
             searchGitGrep(searchTerm, contextSuffix)
-            setSearch("")
+            setSearchTerm("")
         }
     }
 
@@ -69,14 +68,14 @@ const GitlabHeaderInject = () => {
             <input
                 id={"pfxExt-CodeSearch-SearchInput"}
                 type={"search"}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder=" 🔍 Search for Code"
                 className="border border-gray-500 rounded h-8 placeholder-gray-500 w-80 p-2 outline-offset-2 outline-blue-600"
                 // submit on enter key
                 onKeyDown={(e) => {
                     if (e.key === "Enter") {
-                        doCodeSearch(e)
+                        doCodeSearch()
                     }
                 }}
             />
@@ -92,6 +91,12 @@ const GitlabHeaderInject = () => {
                     />
                 </div>
             )}
+            <input
+                type={"submit"}
+                value={"Search"}
+                className={"rounded h-8 px-2 bg-blue-500 cursor-pointer"}
+                onClick={doCodeSearch}
+            />
         </div>
     )
 }
