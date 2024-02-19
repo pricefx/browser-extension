@@ -44,10 +44,18 @@ const readFiles = (dir, fileTypes, ignoreFolders) => {
 const applyPrefix = (source) => {
     const escapeRegExp = (s) => s.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
 
+    // if file contains extendTailwindMerge prefix specification, overwrite it
+    source = source.replace(new RegExp(
+            `(extendTailwindMerge.*prefix:\\s\").*\"`,
+            "g"
+        ),
+        `$1${(prefix)}"`
+    );
+
     tailwindClasses.forEach((cls) => {
         source = source.replace(
             new RegExp(
-                `(["':\\s!])(?!${prefix})(-?${escapeRegExp(cls)})(?![-/])`,
+                `([\`"':\\s!])(?!${prefix})(-?${escapeRegExp(cls)})(?![-/])`,
                 'g',
             ),
             `$1${prefix}$2`,
@@ -57,7 +65,7 @@ const applyPrefix = (source) => {
     // undo prefixing of pseudo classes eg. hover:pbx-bg-white
     source = source.replace(
         new RegExp(
-            `pbx-(\\w*):`,
+            `${prefix}(\\w*):`,
             'g'
         ),
         `$1:`
@@ -99,6 +107,12 @@ const applyPrefix = (source) => {
         `${prefix}-`
     )
 
+    // undo prefixing of manual element style setting
+    source = source.replace(new RegExp(
+        `(style\.\\w+\\s=\\s")${prefix}`,
+        "g"
+    ), `$1`)
+
     return source
 }
 
@@ -109,5 +123,5 @@ const files = readFiles(root, fileTypes, ignoreFolders);
 files.forEach(file => {
     const data = fs.readFileSync(file, "utf8");
     const newData = applyPrefix(data)
-    fs.writeFileSync (file, newData, "utf8");
+    fs.writeFileSync(file, newData, "utf8");
 });

@@ -1,5 +1,5 @@
 import { type ClassValue, clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { extendTailwindMerge } from "tailwind-merge"
 
 import type { Login, LoginData, PartialLogin } from "@/types/types"
 
@@ -8,6 +8,8 @@ export enum Theme {
     Dark = "dark",
     System = "system"
 }
+
+const twMerge = extendTailwindMerge({ prefix: "" })
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs))
