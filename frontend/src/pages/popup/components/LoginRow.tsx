@@ -10,31 +10,31 @@ const LoginRow = ({ login, handleLoginLaunch, handleFavourite }) => {
         <div
             key={login.url + login.username + login.partition}
             className={
-                "group grid cursor-pointer grid-cols-7 items-center gap-4 py-1 text-sm hover:bg-slate-200 hover:dark:bg-slate-900"
+                "group pbx-grid pbx-cursor-pointer pbx-grid-cols-7 pbx-items-center pbx-gap-4 pbx-py-1 pbx-text-sm hover:pbx-bg-slate-200 hover:dark:pbx-bg-slate-900"
             }
             onClick={() => handleLoginLaunch(login)}>
             <Button
                 size={"xs"}
                 variant={"ghost"}
                 className={clsx(
-                    " col-span-1 invisible text-slate-500 hover:text-amber-500 group-hover:visible",
-                    login.isFavourite && "visible text-amber-500"
+                    " pbx-col-span-1 pbx-invisible pbx-text-slate-500 hover:pbx-text-amber-500 pbx-group-hover:pbx-visible",
+                    login.isFavourite && "pbx-visible pbx-text-amber-500"
                 )}
                 onClick={(e) => handleFavourite(e, login)}>
-                <div className={"flex justify-center"}>
+                <div className={"pbx-flex pbx-justify-center"}>
                     <Star className={"icon-md"} />
                 </div>
             </Button>
             <div
-                className={clsx("col-span-3 mx-auto text-center", {
-                    "w-48": login.partition.length > 28
+                className={clsx("pbx-col-span-3 pbx-mx-auto pbx-text-center", {
+                    "pbx-w-48": login.partition.length > 28
                 })}>
                 <Badge
                     variant={"outline"}
-                    className={clsx("mr-2 border-0 text-white text-sm text-center min-w-[6rem] justify-center ", {
-                        "text-xxs": login.partition.length > 20,
-                        "block truncate": login.partition.length > 28,
-                        "text-foreground": isWhiteOrEmpty(login.colour)
+                    className={clsx("pbx-mr-2 pbx-border-0 pbx-text-white pbx-text-sm pbx-text-center pbx-min-w-[6rem] pbx-justify-center ", {
+                        "pbx-text-xxs": login.partition.length > 20,
+                        "pbx-block pbx-truncate": login.partition.length > 28,
+                        "pbx-text-foreground": isWhiteOrEmpty(login.colour)
                     })}
                     style={{
                         backgroundColor: isWhiteOrEmpty(login.colour) ? undefined : login.colour
@@ -42,7 +42,7 @@ const LoginRow = ({ login, handleLoginLaunch, handleFavourite }) => {
                     {login.partition}
                 </Badge>
             </div>
-            <div className={"col-span-3"}>{login.username}</div>
+            <div className={"pbx-col-span-3"}>{login.username}</div>
         </div>
     )
 }

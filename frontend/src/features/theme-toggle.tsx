@@ -13,12 +13,12 @@ const localStorage = new Storage({
 })
 
 const menuItemStyle = {
-    light: "text-sky-600 bg-sky-200",
-    dark: "text-sky-500 bg-sky-950",
-    system: "text-sky-500 bg-sky-950"
-    // "light": "text-gray-900 bg-gray-200",
-    // "dark": "text-gray-100 bg-gray-900",
-    // "system": "text-gray-100 bg-gray-900",
+    light: "pbx-text-sky-600 pbx-bg-sky-200",
+    dark: "pbx-text-sky-500 pbx-bg-sky-950",
+    system: "pbx-text-sky-500 pbx-bg-sky-950"
+    // "light": "pbx-text-gray-900 pbx-bg-gray-200",
+    // "dark": "pbx-text-gray-100 pbx-bg-gray-900",
+    // "system": "pbx-text-gray-100 pbx-bg-gray-900",
 }
 
 export const setThemeStyle = (theme: Theme) => {
@@ -55,29 +55,29 @@ const ThemeToggle = (props) => {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className={clsx("w-9 px-0", props.className)}>
-                    <Sun className="rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                    <Moon className="absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                    <span className="sr-only">Toggle theme</span>
+                <Button variant="ghost" className={clsx("pbx-w-9 pbx-px-0", props.className)}>
+                    <Sun className="pbx-rotate-0 pbx-scale-100 pbx-transition-all dark:pbx--rotate-90 dark:pbx-scale-0" />
+                    <Moon className="pbx-absolute pbx-rotate-90 pbx-scale-0 pbx-transition-all dark:pbx-rotate-0 dark:pbx-scale-100" />
+                    <span className="pbx-sr-only">Toggle theme</span>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuItem
                     onClick={() => setTheme(Theme.Light)}
                     className={themePreference === Theme.Light ? menuItemStyle[themePreference] : ""}>
-                    <Sun className="icon-sm mr-2" />
+                    <Sun className="icon-sm pbx-mr-2" />
                     <span>Light</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     onClick={() => setTheme(Theme.Dark)}
                     className={themePreference === Theme.Dark ? menuItemStyle[themePreference] : ""}>
-                    <Moon className="icon-sm mr-2" />
+                    <Moon className="icon-sm pbx-mr-2" />
                     <span>Dark</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     onClick={() => setTheme(Theme.System)}
                     className={themePreference === Theme.System ? menuItemStyle[themePreference] : ""}>
-                    <Laptop className="icon-sm mr-2" />
+                    <Laptop className="icon-sm pbx-mr-2" />
                     <span>System</span>
                 </DropdownMenuItem>
             </DropdownMenuContent>

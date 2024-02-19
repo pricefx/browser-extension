@@ -18,7 +18,7 @@ export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
 // TODO: replaces element
 // export const getRootContainer = () => document.getElementById("pfxui-login__submit-button").parentElement
 
-// TODO: fixed position
+// TODO: pbx-fixed position
 // export const getOverlayAnchor: PlasmoGetOverlayAnchor = async () =>
 //     document.getElementById("pfxui-login__submit-button")
 
@@ -201,8 +201,8 @@ const EnvStyle = () => {
             <div
                 id={"PartitionLabelFooter"}
                 className={clsx(
-                    "absolute left-0 top-0 -mt-5 h-5 w-full text-center text-sm font-semibold",
-                    isWhiteOrEmpty(colour) ? "text-slate-800" : "text-white"
+                    "pbx-absolute pbx-left-0 pbx-top-0 pbx--mt-5 pbx-h-5 pbx-w-full pbx-text-center pbx-text-sm pbx-font-semibold",
+                    isWhiteOrEmpty(colour) ? "pbx-text-slate-800" : "pbx-text-white"
                 )}
                 style={{ backgroundColor: isWhiteOrEmpty(colour) ? undefined : colour }}>
                 <p>

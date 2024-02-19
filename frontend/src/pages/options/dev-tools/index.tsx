@@ -37,7 +37,7 @@ const PREFS: PreferenceData[] = [
         exampleImage: prettyLogsImage,
         preferenceKey: StorageKey.PrefPrettyJsonLogsEnabled,
         children: (
-            <Alert variant={"warning"} className="mt-2">
+            <Alert variant={"warning"} className="pbx-mt-2">
                 <AlertTriangle className="icon-md" />
                 <div>
                     <AlertDescription>
@@ -60,15 +60,15 @@ const syncStorage = new Storage({
 })
 
 const navItemClass =
-    "gap-1 mx-0.5 my-1 flex h-7 items-center justify-center rounded-lg border-2 dark:border-white/50 dark:hover:border-white hover:border-foreground px-1 py-3.5 text-sm dark:text-white dark:hover:bg-opacity-70"
+    "pbx-gap-1 pbx-mx-0.5 pbx-my-1 pbx-flex pbx-h-7 pbx-items-center pbx-justify-center pbx-rounded-lg pbx-border-2 dark:pbx-border-white/50 dark:hover:pbx-border-white hover:pbx-border-foreground pbx-px-1 pbx-py-3.5 pbx-text-sm dark:pbx-text-white dark:hover:pbx-bg-opacity-70"
 
 const DevTools = ({ handleNav }: { page?: string; handleNav: (s: string) => void }) => {
     const [theme] = useTheme()
     return (
         <Container>
-            <div className="flex justify-center">
-                <div className={"w-full space-y-4"}>
-                    <p className={"py-4 text-base font-semibold"}>
+            <div className="pbx-flex pbx-justify-center">
+                <div className={"pbx-w-full pbx-space-y-4"}>
+                    <p className={"pbx-py-4 pbx-text-base pbx-font-semibold"}>
                         These settings are intended for Pricefx developers.
                     </p>
                     <Gitgrep theme={theme} syncStorage={syncStorage} />

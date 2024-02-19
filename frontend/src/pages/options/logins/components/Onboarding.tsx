@@ -5,9 +5,9 @@ import PasswordDialog from "@/features/PasswordDialog"
 import { Container } from "@/pages/options"
 
 const cardStyle =
-    "w-1/2 max-w-sm cursor-pointer items-center gap-1 rounded-md border border-slate-400 p-8 hover:border-foreground dark:border-slate-500 hover:dark:border-foreground"
+    "pbx-w-1/2 pbx-max-w-sm pbx-cursor-pointer pbx-items-center pbx-gap-1 pbx-rounded-md pbx-border pbx-border-slate-400 pbx-p-8 hover:pbx-border-foreground dark:pbx-border-slate-500 hover:dark:pbx-border-foreground"
 const cardItemStyle =
-    "mr-8 flex items-center justify-start space-x-4 text-xl font-semibold text-accent-foreground group-hover:text-foreground"
+    "pbx-mr-8 pbx-flex pbx-items-center pbx-justify-start pbx-space-x-4 pbx-text-xl pbx-font-semibold pbx-text-accent-foreground pbx-group-hover:pbx-text-foreground"
 const Onboarding = ({ init, sessionStorage, navigateToBackup }) => {
     const [passwordModalOpen, setPasswordModalOpen] = useState(false)
     return (
@@ -23,22 +23,22 @@ const Onboarding = ({ init, sessionStorage, navigateToBackup }) => {
                 sessionStorage={sessionStorage}
             />
             <Container>
-                <div className="my-8 flex items-center justify-center gap-8">
+                <div className="pbx-my-8 pbx-flex pbx-items-center pbx-justify-center pbx-gap-8">
                     <div className={cardStyle} onClick={() => setPasswordModalOpen(true)}>
                         <div className={cardItemStyle}>
-                            <Rocket className={"mr-1 text-pricefx-blue"} />
+                            <Rocket className={"pbx-mr-1 pbx-text-pricefx-blue"} />
                             <span>Create new Vault</span>
                         </div>
-                        <div className={"mt-2 text-left text-sm text-slate-500"}>
+                        <div className={"pbx-mt-2 pbx-text-left pbx-text-sm pbx-text-slate-500"}>
                             Create a new vault password, then start adding your logins
                         </div>
                     </div>
                     <div className={cardStyle} onClick={navigateToBackup}>
                         <div className={cardItemStyle}>
-                            <DatabaseBackup className={"mr-1 text-pricefx-orange"} />
+                            <DatabaseBackup className={"pbx-mr-1 pbx-text-pricefx-orange"} />
                             <span>Restore From Backup</span>
                         </div>
-                        <div className={"mt-2 text-left text-sm text-slate-500"}>
+                        <div className={"pbx-mt-2 pbx-text-left pbx-text-sm pbx-text-slate-500"}>
                             Upload your encrypted backup or json data to restore your vault
                         </div>
                     </div>

@@ -40,7 +40,7 @@ const DF_VIEW = /^#\/pa\/data-manager\/datafeeds\/\d+\.DMF$/
 // TODO: replaces element
 // export const getRootContainer = () => document.getElementById("pfxui-login__submit-button").parentElement
 
-// TODO: fixed position
+// TODO: pbx-fixed position
 // export const getOverlayAnchor: PlasmoGetOverlayAnchor = async () =>
 //     document.getElementById("pfxui-login__submit-button")
 
@@ -49,7 +49,7 @@ export const getStyle = () => {
     style.textContent = cssText
     style.textContent += `
 #plasmo-shadow-container {
-    z-index: 1000 !important;    
+    pbx-z-index: 1000 !important;    
 }`
     return style
 }
@@ -170,51 +170,51 @@ const DataloadDropdown = () => {
     if (!show || !relatedDlsEnabled || (!window.location.hash.endsWith("DM") && !window.location.hash.endsWith("DS"))) {
         return null
     }
-    const chevronClass = "ml-1 icon-md font-bold"
+    const chevronClass = "pbx-ml-1 icon-md pbx-font-bold"
 
     return (
         <DropdownMenu open={open} onOpenChange={setOpen}>
             <DropdownMenuTrigger>
-                <div className="absolute left-8 -mt-2 w-40">
+                <div className="pbx-absolute pbx-left-8 pbx--mt-2 pbx-w-40">
                     <Button
                         variant={"ghost"}
                         className={clsx(
-                            "leading-tight pl-4 pr-2 ml-4",
-                            true ? "h-8 text-sm mx-1 " : "h-10 text-base mx-2"
+                            "pbx-leading-tight pbx-pl-4 pbx-pr-2 pbx-ml-4",
+                            true ? "pbx-h-8 pbx-text-sm pbx-mx-1 " : "pbx-h-10 pbx-text-base pbx-mx-2"
                         )}>
                         DataLoads
                         {open ? <ChevronUp className={chevronClass} /> : <ChevronDown className={chevronClass} />}
                     </Button>
                 </div>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className={"absolute left-12 z-[1000] mt-5 w-max"}>
+            <DropdownMenuContent className={"pbx-absolute pbx-left-12 pbx-z-[1000] pbx-mt-5 pbx-w-max"}>
                 {dataLoads.length > 0 ? (
                     <>
                         {isLoading && (
-                            <div className="absolute inset-0 bg-slate-300/10 transition-opacity">
-                                <div className="flex h-full w-full items-center justify-center opacity-25">
+                            <div className="pbx-absolute pbx-inset-0 pbx-bg-slate-300/10 pbx-transition-opacity">
+                                <div className="pbx-flex pbx-h-full pbx-w-full pbx-items-center pbx-justify-center pbx-opacity-25">
                                     <Spinner />
                                 </div>
                             </div>
                         )}
-                        <div className="grid gap-1">
+                        <div className="pbx-grid pbx-gap-1">
                             {dataLoads.map((dl) => (
                                 <DropdownMenuItem asChild>
                                     <a
                                         href={"/app/modules/#/pa/data-manager/dataloads/" + dl.typedId}
-                                        className={"grid cursor-pointer grid-cols-4 gap-2 text-slate-800"}>
-                                        <div className={"col-span-3 flex w-full text-sm"}>
+                                        className={"pbx-grid pbx-cursor-pointer pbx-grid-cols-4 pbx-gap-2 pbx-text-slate-800"}>
+                                        <div className={"pbx-col-span-3 pbx-flex pbx-w-full pbx-text-sm"}>
                                             {dl.type?.includes("CALCULATION") ? dl.label : dl.type}
                                         </div>
                                         <Badge
                                             variant={"outline"}
                                             className={clsx(
-                                                "ml-2 border-0 rounded-sm text-xs justify-center bg-slate-200 ",
+                                                "pbx-ml-2 pbx-border-0 pbx-rounded-sm pbx-text-xs pbx-justify-center pbx-bg-slate-200 ",
                                                 {
-                                                    "bg-red-100 text-red-800": dl.status === "ERROR",
-                                                    "bg-green-100 text-green-800": dl.status === "READY",
-                                                    "bg-blue-100 text-blue-800": dl.status === "DRAFT",
-                                                    "bg-amber-100 text-amber-800":
+                                                    "pbx-bg-red-100 pbx-text-red-800": dl.status === "ERROR",
+                                                    "pbx-bg-green-100 pbx-text-green-800": dl.status === "READY",
+                                                    "pbx-bg-blue-100 pbx-text-blue-800": dl.status === "DRAFT",
+                                                    "pbx-bg-amber-100 pbx-text-amber-800":
                                                         dl.status === "PROCESSING" || dl.status === "PENDING"
                                                 }
                                             )}>
@@ -227,9 +227,9 @@ const DataloadDropdown = () => {
                     </>
                 ) : (
                     <div className="">
-                        <Skeleton className="m-2 h-6 w-44 px-2 py-0.5" />
-                        <Skeleton className="m-2 h-6 w-44 px-2 py-0.5" />
-                        <Skeleton className="m-2 h-6 w-44 px-2 py-0.5" />
+                        <Skeleton className="pbx-m-2 pbx-h-6 pbx-w-44 pbx-px-2 pbx-py-0.5" />
+                        <Skeleton className="pbx-m-2 pbx-h-6 pbx-w-44 pbx-px-2 pbx-py-0.5" />
+                        <Skeleton className="pbx-m-2 pbx-h-6 pbx-w-44 pbx-px-2 pbx-py-0.5" />
                     </div>
                 )}
             </DropdownMenuContent>

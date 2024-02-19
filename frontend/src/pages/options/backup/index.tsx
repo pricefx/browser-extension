@@ -67,8 +67,8 @@ const Backup = ({ sessionStorage, navigateToLogins }) => {
                 toast({
                     variant: "destructive",
                     description: (
-                        <div className={"flex gap-2"}>
-                            <XCircle className={"icon-md !text-red-500"} />
+                        <div className={"pbx-flex pbx-gap-2"}>
+                            <XCircle className={"icon-md !pbx-text-red-500"} />
                             Incorrect Password
                         </div>
                     )
@@ -114,8 +114,8 @@ const Backup = ({ sessionStorage, navigateToLogins }) => {
                         toast({
                             variant: "destructive",
                             description: (
-                                <div className={"flex gap-2"}>
-                                    <XCircle className={"icon-md !text-red-500"} />
+                                <div className={"pbx-flex pbx-gap-2"}>
+                                    <XCircle className={"icon-md !pbx-text-red-500"} />
                                     Error parsing JSON file
                                 </div>
                             )
@@ -133,8 +133,8 @@ const Backup = ({ sessionStorage, navigateToLogins }) => {
             await encryptAndSave(pw, secureStorage, data)
             toast({
                 description: (
-                    <div className={"flex gap-2"}>
-                        <Check className={"icon-md !text-green-500"} />
+                    <div className={"pbx-flex pbx-gap-2"}>
+                        <Check className={"icon-md !pbx-text-green-500"} />
                         Successfully restored logins
                     </div>
                 )
@@ -167,8 +167,8 @@ const Backup = ({ sessionStorage, navigateToLogins }) => {
                 toast({
                     variant: "destructive",
                     description: (
-                        <div className={"flex gap-2"}>
-                            <XCircle className={"icon-md !text-red-500"} />
+                        <div className={"pbx-flex pbx-gap-2"}>
+                            <XCircle className={"icon-md !pbx-text-red-500"} />
                             Incorrect Password
                         </div>
                     )
@@ -201,20 +201,20 @@ const Backup = ({ sessionStorage, navigateToLogins }) => {
             />
             <input
                 type={"file"}
-                className={"hidden"}
+                className={"pbx-hidden"}
                 accept={acceptFileType}
                 ref={fileUpload}
                 onChange={handleFileUpload}
             />
-            <div className="flex h-8 justify-center gap-2">
+            <div className="pbx-flex pbx-h-8 pbx-justify-center pbx-gap-2">
                 <Badge
-                    className={"cursor-pointer hover:bg-slate-300 hover:dark:bg-slate-700"}
+                    className={"pbx-cursor-pointer hover:pbx-bg-slate-300 hover:dark:pbx-bg-slate-700"}
                     onClick={() => setSelected(BackupType.Encrypted)}
                     variant={isSelected(BackupType.Encrypted) ? "outline" : "ghost"}>
                     Encrypted
                 </Badge>
                 <Badge
-                    className={"cursor-pointer hover:bg-slate-300 hover:dark:bg-slate-700"}
+                    className={"pbx-cursor-pointer hover:pbx-bg-slate-300 hover:dark:pbx-bg-slate-700"}
                     onClick={() => setSelected(BackupType.JSON)}
                     variant={isSelected(BackupType.JSON) ? "outline" : "ghost"}>
                     Json
@@ -224,17 +224,17 @@ const Backup = ({ sessionStorage, navigateToLogins }) => {
             {/*Encrypted String TAB*/}
             {isSelected(BackupType.Encrypted) && (
                 <>
-                    <div className="mx-auto flex max-w-lg justify-center">
+                    <div className="pbx-mx-auto pbx-flex pbx-max-w-lg pbx-justify-center">
                         <Textarea
-                            className={"my-4 max-w-lg break-words border-slate-500"}
+                            className={"pbx-my-4 pbx-max-w-lg pbx-break-words pbx-border-slate-500"}
                             rows={20}
                             value={encryptedString}
                             readOnly
                         />
                     </div>
-                    <div className={"mx-auto mt-4 flex max-w-lg justify-end gap-4"}>
+                    <div className={"pbx-mx-auto pbx-mt-4 pbx-flex pbx-max-w-lg pbx-justify-end pbx-gap-4"}>
                         <Button variant={"outline"} onClick={() => fileUpload.current?.click()}>
-                            <FileInput className={"icon-md mr-2"} />
+                            <FileInput className={"icon-md pbx-mr-2"} />
                             Upload
                         </Button>
                         <Button
@@ -242,7 +242,7 @@ const Backup = ({ sessionStorage, navigateToLogins }) => {
                             onClick={() =>
                                 downloadTxtFile(encryptedString, `pricefx_vault_excrypted_${formatTodayDate()}.txt`)
                             }>
-                            <FileDown className={"icon-md mr-2"} />
+                            <FileDown className={"icon-md pbx-mr-2"} />
                             Download Backup
                         </Button>
                     </div>
@@ -251,19 +251,19 @@ const Backup = ({ sessionStorage, navigateToLogins }) => {
 
             {/*JSON TAB*/}
             {isSelected(BackupType.JSON) && (
-                <div className={"mx-auto mt-4 gap-4"}>
+                <div className={"pbx-mx-auto pbx-mt-4 pbx-gap-4"}>
                     {json || !encryptedString ? (
                         <>
-                            <div className="mx-auto flex max-w-lg justify-center">
+                            <div className="pbx-mx-auto pbx-flex pbx-max-w-lg pbx-justify-center">
                                 <Textarea
-                                    className={"my-4 max-w-lg break-words border-slate-500"}
+                                    className={"pbx-my-4 pbx-max-w-lg pbx-break-words pbx-border-slate-500"}
                                     rows={30}
                                     value={json}
                                     onChange={(e) => setJson(e.target.value)}
                                 />
                             </div>
 
-                            <div className={"mx-auto mt-4 flex max-w-lg justify-end gap-4"}>
+                            <div className={"pbx-mx-auto pbx-mt-4 pbx-flex pbx-max-w-lg pbx-justify-end pbx-gap-4"}>
                                 <Button
                                     variant={"outline"}
                                     onClick={() => handleRestoreFromJson()}
@@ -271,7 +271,7 @@ const Backup = ({ sessionStorage, navigateToLogins }) => {
                                     Restore
                                 </Button>
                                 <Button variant={"outline"} onClick={() => fileUpload.current?.click()}>
-                                    <FileInput className={"icon-md mr-2"} />
+                                    <FileInput className={"icon-md pbx-mr-2"} />
                                     Upload
                                 </Button>
                                 <Button
@@ -280,30 +280,30 @@ const Backup = ({ sessionStorage, navigateToLogins }) => {
                                         downloadTxtFile(json, `pricefx_vault_json_${formatTodayDate()}.json`)
                                     }
                                     disabled={!validJson()}>
-                                    <FileDown className={"icon-md mr-2"} />
+                                    <FileDown className={"icon-md pbx-mr-2"} />
                                     Download
                                 </Button>
                             </div>
                         </>
                     ) : (
-                        <div className={"my-4 space-y-4"}>
-                            <p className="mt-8 text-center text-base font-semibold leading-none">
+                        <div className={"pbx-my-4 pbx-space-y-4"}>
+                            <p className="pbx-mt-8 pbx-text-center pbx-text-base pbx-font-semibold pbx-leading-none">
                                 {"Enter your password to retrieve or restore your raw json backup"}
                             </p>
-                            <p className="text-center text-base leading-none text-red-500">
+                            <p className="pbx-text-center pbx-text-base pbx-leading-none pbx-text-red-500">
                                 {"Warning: Your partition passwords will be available in plaintext!"}
                             </p>
-                            <form onSubmit={handleUnlock} className={"flex justify-center gap-4"}>
+                            <form onSubmit={handleUnlock} className={"pbx-flex pbx-justify-center pbx-gap-4"}>
                                 <Input
                                     autoFocus
                                     placeholder={"Password"}
                                     type={"password"}
-                                    className={"w-56 max-w-sm border-slate-500 bg-transparent font-semibold"}
+                                    className={"pbx-w-56 pbx-max-w-sm pbx-border-slate-500 pbx-bg-transparent pbx-font-semibold"}
                                     value={pw}
                                     onChange={(e) => setPw(e.target.value)}
                                 />
                                 <Button variant={"gradient"} type={"submit"}>
-                                    <Unlock className={"icon-sm mr-2"} />
+                                    <Unlock className={"icon-sm pbx-mr-2"} />
                                     Unlock
                                 </Button>
                             </form>

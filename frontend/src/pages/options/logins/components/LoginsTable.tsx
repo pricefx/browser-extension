@@ -16,7 +16,7 @@ import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
 import type { LoginData } from "@/types/types"
 
-const cardClasses = "bg-gradient-to-r dark:from-gray-800 from-gray-200 dark:to-slate-900 to-slate-100"
+const cardClasses = "pbx-bg-gradient-to-r dark:pbx-from-gray-800 pbx-from-gray-200 dark:pbx-to-slate-900 pbx-to-slate-100"
 const headers: {
     value: string
     label: string
@@ -110,11 +110,11 @@ const LoginsTable = ({
                 variant: "destructive",
                 description: (
                     <>
-                        <div className={"flex gap-2"}>
-                            <XCircle className={"icon-md !text-red-500"} />
+                        <div className={"pbx-flex pbx-gap-2"}>
+                            <XCircle className={"icon-md !pbx-text-red-500"} />
                             Duplicate Login Detected!
                         </div>
-                        <div className={"mt-2"}>
+                        <div className={"pbx-mt-2"}>
                             <p>URL: {duplicateLogin.duplicate.url}</p>
                             <p>Partition: {duplicateLogin.duplicate.partition}</p>
                             <p>Username: {duplicateLogin.duplicate.username}</p>
@@ -171,9 +171,9 @@ const LoginsTable = ({
 
     const getStickySpacing = (isEdit: boolean) => {
         if (isEdit) {
-            return "top-[6.5rem]"
+            return "pbx-top-[6.5rem]"
         } else {
-            return "top-[3.5rem]"
+            return "pbx-top-[3.5rem]"
         }
     }
     const rowSelectAction = (login: LoginData) => {
@@ -237,8 +237,8 @@ const LoginsTable = ({
             variant: "success",
             description: (
                 <>
-                    <div className={"flex gap-2"}>
-                        <Check className={"icon-md !text-green-500"} />
+                    <div className={"pbx-flex pbx-gap-2"}>
+                        <Check className={"icon-md !pbx-text-green-500"} />
                         Password Copied to Clipboard!
                     </div>
                 </>
@@ -278,12 +278,12 @@ const LoginsTable = ({
 
     return (
         <Container>
-            <div className={clsx(cardClasses, "sticky top-0")}>
-                <div className="flex py-2">
-                    <div className="flex items-center justify-end">
+            <div className={clsx(cardClasses, "pbx-sticky pbx-top-0")}>
+                <div className="pbx-flex pbx-py-2">
+                    <div className="pbx-flex pbx-items-center pbx-justify-end">
                         <Input
                             autoFocus
-                            className={"w-64 border-slate-500 bg-transparent font-semibold"}
+                            className={"pbx-w-64 pbx-border-slate-500 pbx-bg-transparent pbx-font-semibold"}
                             type={"text"}
                             placeholder={activeData.length ? `Filter ${activeData.length ?? ""} logins..` : ""}
                             disabled={activeData.length === 0}
@@ -293,45 +293,45 @@ const LoginsTable = ({
                         {filterText && (
                             <Button
                                 variant={"ghost"}
-                                className={"absolute mr-1 px-3"}
+                                className={"pbx-absolute pbx-mr-1 pbx-px-3"}
                                 size={"sm"}
                                 onClick={() => setFilterText("")}>
-                                <X className="icon-md text-slate-400" />
+                                <X className="icon-md pbx-text-slate-400" />
                             </Button>
                         )}
                     </div>
                     {selectedRowCount > 0 && (
                         <>
-                            <Button variant={"ghost"} className={"ml-auto"} onClick={clearSelected}>
+                            <Button variant={"ghost"} className={"pbx-ml-auto"} onClick={clearSelected}>
                                 Clear Selection
                             </Button>
-                            <Button variant={"ghost"} className={"ml-4"} onClick={archiveSelected}>
-                                <Archive className="icon-md mr-2" />
+                            <Button variant={"ghost"} className={"pbx-ml-4"} onClick={archiveSelected}>
+                                <Archive className="icon-md pbx-mr-2" />
                                 Archive {selectedRowCount}
                             </Button>
-                            <Button variant={"destructive"} className={"ml-4"} onClick={() => setConfirmDelete(true)}>
-                                <Trash2 className="icon-md mr-2" />
+                            <Button variant={"destructive"} className={"pbx-ml-4"} onClick={() => setConfirmDelete(true)}>
+                                <Trash2 className="icon-md pbx-mr-2" />
                                 Delete {selectedRowCount}
                             </Button>
                         </>
                     )}
-                    <Button variant={"secondary"} className={"ml-auto"} onClick={() => setPasteLoginOpen(true)}>
-                        <ClipboardPaste className="icon-md mr-2" />
+                    <Button variant={"secondary"} className={"pbx-ml-auto"} onClick={() => setPasteLoginOpen(true)}>
+                        <ClipboardPaste className="icon-md pbx-mr-2" />
                         Paste login
                     </Button>
                     {!newLogin && (
-                        <Button variant={"gradient"} className={"ml-2"} onClick={() => setNewLogin(true)}>
-                            <Plus className="icon-md mr-2" />
+                        <Button variant={"gradient"} className={"pbx-ml-2"} onClick={() => setNewLogin(true)}>
+                            <Plus className="icon-md pbx-mr-2" />
                             New Login
                         </Button>
                     )}
                 </div>
 
                 {newLogin && (
-                    <div className={clsx(cardClasses, "flex sticky space-x-2 py-1")}>
+                    <div className={clsx(cardClasses, "pbx-flex pbx-sticky pbx-space-x-2 pbx-py-1")}>
                         <Input
                             autoFocus
-                            className={"border-slate-500 font-semibold"}
+                            className={"pbx-border-slate-500 pbx-font-semibold"}
                             type={"text"}
                             placeholder={"URL"}
                             name={"url"}
@@ -340,7 +340,7 @@ const LoginsTable = ({
                         />
 
                         <Input
-                            className={"w-32 border-slate-500 font-semibold"}
+                            className={"pbx-w-32 pbx-border-slate-500 pbx-font-semibold"}
                             type={"text"}
                             placeholder={"Partition"}
                             name={"partition"}
@@ -349,7 +349,7 @@ const LoginsTable = ({
                         />
 
                         <Input
-                            className={"w-44 border-slate-500 font-semibold"}
+                            className={"pbx-w-44 pbx-border-slate-500 pbx-font-semibold"}
                             type={"text"}
                             placeholder={"Username"}
                             name={"username"}
@@ -358,23 +358,23 @@ const LoginsTable = ({
                         />
 
                         <Input
-                            className={"w-32 border-slate-500 font-semibold"}
+                            className={"pbx-w-32 pbx-border-slate-500 pbx-font-semibold"}
                             type={"password"}
                             placeholder={"Password"}
                             name={"password"}
                             value={newLoginData.password}
                             onChange={handleNewLoginChange}
                         />
-                        <div className={"w-72"}>
-                            <div className="relative w-32">
+                        <div className={"pbx-w-72"}>
+                            <div className="pbx-relative pbx-w-32">
                                 <Input
-                                    className={"w-full cursor-pointer border-slate-500 bg-background p-0 font-semibold"}
+                                    className={"pbx-w-full pbx-cursor-pointer pbx-border-slate-500 pbx-bg-background pbx-p-0 pbx-font-semibold"}
                                     type={"color"}
                                     name={"colour"}
                                     value={newLoginData.colour}
                                     onChange={handleNewLoginChange}
                                 />
-                                <span className="pointer-events-none absolute bottom-1/4 left-1/4 text-base text-white">
+                                <span className="pbx-pointer-events-none pbx-absolute pbx-bottom-1/4 pbx-left-1/4 pbx-text-base pbx-text-white">
                                     {newLoginData.colour}
                                 </span>
                             </div>
@@ -388,7 +388,7 @@ const LoginsTable = ({
                     </div>
                 )}
                 {!isVaultInitialised && (
-                    <div className={"py-1"}>
+                    <div className={"pbx-py-1"}>
                         <Alert variant={"warning"}>
                             <AlertTriangle className="icon-md" />
                             <div>
@@ -398,13 +398,13 @@ const LoginsTable = ({
                                     <p>You will need this password to unlock the vault between browser sessions.</p>
                                 </AlertDescription>
                             </div>
-                            <div className={"flex"}>
+                            <div className={"pbx-flex"}>
                                 <form onSubmit={handleCreateMasterPassword}>
-                                    <div className={"flex justify-end"}>
+                                    <div className={"pbx-flex pbx-justify-end"}>
                                         <Input
                                             autoFocus
                                             className={
-                                                "mr-4 mt-4 w-44 border-slate-500 font-semibold text-black dark:text-white"
+                                                "pbx-mr-4 pbx-mt-4 pbx-w-44 pbx-border-slate-500 pbx-font-semibold pbx-text-black dark:pbx-text-white"
                                             }
                                             type={"password"}
                                             placeholder={"Password"}
@@ -414,7 +414,7 @@ const LoginsTable = ({
                                         />
                                         <Input
                                             className={
-                                                "mr-4 mt-4 w-44 border-slate-500 font-semibold text-black dark:text-white"
+                                                "pbx-mr-4 pbx-mt-4 pbx-w-44 pbx-border-slate-500 pbx-font-semibold pbx-text-black dark:pbx-text-white"
                                             }
                                             type={"password"}
                                             placeholder={"Confirm"}
@@ -426,7 +426,7 @@ const LoginsTable = ({
                                             type={"submit"}
                                             variant={isPasswordValid() ? "gradient" : "default2"}
                                             disabled={!isPasswordValid()}
-                                            className={"mt-4 w-32 font-semibold"}>
+                                            className={"pbx-mt-4 pbx-w-32 pbx-font-semibold"}>
                                             Save
                                         </Button>
                                     </div>
@@ -437,11 +437,11 @@ const LoginsTable = ({
                 )}
             </div>
             <Table>
-                <thead className={clsx("sticky bg-slate-300 dark:bg-slate-500", getStickySpacing(newLogin))}>
+                <thead className={clsx("pbx-sticky pbx-bg-slate-300 dark:pbx-bg-slate-500", getStickySpacing(newLogin))}>
                     <tr>
                         <Table.TH></Table.TH>
                         {headers.map((header) => (
-                            <Table.TH key={"thead-" + header.label} alignText={header.align} className={"text-md"}>
+                            <Table.TH key={"thead-" + header.label} alignText={header.align} className={"pbx-text-md"}>
                                 {header.label}
                             </Table.TH>
                         ))}
@@ -452,9 +452,9 @@ const LoginsTable = ({
                 <Table.TBody>
                     {!isStorageLoaded && (
                         <tr>
-                            <Table.TD colSpan={7} rowSpan={1} className="p-8 text-center text-foreground ">
-                                <div className={"flex justify-center"}>
-                                    <span className="flex items-center gap-2 text-base font-bold">
+                            <Table.TD colSpan={7} rowSpan={1} className="pbx-p-8 pbx-text-center pbx-text-foreground ">
+                                <div className={"pbx-flex pbx-justify-center"}>
+                                    <span className="pbx-flex pbx-items-center pbx-gap-2 pbx-text-base pbx-font-bold">
                                         <Spinner />
                                         Loading...
                                     </span>
@@ -464,13 +464,13 @@ const LoginsTable = ({
                     )}
                     {isStorageLoaded && filteredData.length === 0 && (
                         <tr>
-                            <Table.TD colSpan={7} rowSpan={1} className="p-8 text-center text-foreground">
+                            <Table.TD colSpan={7} rowSpan={1} className="pbx-p-8 pbx-text-center pbx-text-foreground">
                                 <p>No Logins Found.</p>
                                 {!isVaultInitialised && (
                                     <>
                                         <p> Add Logins to get started 👆</p>
                                         <p>👇 Or restore from a backup</p>
-                                        <p className={"mt-4"}>
+                                        <p className={"pbx-mt-4"}>
                                             <Button variant={"secondary"} onClick={navigateToBackup}>
                                                 Restore
                                             </Button>
@@ -494,25 +494,25 @@ const LoginsTable = ({
                             <tr
                                 key={i}
                                 className={clsx(
-                                    "cursor-pointer hover:bg-slate-50 hover:dark:bg-slate-950 items-center",
+                                    "pbx-cursor-pointer hover:pbx-bg-slate-50 hover:dark:pbx-bg-slate-950 pbx-items-center",
                                     {
-                                        "bg-slate-400 dark:bg-slate-600": item.isSelected,
-                                        "!bg-red-700 !bg-opacity-50": weakPassword
+                                        "pbx-bg-slate-400 dark:pbx-bg-slate-600": item.isSelected,
+                                        "!pbx-bg-red-700 !pbx-bg-opacity-50": weakPassword
                                     }
                                 )}
                                 onClick={() => rowSelectAction(item)}>
                                 <Table.TD
                                     noPadding={compactRows}
                                     alignText={"center"}
-                                    className={"flex justify-center p-1 text-base"}>
+                                    className={"pbx-flex pbx-justify-center pbx-p-1 pbx-text-base"}>
                                     {item.isSelected ? (
-                                        <Check className={"icon-md text-foreground"} />
+                                        <Check className={"icon-md pbx-text-foreground"} />
                                     ) : weakPassword ? (
                                         <TooltipProvider delayDuration={0}>
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
                                                     <AlertTriangle
-                                                        className={"icon-md text-red-500"}
+                                                        className={"icon-md pbx-text-red-500"}
                                                         onClick={(e) => {
                                                             e.stopPropagation()
                                                             updatePasswordAction(item)
@@ -525,24 +525,24 @@ const LoginsTable = ({
                                             </Tooltip>
                                         </TooltipProvider>
                                     ) : (
-                                        item.isFavourite && <Star className={"icon-md text-amber-500"} />
+                                        item.isFavourite && <Star className={"icon-md pbx-text-amber-500"} />
                                     )}
                                 </Table.TD>
-                                <Table.TD noPadding={compactRows} className={"text-base"}>
+                                <Table.TD noPadding={compactRows} className={"pbx-text-base"}>
                                     {item.url}
                                 </Table.TD>
-                                <Table.TD noPadding={compactRows} className={"text-base"}>
+                                <Table.TD noPadding={compactRows} className={"pbx-text-base"}>
                                     {item.partition}
                                 </Table.TD>
-                                <Table.TD noPadding={compactRows} className={"text-base"}>
+                                <Table.TD noPadding={compactRows} className={"pbx-text-base"}>
                                     {item.username}
                                 </Table.TD>
-                                <Table.TD noPadding={compactRows} className={"py-1.5 pr-6 text-base"}>
-                                    <div className={"inline-block h-4 w-full bg-slate-300 dark:bg-slate-700"}></div>
+                                <Table.TD noPadding={compactRows} className={"pbx-py-1.5 pbx-pr-6 pbx-text-base"}>
+                                    <div className={"pbx-inline-block pbx-h-4 pbx-w-full pbx-bg-slate-300 dark:pbx-bg-slate-700"}></div>
                                 </Table.TD>
                                 <Table.TD noPadding={compactRows} alignText={"center"}>
                                     <div
-                                        className={"rounded-md text-white"}
+                                        className={"pbx-rounded-md pbx-text-white"}
                                         style={{
                                             backgroundColor: item.colour
                                         }}>
@@ -550,11 +550,11 @@ const LoginsTable = ({
                                     </div>
                                 </Table.TD>
                                 {globalLoginPath.setIndividual && (
-                                    <Table.TD noPadding={compactRows} className={"px-2 text-base"}>
+                                    <Table.TD noPadding={compactRows} className={"pbx-px-2 pbx-text-base"}>
                                         {item.unityUri}
                                     </Table.TD>
                                 )}
-                                <Table.TD noPadding={compactRows} className={"flex justify-end"}>
+                                <Table.TD noPadding={compactRows} className={"pbx-flex pbx-justify-end"}>
                                     <LoginsRowAction
                                         item={item}
                                         doLoginAction={rowLoginAction}

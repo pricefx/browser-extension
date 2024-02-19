@@ -33,16 +33,16 @@ const PreferenceItemSelect = ({
     )
 
     return (
-        <div className="flex justify-center">
-            <div className={clsx("w-full max-w-xl space-y-8 rounded-md border p-4 border-slate-500")}>
-                <div className={"mt-2 grid grid-cols-2 gap-2 space-x-4"}>
-                    <div className="space-y-1 ">
-                        <p className="text-base font-semibold leading-none">{title}</p>
-                        <p className="text-sm text-muted-foreground">{description}</p>
+        <div className="pbx-flex pbx-justify-center">
+            <div className={clsx("pbx-w-full pbx-max-w-xl pbx-space-y-8 pbx-rounded-md pbx-border pbx-p-4 pbx-border-slate-500")}>
+                <div className={"pbx-mt-2 pbx-grid pbx-grid-cols-2 pbx-gap-2 pbx-space-x-4"}>
+                    <div className="pbx-space-y-1 ">
+                        <p className="pbx-text-base pbx-font-semibold pbx-leading-none">{title}</p>
+                        <p className="pbx-text-sm pbx-text-muted-foreground">{description}</p>
                     </div>
-                    <div className={"flex justify-end"}>
+                    <div className={"pbx-flex pbx-justify-end"}>
                         <Select value={preferenceState} onValueChange={setPreference}>
-                            <SelectTrigger className="w-[180px] border-slate-700">
+                            <SelectTrigger className="pbx-w-[180px] pbx-border-slate-700">
                                 <SelectValue placeholder="Select a fruit" />
                             </SelectTrigger>
                             <SelectContent>

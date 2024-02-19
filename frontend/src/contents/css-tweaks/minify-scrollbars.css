@@ -28,6 +28,6 @@
 
 *::-webkit-scrollbar-thumb {
     background-color: var(--scroll-bar-color);
-    border-radius: 20px;
+    pbx-border-radius: 20px;
     border: 3px solid var(--scroll-bar-bg-color);
 }

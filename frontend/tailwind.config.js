@@ -2,7 +2,7 @@
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-    prefix: "",
+    prefix: "pbx-",
     darkMode: ["class", '[data-color-mode="dark"]'],
     content: ["./src/**/*.{ts,tsx,html}"],
     theme: {

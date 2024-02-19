@@ -137,24 +137,24 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
 
         return (
             <div
-                className={cn("group flex items-center gap-2 rounded-md bg-background", {
-                    "bg-background/30": !navItem.enabled,
-                    "ring-2 ring-amber-400 dark:ring-amber-600": !navItem.label
+                className={cn("group pbx-flex pbx-items-center pbx-gap-2 pbx-rounded-md pbx-bg-background", {
+                    "pbx-bg-background/30": !navItem.enabled,
+                    "pbx-ring-2 pbx-ring-amber-400 dark:pbx-ring-amber-600": !navItem.label
                 })}
                 style={style}>
                 <Button
                     variant={"blank"}
-                    className={"ml-2 bg-slate-500 bg-opacity-0 px-2 hover:bg-opacity-[0.15]"}
+                    className={"pbx-ml-2 pbx-bg-slate-500 pbx-bg-opacity-0 pbx-px-2 hover:pbx-bg-opacity-[0.15]"}
                     ref={setNodeRef}
                     {...attributes}
                     {...listeners}>
                     <GripVertical className={"icon-md"} />
                 </Button>
-                <div className={"m-2 flex w-full items-center justify-start"}>
+                <div className={"pbx-m-2 pbx-flex pbx-w-full pbx-items-center pbx-justify-start"}>
                     {navItem.label === SPACE ? (
                         <span
                             className={cn(
-                                "mx-0.5 flex h-7 w-full items-center justify-center gap-1 rounded-md bg-slate-500 bg-opacity-10 px-1 py-4 text-sm font-semibold",
+                                "pbx-mx-0.5 pbx-flex pbx-h-7 pbx-w-full pbx-items-center pbx-justify-center pbx-gap-1 pbx-rounded-md pbx-bg-slate-500 pbx-bg-opacity-10 pbx-px-1 pbx-py-4 pbx-text-sm pbx-font-semibold",
                                 {
                                     "opacity-30": !navItem.enabled
                                 }
@@ -163,10 +163,10 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                         </span>
                     ) : (
                         <div
-                            className={cn("grid", {
+                            className={cn("pbx-grid", {
                                 "opacity-30": !navItem.enabled
                             })}>
-                            <div className={"grid grid-cols-12 gap-x-2"}>
+                            <div className={"pbx-grid pbx-grid-cols-12 pbx-gap-x-2"}>
                                 <Input
                                     value={data.label}
                                     placeholder="Label"
@@ -174,36 +174,36 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                                     onBlur={() => raiseItemChange(data["label"], "label", navItem.id)}
                                 />
                                 <Input
-                                    className={"col-span-4"}
+                                    className={"pbx-col-span-4"}
                                     value={data.href}
                                     placeholder="Path"
                                     onChange={(e) => handleItemChange(e.target.value, "href", navItem.id)}
                                     onBlur={() => raiseItemChange(data["href"], "href", navItem.id)}
                                 />
                                 <Input
-                                    className={"col-span-2"}
+                                    className={"pbx-col-span-2"}
                                     value={data.tooltip}
                                     placeholder="Tooltip"
                                     onChange={(e) => handleItemChange(e.target.value, "tooltip", navItem.id)}
                                     onBlur={() => raiseItemChange(data["tooltip"], "tooltip", navItem.id)}
                                 />
-                                <div className={"col-span-2"}>
+                                <div className={"pbx-col-span-2"}>
                                     <Select
                                         onValueChange={(value) => raiseItemChange(value, "icon", navItem.id)}
                                         defaultValue={data.icon || undefined}>
-                                        <SelectTrigger className="w-[220px]">
+                                        <SelectTrigger className="pbx-w-[220px]">
                                             <SelectValue placeholder="Select icon" />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectGroup>
                                                 <SelectItem value="Settings">
-                                                    <span className={"flex items-center gap-2"}>
+                                                    <span className={"pbx-flex pbx-items-center pbx-gap-2"}>
                                                         <Settings className={"icon-sm"} />
                                                         Settings
                                                     </span>
                                                 </SelectItem>
                                                 <SelectItem value="Wrench">
-                                                    <span className={"flex items-center gap-2"}>
+                                                    <span className={"pbx-flex pbx-items-center pbx-gap-2"}>
                                                         <Wrench className={"icon-sm"} />
                                                         Wrench
                                                     </span>
@@ -216,13 +216,13 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                             </div>
                         </div>
                     )}
-                    <div className="invisible ml-auto flex items-center gap-2 pl-2 opacity-100 group-hover:visible">
+                    <div className="pbx-invisible pbx-ml-auto pbx-flex pbx-items-center pbx-gap-2 pbx-pl-2 pbx-opacity-100 pbx-group-hover:pbx-visible">
                         <Switch
-                            className={"data-[state=unchecked]:bg-slate-400 dark:data-[state=unchecked]:bg-slate-600"}
+                            className={"data-[state=unchecked]:pbx-bg-slate-400 dark:data-[state=unchecked]:pbx-bg-slate-600"}
                             checked={navItem.enabled}
                             onCheckedChange={(value) => raiseItemChange(value, "enabled", navItem.id)}
                         />
-                        <Button className={"mx-1"} variant={"destructive"} onClick={() => raiseItemDelete(navItem.id)}>
+                        <Button className={"pbx-mx-1"} variant={"destructive"} onClick={() => raiseItemDelete(navItem.id)}>
                             <Trash className={"icon-sm"} />
                         </Button>
                     </div>
@@ -277,17 +277,17 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
     return (
         <>
             <a href={Page.DEV_TOOLS}>
-                <Button variant="default" className="ml-80 rounded-md" onClick={() => handleNav(Page.DEV_TOOLS)}>
+                <Button variant="default" className="pbx-ml-80 pbx-rounded-md" onClick={() => handleNav(Page.DEV_TOOLS)}>
                     <ArrowLeft className="ficon-md" />
                 </Button>
             </a>
             <Container>
-                <div className="flex justify-center">
-                    <div className={"h-full w-full space-y-4 "}>
-                        <p className={"py-4 text-base font-semibold"}>Configure the Navbar.</p>
-                        <div className="ml-auto flex items-end space-x-2">
+                <div className="pbx-flex pbx-justify-center">
+                    <div className={"pbx-h-full pbx-w-full pbx-space-y-4 "}>
+                        <p className={"pbx-py-4 pbx-text-base pbx-font-semibold"}>Configure the Navbar.</p>
+                        <div className="pbx-ml-auto pbx-flex pbx-items-end pbx-space-x-2">
                             <div className={""}>
-                                <Label className={"mb-1 flex items-center gap-2"} htmlFor="test-url">
+                                <Label className={"pbx-mb-1 pbx-flex pbx-items-center pbx-gap-2"} htmlFor="test-url">
                                     Test Url
                                     <TooltipProvider delayDuration={100}>
                                         <Tooltip>
@@ -305,7 +305,7 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                                 </Label>
                                 <Input
                                     id="test-url"
-                                    className={"w-96 border-slate-500"}
+                                    className={"pbx-w-96 pbx-border-slate-500"}
                                     placeholder={"https://partition.pricefx.eu/app/modules/"}
                                     value={testUrl}
                                     onChange={(e) => setTestUrl(e.target.value)}
@@ -313,7 +313,7 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                                 />
                             </div>
                             <div>
-                                <Label className={"mb-1 flex items-center gap-2"} htmlFor="test-partition">
+                                <Label className={"pbx-mb-1 pbx-flex pbx-items-center pbx-gap-2"} htmlFor="test-partition">
                                     Test Partition
                                     <TooltipProvider delayDuration={100}>
                                         <Tooltip>
@@ -323,7 +323,7 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                                             <TooltipContent>
                                                 <p>
                                                     {"Enter a partition name to be injected as "}
-                                                    <Code className={"bg-slate-200 dark:bg-slate-800"}>
+                                                    <Code className={"pbx-bg-slate-200 dark:pbx-bg-slate-800"}>
                                                         {"{{partition}}"}
                                                     </Code>
                                                     {" into any nav links."}
@@ -334,16 +334,16 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                                 </Label>
                                 <Input
                                     id="test-partition"
-                                    className={"w-96 border-slate-500"}
+                                    className={"pbx-w-96 pbx-border-slate-500"}
                                     placeholder={"partition-dev"}
                                     value={testPartition}
                                     onChange={(e) => setTestPartition(e.target.value)}
                                 />
                             </div>
-                            <div className={"mb-2 ml-2 flex items-center gap-2"}>
+                            <div className={"pbx-mb-2 pbx-ml-2 pbx-flex pbx-items-center pbx-gap-2"}>
                                 <Switch
                                     className={
-                                        "data-[state=unchecked]:bg-slate-400 dark:data-[state=unchecked]:bg-slate-600"
+                                        "data-[state=unchecked]:pbx-bg-slate-400 dark:data-[state=unchecked]:pbx-bg-slate-600"
                                     }
                                     id="highlight-spacers"
                                     checked={highlightSpacers}
@@ -354,21 +354,21 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                         </div>
                     </div>
                 </div>
-                <div className="sticky top-0 z-50 mt-2">
-                    <div className={"mx-auto flex w-full justify-center bg-[#004761]"} id={"nav-preview"}>
+                <div className="pbx-sticky pbx-top-0 pbx-z-50 pbx-mt-2">
+                    <div className={"pbx-mx-auto pbx-flex pbx-w-full pbx-justify-center pbx-bg-[#004761]"} id={"nav-preview"}>
                         <NavBar navItems={navItemsParsed} highlightSpacers={highlightSpacers} testUrl={testUrl} />
                     </div>
                 </div>
-                <div className="mt-20 space-y-2">
-                    <div className={"flex justify-end gap-2"}>
-                        <Button variant={"destructive"} className={"gap-2"} onClick={() => handleFactoryReset()}>
+                <div className="pbx-mt-20 pbx-space-y-2">
+                    <div className={"pbx-flex pbx-justify-end pbx-gap-2"}>
+                        <Button variant={"destructive"} className={"pbx-gap-2"} onClick={() => handleFactoryReset()}>
                             <RotateCcw className={"icon-md"} />
                             Reset to Default
                         </Button>
                         <Button variant={"secondary"} onClick={() => handleAddSpacer()}>
                             Add Spacer
                         </Button>
-                        <Button variant={"secondary"} className={"gap-2"} onClick={() => handleAddLink()}>
+                        <Button variant={"secondary"} className={"pbx-gap-2"} onClick={() => handleAddLink()}>
                             <Plus className={"icon-md"} />
                             Add Link
                         </Button>

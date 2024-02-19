@@ -9,7 +9,7 @@ export enum Theme {
     System = "system"
 }
 
-const twMerge = extendTailwindMerge({ prefix: "" })
+const twMerge = extendTailwindMerge({ prefix: "pbx-" })
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs))

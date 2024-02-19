@@ -45,55 +45,55 @@ export function LoginsRowAction<TData>({
             <DropdownMenuTrigger asChild>
                 <Button
                     variant="ghost"
-                    className="flex h-8 w-8 p-0 hover:bg-slate-300 data-[state=open]:bg-muted hover:dark:bg-slate-700">
+                    className="pbx-flex pbx-h-8 pbx-w-8 pbx-p-0 hover:pbx-bg-slate-300 data-[state=open]:pbx-bg-muted hover:dark:pbx-bg-slate-700">
                     <MoreHorizontal className="icon-sm" />
-                    <span className="sr-only">Open menu</span>
+                    <span className="pbx-sr-only">Open menu</span>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, doLoginAction)}>
-                    <ArrowUpRight className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    <ArrowUpRight className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5 pbx-text-muted-foreground/70" />
                     Log In
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, passwordToClipboardAction)}>
-                    <Key className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    <Key className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5 pbx-text-muted-foreground/70" />
                     Copy Password
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, editAction)}>
-                    <Pen className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    <Pen className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5 pbx-text-muted-foreground/70" />
                     Edit
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, duplicateAction)}>
-                    <Copy className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    <Copy className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5 pbx-text-muted-foreground/70" />
                     Duplicate
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, favouriteAction)}>
-                    <Star className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    <Star className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5 pbx-text-muted-foreground/70" />
                     {item.isFavourite ? "Unfavorite" : "Favorite"}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, archiveAction)}>
-                    <Archive className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    <Archive className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5 pbx-text-muted-foreground/70" />
                     Archive
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                    className={"text-red-500 focus:bg-red-600 focus:text-white focus:dark:bg-red-700"}
+                    className={"pbx-text-red-500 focus:pbx-bg-red-600 focus:pbx-text-white focus:dark:pbx-bg-red-700"}
                     onClick={(e) => stopPropagation(e, deleteAction)}>
-                    <Trash className="mr-2 h-3.5 w-3.5" />
+                    <Trash className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5" />
                     Delete
                     {/*<DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>*/}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, updatePasswordAction)}>
-                    <Lock className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    <Lock className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5 pbx-text-muted-foreground/70" />
                     Update Password
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, createAdminAction)}>
-                    <UserPlus className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
+                    <UserPlus className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5 pbx-text-muted-foreground/70" />
                     Create Admin User
                 </DropdownMenuItem>
             </DropdownMenuContent>

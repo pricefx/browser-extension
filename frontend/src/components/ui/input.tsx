@@ -9,7 +9,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(({ className, type,
         <input
             type={type}
             className={cn(
-                "flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-0 ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+                "pbx-flex pbx-h-10 pbx-w-full pbx-rounded-md pbx-border pbx-border-input pbx-bg-transparent pbx-px-3 pbx-py-2 pbx-text-sm pbx-ring-0 pbx-ring-offset-background file:pbx-border-0 file:pbx-bg-transparent file:pbx-text-sm file:pbx-font-medium placeholder:pbx-text-muted-foreground focus-visible:pbx-outline-none disabled:pbx-cursor-not-allowed disabled:pbx-opacity-50",
                 className
             )}
             ref={ref}

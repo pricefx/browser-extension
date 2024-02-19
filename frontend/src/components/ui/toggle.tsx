@@ -7,17 +7,17 @@ import { type VariantProps, cva } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const toggleVariants = cva(
-    "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors data-[state=on]:bg-accent data-[state=on]:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ring-offset-background hover:bg-muted hover:text-muted-foreground",
+    "pbx-inline-flex pbx-items-center pbx-justify-center pbx-rounded-md pbx-text-sm pbx-font-medium pbx-transition-colors data-[state=on]:pbx-bg-accent data-[state=on]:pbx-text-accent-foreground focus-visible:pbx-outline-none focus-visible:pbx-ring-2 focus-visible:pbx-ring-ring focus-visible:pbx-ring-offset-2 disabled:pbx-pointer-events-none disabled:pbx-opacity-50 pbx-ring-offset-background hover:pbx-bg-muted hover:pbx-text-muted-foreground",
     {
         variants: {
             variant: {
-                default: "bg-transparent",
-                outline: "bg-transparent border border-input hover:bg-accent hover:text-accent-foreground"
+                default: "pbx-bg-transparent",
+                outline: "pbx-bg-transparent pbx-border pbx-border-input hover:pbx-bg-accent hover:pbx-text-accent-foreground"
             },
             size: {
-                default: "h-10 px-3",
-                sm: "h-9 px-2.5",
-                lg: "h-11 px-5"
+                default: "pbx-h-10 pbx-px-3",
+                sm: "pbx-h-9 pbx-px-2.5",
+                lg: "pbx-h-11 pbx-px-5"
             }
         },
         defaultVariants: {

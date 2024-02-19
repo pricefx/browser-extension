@@ -18,28 +18,28 @@ const Unlock = ({ isUnlockError, handleUnlock, forgotPassword }) => {
 
     return (
         <>
-            <div className={"mx-auto mb-8 mt-20 h-40 w-32"}>
-                <div className={"absolute mx-auto my-8 flex w-24 items-center justify-center"}>
+            <div className={"pbx-mx-auto pbx-mb-8 pbx-mt-20 pbx-h-40 pbx-w-32"}>
+                <div className={"pbx-absolute pbx-mx-auto pbx-my-8 pbx-flex pbx-w-24 pbx-items-center pbx-justify-center"}>
                     <img src={logo} alt={"pfx logo"} />
-                    <Badge variant={"outline"} className="absolute -bottom-2 ml-8">
+                    <Badge variant={"outline"} className="pbx-absolute pbx--bottom-2 pbx-ml-8">
                         {version}
                     </Badge>
                 </div>
             </div>
-            <div className={"my-12 flex justify-center text-2xl font-bold"}>Enter your password</div>
-            <div className={"mx-auto w-72 p-4"}>
+            <div className={"pbx-my-12 pbx-flex pbx-justify-center pbx-text-2xl pbx-font-bold"}>Enter your password</div>
+            <div className={"pbx-mx-auto pbx-w-72 pbx-p-4"}>
                 <form onSubmit={(e) => handleUnlock(e, password)}>
                     <Input
-                        className={clsx("font-semibold", { "border-red-500": isUnlockError })}
+                        className={clsx("pbx-font-semibold", { "pbx-border-red-500": isUnlockError })}
                         autoFocus
                         type={"password"}
                         placeholder={"Password"}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />
-                    <div className={"mx-auto my-0 flex items-center justify-center p-0"}>
+                    <div className={"pbx-mx-auto pbx-my-0 pbx-flex pbx-items-center pbx-justify-center pbx-p-0"}>
                         <Button
-                            className={"my-2 font-semibold text-gray-600 hover:bg-transparent"}
+                            className={"pbx-my-2 pbx-font-semibold pbx-text-gray-600 hover:pbx-bg-transparent"}
                             type={"button"}
                             variant={"ghost"}
                             size="sm"
@@ -47,7 +47,7 @@ const Unlock = ({ isUnlockError, handleUnlock, forgotPassword }) => {
                             Forgot password
                         </Button>
                     </div>
-                    <Button className={"my-4 w-full transition-all duration-500"} type={"submit"} variant={"gradient"}>
+                    <Button className={"pbx-my-4 pbx-w-full pbx-transition-all pbx-duration-500"} type={"submit"} variant={"gradient"}>
                         Unlock
                     </Button>
                 </form>

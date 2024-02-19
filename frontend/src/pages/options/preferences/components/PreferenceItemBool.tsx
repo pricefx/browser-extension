@@ -21,19 +21,19 @@ const PreferenceItemBool = ({
     )
 
     return (
-        <div className="flex justify-center">
+        <div className="pbx-flex pbx-justify-center">
             <div
                 className={clsx(
-                    "hover:border-foreground hover:dark:border-foreground w-full max-w-xl cursor-pointer space-y-8 rounded-md border p-4",
-                    preferenceState ? "border-primary" : "border-slate-300 dark:border-slate-800"
+                    "hover:pbx-border-foreground hover:dark:pbx-border-foreground pbx-w-full pbx-max-w-xl pbx-cursor-pointer pbx-space-y-8 pbx-rounded-md pbx-border pbx-p-4",
+                    preferenceState ? "pbx-border-primary" : "pbx-border-slate-300 dark:pbx-border-slate-800"
                 )}
                 onClick={() => setPreference((x) => !x)}>
-                <div className={"mt-2 grid grid-cols-3 gap-2 space-x-4"}>
-                    <div className="col-span-2 space-y-1">
-                        <p className="text-base font-semibold leading-none">{title}</p>
-                        <p className="text-sm text-muted-foreground">{description}</p>
+                <div className={"pbx-mt-2 pbx-grid pbx-grid-cols-3 pbx-gap-2 pbx-space-x-4"}>
+                    <div className="pbx-col-span-2 pbx-space-y-1">
+                        <p className="pbx-text-base pbx-font-semibold pbx-leading-none">{title}</p>
+                        <p className="pbx-text-sm pbx-text-muted-foreground">{description}</p>
                     </div>
-                    <div className={"col-span-1 flex justify-end"}>
+                    <div className={"pbx-col-span-1 pbx-flex pbx-justify-end"}>
                         <Switch checked={preferenceState} onCheckedChange={setPreference} />
                     </div>
                 </div>

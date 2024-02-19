@@ -4,16 +4,16 @@ import { type VariantProps, cva } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-    "inline-flex items-center border rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+    "pbx-inline-flex pbx-items-center pbx-border pbx-rounded-full pbx-px-2.5 pbx-py-0.5 pbx-text-xs pbx-font-semibold pbx-transition-colors focus:pbx-outline-none focus:pbx-ring-2 focus:pbx-ring-ring focus:pbx-ring-offset-2",
     {
         variants: {
             variant: {
-                default: "bg-primary hover:bg-primary/80 border-transparent text-primary-foreground",
-                secondary: "bg-secondary hover:bg-secondary/80 border-transparent text-secondary-foreground",
-                destructive: "bg-destructive hover:bg-destructive/80 border-transparent text-destructive-foreground",
-                outline: "text-foreground border-foreground",
-                outlineFaded: "text-foreground/50 border-foreground/50",
-                ghost: "text-foreground border-foreground border-0"
+                default: "pbx-bg-primary hover:pbx-bg-primary/80 pbx-border-transparent pbx-text-primary-foreground",
+                secondary: "pbx-bg-secondary hover:pbx-bg-secondary/80 pbx-border-transparent pbx-text-secondary-foreground",
+                destructive: "pbx-bg-destructive hover:pbx-bg-destructive/80 pbx-border-transparent pbx-text-destructive-foreground",
+                outline: "pbx-text-foreground pbx-border-foreground",
+                outlineFaded: "pbx-text-foreground/50 pbx-border-foreground/50",
+                ghost: "pbx-text-foreground pbx-border-foreground pbx-border-0"
             }
         },
         defaultVariants: {
