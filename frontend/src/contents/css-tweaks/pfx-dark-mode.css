@@ -1,5 +1,5 @@
 html {
-    filter: brightness(85%) invert(85%) hue-rotate(180deg);
+    filter: invert(85%) hue-rotate(180deg);
     font-weight: 600;
 }
 
