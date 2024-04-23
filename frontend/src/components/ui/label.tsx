@@ -6,7 +6,7 @@ import { type VariantProps, cva } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-const labelVariants = cva("text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70")
+const labelVariants = cva("pbx-text-sm pbx-font-medium pbx-leading-none peer-disabled:pbx-cursor-not-allowed peer-disabled:opacity-70")
 
 const Label = React.forwardRef<
     React.ElementRef<typeof LabelPrimitive.Root>,

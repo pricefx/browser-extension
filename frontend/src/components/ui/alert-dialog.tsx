@@ -12,7 +12,7 @@ const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 
 const AlertDialogPortal = ({ className, children, ...props }: AlertDialogPrimitive.AlertDialogPortalProps) => (
     <AlertDialogPrimitive.Portal className={cn(className)} {...props}>
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">{children}</div>
+        <div className="pbx-fixed pbx-inset-0 pbx-z-50 pbx-flex pbx-items-end pbx-justify-center sm:pbx-items-center">{children}</div>
     </AlertDialogPrimitive.Portal>
 )
 AlertDialogPortal.displayName = AlertDialogPrimitive.Portal.displayName
@@ -23,7 +23,7 @@ const AlertDialogOverlay = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
     <AlertDialogPrimitive.Overlay
         className={cn(
-            "fixed inset-0 z-50 bg-background/80 backdrop-blur-sm transition-opacity animate-in fade-in",
+            "pbx-fixed pbx-inset-0 pbx-z-50 pbx-bg-background/80 backdrop-blur-sm pbx-transition-opacity animate-in fade-in",
             className
         )}
         {...props}
@@ -41,7 +41,7 @@ const AlertDialogContent = React.forwardRef<
         <AlertDialogPrimitive.Content
             ref={ref}
             className={cn(
-                "fixed z-50 grid w-full max-w-lg scale-100 gap-4 border bg-background p-6 opacity-100 shadow-lg animate-in fade-in-90 slide-in-from-bottom-10 sm:rounded-lg sm:zoom-in-90 sm:slide-in-from-bottom-0 md:w-full",
+                "pbx-fixed pbx-z-50 pbx-grid pbx-w-full pbx-max-w-lg pbx-scale-100 pbx-gap-4 pbx-border pbx-bg-background pbx-p-6 pbx-opacity-100 pbx-shadow-lg animate-in fade-in-90 slide-in-from-bottom-10 sm:pbx-rounded-lg sm:zoom-in-90 sm:slide-in-from-bottom-0 md:pbx-w-full",
                 className
             )}
             {...props}
@@ -51,12 +51,12 @@ const AlertDialogContent = React.forwardRef<
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName
 
 const AlertDialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-    <div className={cn("flex flex-col space-y-2 text-center sm:text-left", className)} {...props} />
+    <div className={cn("pbx-flex pbx-flex-col pbx-space-y-2 pbx-text-center sm:pbx-text-left", className)} {...props} />
 )
 AlertDialogHeader.displayName = "AlertDialogHeader"
 
 const AlertDialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-    <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />
+    <div className={cn("pbx-flex pbx-flex-col-reverse sm:pbx-flex-row sm:pbx-justify-end sm:pbx-space-x-2", className)} {...props} />
 )
 AlertDialogFooter.displayName = "AlertDialogFooter"
 
@@ -64,7 +64,7 @@ const AlertDialogTitle = React.forwardRef<
     React.ElementRef<typeof AlertDialogPrimitive.Title>,
     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
-    <AlertDialogPrimitive.Title ref={ref} className={cn("text-lg font-semibold", className)} {...props} />
+    <AlertDialogPrimitive.Title ref={ref} className={cn("pbx-text-lg pbx-font-semibold", className)} {...props} />
 ))
 AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName
 
@@ -72,7 +72,7 @@ const AlertDialogDescription = React.forwardRef<
     React.ElementRef<typeof AlertDialogPrimitive.Description>,
     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Description>
 >(({ className, ...props }, ref) => (
-    <AlertDialogPrimitive.Description ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
+    <AlertDialogPrimitive.Description ref={ref} className={cn("pbx-text-sm pbx-text-muted-foreground", className)} {...props} />
 ))
 AlertDialogDescription.displayName = AlertDialogPrimitive.Description.displayName
 
@@ -82,7 +82,7 @@ const AlertDialogAction = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <AlertDialogPrimitive.Action
         ref={ref}
-        className={cn(buttonVariants({ variant: "secondary" }), "mt-2 sm:mt-0", className)}
+        className={cn(buttonVariants({ variant: "secondary" }), "pbx-mt-2 sm:pbx-mt-0", className)}
         {...props}
     />
 ))
@@ -94,7 +94,7 @@ const AlertDialogCancel = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <AlertDialogPrimitive.Cancel
         ref={ref}
-        className={cn(buttonVariants({ variant: "ghost" }), "mt-2 sm:mt-0", className)}
+        className={cn(buttonVariants({ variant: "ghost" }), "pbx-mt-2 sm:pbx-mt-0", className)}
         {...props}
     />
 ))

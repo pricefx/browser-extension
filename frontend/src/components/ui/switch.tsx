@@ -11,14 +11,14 @@ const Switch = React.forwardRef<
 >(({ className, thumbClassName, ...props }, ref) => (
     <SwitchPrimitives.Root
         className={cn(
-            "peer inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input",
+            "peer pbx-inline-flex pbx-h-[24px] pbx-w-[44px] shrink-0 pbx-cursor-pointer pbx-items-center pbx-rounded-full pbx-border-2 pbx-border-transparent pbx-transition-colors focus-visible:pbx-outline-none focus-visible:pbx-ring-2 focus-visible:pbx-ring-ring focus-visible:pbx-ring-offset-2 focus-visible:pbx-ring-offset-background disabled:pbx-cursor-not-allowed disabled:pbx-opacity-50 data-[state=checked]:pbx-bg-primary data-[state=unchecked]:pbx-bg-input",
             className
         )}
         {...props}
         ref={ref}>
         <SwitchPrimitives.Thumb
             className={cn(
-                "icon-md pointer-events-none block rounded-full bg-background p-1 shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0",
+                "icon-md pbx-pointer-events-none pbx-block pbx-rounded-full pbx-bg-background pbx-p-1 pbx-shadow-lg pbx-ring-0 pbx-transition-transform data-[state=checked]:pbx-translate-x-5 data-[state=unchecked]:pbx-translate-x-0",
 
                 thumbClassName
             )}

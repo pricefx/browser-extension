@@ -27,13 +27,13 @@ const DropdownMenuSubTrigger = React.forwardRef<
     <DropdownMenuPrimitive.SubTrigger
         ref={ref}
         className={cn(
-            "flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent data-[state=open]:bg-accent",
-            inset && "pl-8",
+            "pbx-flex pbx-cursor-default pbx-select-none pbx-items-center pbx-rounded-sm pbx-px-2 pbx-py-1.5 pbx-text-sm pbx-outline-none focus:pbx-bg-accent data-[state=open]:pbx-bg-accent",
+            inset && "pbx-pl-8",
             className
         )}
         {...props}>
         {children}
-        <ChevronRight className="icon-sm ml-auto" />
+        <ChevronRight className="icon-sm pbx-ml-auto" />
     </DropdownMenuPrimitive.SubTrigger>
 ))
 DropdownMenuSubTrigger.displayName = DropdownMenuPrimitive.SubTrigger.displayName
@@ -45,7 +45,7 @@ const DropdownMenuSubContent = React.forwardRef<
     <DropdownMenuPrimitive.SubContent
         ref={ref}
         className={cn(
-            "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-in data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1",
+            "pbx-z-50 pbx-min-w-[8rem] pbx-overflow-hidden pbx-rounded-md pbx-border pbx-bg-popover pbx-p-1 pbx-text-popover-foreground pbx-shadow-md animate-in data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1",
             className
         )}
         {...props}
@@ -62,7 +62,7 @@ const DropdownMenuContent = React.forwardRef<
             ref={ref}
             sideOffset={sideOffset}
             className={cn(
-                "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-in data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+                "pbx-z-50 pbx-min-w-[8rem] pbx-overflow-hidden pbx-rounded-md pbx-border pbx-bg-popover pbx-p-1 pbx-text-popover-foreground pbx-shadow-md animate-in data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
                 className
             )}
             {...props}
@@ -80,8 +80,8 @@ const DropdownMenuItem = React.forwardRef<
     <DropdownMenuPrimitive.Item
         ref={ref}
         className={cn(
-            "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-            inset && "pl-8",
+            "pbx-relative pbx-flex pbx-cursor-default pbx-select-none pbx-items-center pbx-rounded-sm pbx-px-2 pbx-py-1.5 pbx-text-sm pbx-outline-none pbx-transition-colors focus:pbx-bg-accent focus:pbx-text-accent-foreground data-[disabled]:pbx-pointer-events-none data-[disabled]:pbx-opacity-50",
+            inset && "pbx-pl-8",
             className
         )}
         {...props}
@@ -96,12 +96,12 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     <DropdownMenuPrimitive.CheckboxItem
         ref={ref}
         className={cn(
-            "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+            "pbx-relative pbx-flex pbx-cursor-default pbx-select-none pbx-items-center pbx-rounded-sm pbx-py-1.5 pbx-pl-8 pbx-pr-2 pbx-text-sm pbx-outline-none pbx-transition-colors focus:pbx-bg-accent focus:pbx-text-accent-foreground data-[disabled]:pbx-pointer-events-none data-[disabled]:pbx-opacity-50",
             className
         )}
         checked={checked}
         {...props}>
-        <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+        <span className="pbx-absolute pbx-left-2 pbx-flex pbx-h-3.5 pbx-w-3.5 pbx-items-center pbx-justify-center">
             <DropdownMenuPrimitive.ItemIndicator>
                 <Check className="icon-sm" />
             </DropdownMenuPrimitive.ItemIndicator>
@@ -118,13 +118,13 @@ const DropdownMenuRadioItem = React.forwardRef<
     <DropdownMenuPrimitive.RadioItem
         ref={ref}
         className={cn(
-            "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+            "pbx-relative pbx-flex pbx-cursor-default pbx-select-none pbx-items-center pbx-rounded-sm pbx-py-1.5 pbx-pl-8 pbx-pr-2 pbx-text-sm pbx-outline-none pbx-transition-colors focus:pbx-bg-accent focus:pbx-text-accent-foreground data-[disabled]:pbx-pointer-events-none data-[disabled]:pbx-opacity-50",
             className
         )}
         {...props}>
-        <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+        <span className="pbx-absolute pbx-left-2 pbx-flex pbx-h-3.5 pbx-w-3.5 pbx-items-center pbx-justify-center">
             <DropdownMenuPrimitive.ItemIndicator>
-                <Circle className="h-2 w-2 fill-current" />
+                <Circle className="pbx-h-2 pbx-w-2 pbx-fill-current" />
             </DropdownMenuPrimitive.ItemIndicator>
         </span>
         {children}
@@ -140,7 +140,7 @@ const DropdownMenuLabel = React.forwardRef<
 >(({ className, inset, ...props }, ref) => (
     <DropdownMenuPrimitive.Label
         ref={ref}
-        className={cn("px-2 py-1.5 text-sm font-semibold", inset && "pl-8", className)}
+        className={cn("pbx-px-2 pbx-py-1.5 pbx-text-sm pbx-font-semibold", inset && "pbx-pl-8", className)}
         {...props}
     />
 ))
@@ -150,12 +150,12 @@ const DropdownMenuSeparator = React.forwardRef<
     React.ElementRef<typeof DropdownMenuPrimitive.Separator>,
     React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
 >(({ className, ...props }, ref) => (
-    <DropdownMenuPrimitive.Separator ref={ref} className={cn("-mx-1 my-1 h-px bg-muted", className)} {...props} />
+    <DropdownMenuPrimitive.Separator ref={ref} className={cn("pbx--mx-1 pbx-my-1 pbx-h-px pbx-bg-muted", className)} {...props} />
 ))
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName
 
 const DropdownMenuShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => {
-    return <span className={cn("ml-auto text-xs tracking-widest opacity-60", className)} {...props} />
+    return <span className={cn("pbx-ml-auto pbx-text-xs pbx-tracking-widest opacity-60", className)} {...props} />
 }
 DropdownMenuShortcut.displayName = "DropdownMenuShortcut"
 

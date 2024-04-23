@@ -41,7 +41,7 @@ const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, des
                     <AlertDialogDescription>{description}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <form id="passwordConfirm" onSubmit={handleConfirmation}>
-                    <div className={"flex flex-col gap-2"}>
+                    <div className={"pbx-flex pbx-flex-col pbx-gap-2"}>
                         <Input
                             autoFocus
                             type={"password"}
@@ -65,7 +65,7 @@ const PasswordDialog = ({ hasConfirmPassword, sessionStorage, open, setOpen, des
                         type={"submit"}
                         form="passwordConfirm"
                         variant={"gradient"}
-                        className={"w-32"}
+                        className={"pbx-w-32"}
                         disabled={!passwordValid()}>
                         Confirm
                     </Button>

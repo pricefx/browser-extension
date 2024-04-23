@@ -17,18 +17,18 @@ const Forgot = () => {
     }
 
     return (
-        <div className={"w-full"}>
-            <div className={"flex h-full flex-col items-center justify-center p-8 text-sm"}>
+        <div className={"pbx-w-full"}>
+            <div className={"pbx-flex pbx-h-full pbx-flex-col pbx-items-center pbx-justify-center pbx-p-8 pbx-text-sm"}>
                 <p>Unfortunately it is not possible to recover your encrypted credentials without your password.</p>
                 <br />
                 <p>
                     To permanently clear your saved partitions enter{" "}
-                    <Code className={"bg-foreground/20"} onClick={() => setConfirmInput("RESET")}>
+                    <Code className={"pbx-bg-foreground/20"} onClick={() => setConfirmInput("RESET")}>
                         RESET
                     </Code>{" "}
                     below.
                 </p>
-                <form className={"mt-8 flex w-full flex-col gap-4"} onSubmit={deleteLogins}>
+                <form className={"pbx-mt-8 pbx-flex pbx-w-full pbx-flex-col pbx-gap-4"} onSubmit={deleteLogins}>
                     <Input
                         autoFocus
                         type={"text"}
@@ -36,7 +36,7 @@ const Forgot = () => {
                         onChange={(e) => setConfirmInput(e.target.value)}
                     />
                     <Button
-                        className={"w-full"}
+                        className={"pbx-w-full"}
                         variant={"destructive"}
                         disabled={confirmInput !== confirmationInput}
                         type={"submit"}>

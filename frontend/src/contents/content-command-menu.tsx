@@ -666,7 +666,7 @@ const ContentCommandMenu = () => {
         <CommandDialog open={open} onOpenChange={setOpen}>
             <CommandInput
                 placeholder="Type a command or search..."
-                className={"border-0 border-transparent"}
+                className={"pbx-border-0 pbx-border-transparent"}
                 onValueChange={handleCommandInput}
             />
             <CommandList>
@@ -680,7 +680,7 @@ const ContentCommandMenu = () => {
                                 value={item.label + RECENT}
                                 handleCommand={handleCommand}
                                 openCommandNewWindow={openCommandNewWindow}>
-                                <History className={"mr-2 !h-4 !w-4"} />
+                                <History className={"pbx-mr-2 !pbx-h-4 !pbx-w-4"} />
                             </CommandLauncherItem>
                         ))}
                     </CommandGroup>
@@ -708,17 +708,17 @@ const ContentCommandMenu = () => {
 
 const CommandLauncherItem = ({ openCommandNewWindow, handleCommand, item, value, children = undefined }) => {
     return (
-        <CommandItem className={"group flex items-center !py-0.5"} onSelect={handleCommand} value={value}>
+        <CommandItem className={"group pbx-flex pbx-items-center !pbx-py-0.5"} onSelect={handleCommand} value={value}>
             {children}
             <span>{item.label}</span>
             <Button
                 size={"sm"}
                 variant={"ghost"}
                 className={
-                    "invisible -mr-1 ml-auto h-6 border-0 bg-background text-slate-600 hover:bg-slate-200 group-hover:visible"
+                    "pbx-invisible pbx--mr-1 pbx-ml-auto pbx-h-6 pbx-border-0 pbx-bg-background pbx-text-slate-600 hover:pbx-bg-slate-200 pbx-group-hover:pbx-visible"
                 }
                 onClick={(e) => openCommandNewWindow(e, item)}>
-                <ExternalLink className={"!h-4 !w-4"} />
+                <ExternalLink className={"!pbx-h-4 !pbx-w-4"} />
             </Button>
         </CommandItem>
     )

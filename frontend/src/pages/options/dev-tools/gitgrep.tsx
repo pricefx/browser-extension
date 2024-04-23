@@ -27,38 +27,38 @@ const Gitgrep = ({ syncStorage, theme }) => {
     )
     return (
         <div>
-            <div className="flex justify-center">
+            <div className="pbx-flex pbx-justify-center">
                 <div
                     className={clsx(
-                        "hover:border-foreground w-full max-w-xl cursor-pointer space-y-8 rounded-md border p-4 transition-transform duration-500",
-                        gitgrepEnabled ? "border-primary max-h-screen" : "border-slate-500 max-h-[26rem]"
+                        "hover:pbx-border-foreground pbx-w-full pbx-max-w-xl pbx-cursor-pointer pbx-space-y-8 pbx-rounded-md pbx-border pbx-p-4 pbx-transition-transform pbx-duration-500",
+                        gitgrepEnabled ? "pbx-border-primary pbx-max-h-screen" : "pbx-border-slate-500 pbx-max-h-[26rem]"
                     )}
                     onClick={() => setGitgrepEnabled((x) => !x)}>
-                    <div className={"mt-2 grid grid-cols-2 gap-4 space-x-4"}>
-                        <div className="w-72 space-y-1 ">
-                            <p className="text-base font-semibold leading-none">{"GitGrep Code search"}</p>
-                            <p className={"text-sm text-muted-foreground"}>
+                    <div className={"pbx-mt-2 pbx-grid pbx-grid-cols-2 pbx-gap-4 pbx-space-x-4"}>
+                        <div className="pbx-w-72 pbx-space-y-1 ">
+                            <p className="pbx-text-base pbx-font-semibold pbx-leading-none">{"GitGrep Code search"}</p>
+                            <p className={"pbx-text-sm pbx-text-muted-foreground"}>
                                 {"Search for code within pricefx repositories."}
                             </p>
-                            <p className={"text-sm text-muted-foreground"}>{"*Requires a Pricefx gitlab account"}</p>
+                            <p className={"pbx-text-sm pbx-text-muted-foreground"}>{"*Requires a Pricefx gitlab account"}</p>
                         </div>
-                        <div className={"flex justify-end"}>
+                        <div className={"pbx-flex pbx-justify-end"}>
                             <Switch checked={gitgrepEnabled} onCheckedChange={setGitgrepEnabled} />
                         </div>
                     </div>
                     <Collapsible>
                         <CollapsibleTrigger onClick={(e) => e.stopPropagation()}>
-                            <div className="flex items-center justify-between">
-                                <Button variant="ghost" className="p-2">
-                                    <div className="text-sm font-semibold">Example</div>
-                                    <ChevronsUpDown className="icon-sm ml-2" />
-                                    <span className="sr-only">Toggle</span>
+                            <div className="pbx-flex pbx-items-center pbx-justify-between">
+                                <Button variant="ghost" className="pbx-p-2">
+                                    <div className="pbx-text-sm pbx-font-semibold">Example</div>
+                                    <ChevronsUpDown className="icon-sm pbx-ml-2" />
+                                    <span className="pbx-sr-only">Toggle</span>
                                 </Button>
                             </div>
                         </CollapsibleTrigger>
                         <CollapsibleContent>
                             <img
-                                className={"mt-2"}
+                                className={"pbx-mt-2"}
                                 src={theme === "dark" ? gitgrepExample : gitgrepExampleLight}
                                 alt={"gitgrep example"}
                             />
@@ -66,25 +66,25 @@ const Gitgrep = ({ syncStorage, theme }) => {
                     </Collapsible>
 
                     {gitgrepEnabled && (
-                        <div className="grid gap-2">
+                        <div className="pbx-grid pbx-gap-2">
                             <Label htmlFor="suffix">Suffix</Label>
                             <Input
                                 id="suffix"
-                                className={"w-60 border-slate-500"}
+                                className={"pbx-w-60 pbx-border-slate-500"}
                                 placeholder={"suffix"}
                                 value={gitgrepSuffix}
                                 onChange={(e) => setGitgrepSuffix(e.target.value)}
                                 disabled={!gitgrepEnabled}
                                 onClick={(e) => e.stopPropagation()}
                             />
-                            <p className="space-x-1 text-sm text-muted-foreground">
+                            <p className="pbx-space-x-1 pbx-text-sm pbx-text-muted-foreground">
                                 <Code>{GITGREP_SUFFIX}</Code>
                                 <span>will only search within</span>
                                 <Code>.groovy</Code>
                                 <span>files.</span>
                                 <span>See</span>
                                 <a
-                                    className={"underline hover:text-foreground"}
+                                    className={"pbx-underline hover:pbx-text-foreground"}
                                     href="https://gitgrep.pricefx.eu"
                                     onClick={(e) => e.stopPropagation()}>
                                     gitgrep.pricefx.eu

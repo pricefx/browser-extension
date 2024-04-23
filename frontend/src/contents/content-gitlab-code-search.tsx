@@ -13,7 +13,7 @@ export const config: PlasmoCSConfig = {
 }
 
 // nav bar selector:  "nav[aria-label='Breadcrumbs']"
-// top-bar selector: "div.top-bar-container"
+// pbx-top-bar selector: "div.top-bar-container"
 
 // where component will be injected
 export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
@@ -64,14 +64,14 @@ const GitlabHeaderInject = () => {
     }
 
     return (
-        <div className={"flex flex-row items-center justify-items-center"}>
+        <div className={"pbx-flex pbx-flex-row pbx-items-center pbx-justify-items-center"}>
             <input
                 id={"pfxExt-CodeSearch-SearchInput"}
                 type={"search"}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder=" 🔍 Search for Code"
-                className="border border-gray-500 rounded h-8 placeholder-gray-500 w-80 p-2 outline-offset-2 outline-blue-600"
+                className="pbx-border pbx-border-gray-500 pbx-rounded pbx-h-8 placeholder-gray-500 pbx-w-80 pbx-p-2 outline-offset-2 outline-blue-600"
                 // submit on enter key
                 onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -80,21 +80,21 @@ const GitlabHeaderInject = () => {
                 }}
             />
             {!isDashboard && (
-                <div className={`mx-4`}>
+                <div className={`pbx-mx-4`}>
                     <label htmlFor={"pfxExt-CodeSearch-InContext"}>In {contextType}</label>
                     <input
                         id={"pfxExt-CodeSearch-InContext"}
                         onChange={(e) => setChecked(e.target.checked)}
                         checked={searchInContext}
                         type="checkbox"
-                        className={"mx-2"}
+                        className={"pbx-mx-2"}
                     />
                 </div>
             )}
             <input
                 type={"submit"}
                 value={"Search"}
-                className={"rounded h-8 px-2 bg-blue-500 cursor-pointer"}
+                className={"pbx-rounded pbx-h-8 pbx-px-2 pbx-bg-blue-500 pbx-cursor-pointer"}
                 onClick={doCodeSearch}
             />
         </div>

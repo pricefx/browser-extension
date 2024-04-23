@@ -18,7 +18,7 @@ import { StorageKey } from "@/storage/keys"
 // TODO: replaces element
 // export const getRootContainer = () => document.getElementById("pfxui-login__submit-button").parentElement
 
-// TODO: fixed position
+// TODO: pbx-fixed position
 // export const getOverlayAnchor: PlasmoGetOverlayAnchor = async () =>
 //     document.getElementById("pfxui-login__submit-button")
 
@@ -61,7 +61,7 @@ export const getStyle = () => {
     style.textContent = cssText
     style.textContent += `
 #plasmo-shadow-container {
-    z-index: 999 !important;    
+    pbx-z-index: 999 !important;    
 }`
     return style
 }
@@ -144,7 +144,7 @@ const NavBarContent = () => {
     }
 
     return (
-        <div className={"fixed inset-x-0 top-0 mx-auto flex w-fit justify-center"}>
+        <div className={"pbx-fixed pbx-inset-x-0 pbx-top-0 pbx-mx-auto pbx-flex pbx-w-fit pbx-justify-center"}>
             <NavBar navItems={navItems} />
         </div>
     )

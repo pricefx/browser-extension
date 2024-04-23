@@ -23,7 +23,7 @@ export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
 // TODO: replaces element
 // export const getRootContainer = () => document.getElementById("pfxui-login__submit-button").parentElement
 
-// TODO: fixed position
+// TODO: pbx-fixed position
 // export const getOverlayAnchor: PlasmoGetOverlayAnchor = async () =>
 //     document.getElementById("pfxui-login__submit-button")
 
@@ -108,8 +108,8 @@ const LoginDropdown = () => {
                     <Button
                         variant={"gradient"}
                         className={clsx(
-                            "leading-tight grayscale gap-1",
-                            isReact ? "h-8 text-sm mx-1 " : "h-10 text-base mx-2"
+                            "pbx-leading-tight grayscale pbx-gap-1",
+                            isReact ? "pbx-h-8 pbx-text-sm pbx-mx-1 " : "pbx-h-10 pbx-text-base pbx-mx-2"
                         )}>
                         <Lock className={"icon-md"} />
                         Unlock Vault
@@ -118,50 +118,50 @@ const LoginDropdown = () => {
                     <Button
                         variant={"gradient"}
                         className={clsx(
-                            "leading-tight pl-4 pr-2",
-                            isReact ? "h-8 text-sm mx-1 " : "h-10 text-base mx-2"
+                            "pbx-leading-tight pbx-pl-4 pbx-pr-2",
+                            isReact ? "pbx-h-8 pbx-text-sm pbx-mx-1 " : "pbx-h-10 pbx-text-base pbx-mx-2"
                         )}>
                         Vault Logins
-                        <ChevronDown className="icon-md ml-1 font-bold" />
+                        <ChevronDown className="icon-md pbx-ml-1 pbx-font-bold" />
                     </Button>
                 )}
             </DropdownMenuTrigger>
             <DropdownMenuContent>
                 {isVaultLocked ? (
-                    <form onSubmit={doUnlock} className={"flex gap-2"}>
+                    <form onSubmit={doUnlock} className={"pbx-flex pbx-gap-2"}>
                         <Input
                             autoFocus
                             value={passwordInput}
                             placeholder={"Enter Vault Password"}
-                            className={clsx("border-solid", { "border-2 border-red-500 border-solid": isUnlockError })}
+                            className={clsx("pbx-border-solid", { "pbx-border-2 pbx-border-red-500 pbx-border-solid": isUnlockError })}
                             type={"password"}
                             onChange={(e) => setPasswordInput(e.target.value)}
                         />
-                        <Button variant={"gradient"} className={"border-solid border-transparent"}>
+                        <Button variant={"gradient"} className={"pbx-border-solid pbx-border-transparent"}>
                             Unlock
                         </Button>
                     </form>
                 ) : (
-                    <div className={"mini-scroll max-h-44 overflow-y-scroll"}>
+                    <div className={"mini-scroll pbx-max-h-44 pbx-overflow-y-scroll"}>
                         {filteredLogins.map((l) => (
                             <DropdownMenuItem
                                 key={getKey(l)}
-                                className={isReact ? "text-sm " : "text-base"}
+                                className={isReact ? "pbx-text-sm " : "pbx-text-base"}
                                 onClick={() => doLogin(l)}>
                                 <Star
-                                    className={cn("icon-sm invisible mr-2 text-amber-500", { visible: l.isFavourite })}
+                                    className={cn("icon-sm pbx-invisible pbx-mr-2 pbx-text-amber-500", { visible: l.isFavourite })}
                                 />
                                 <Badge
                                     variant={"outline"}
-                                    className={clsx("mr-2 border-0 text-white", isReact ? "text-sm " : "text-base", {
-                                        "text-foreground": isWhiteOrEmpty(l.colour)
+                                    className={clsx("pbx-mr-2 pbx-border-0 pbx-text-white", isReact ? "pbx-text-sm " : "pbx-text-base", {
+                                        "pbx-text-foreground": isWhiteOrEmpty(l.colour)
                                     })}
                                     style={{
                                         backgroundColor: isWhiteOrEmpty(l.colour) ? undefined : l.colour
                                     }}>
                                     {l.partition}
                                 </Badge>
-                                <div className={"ml-auto mr-1"}>{l.username}</div>
+                                <div className={"pbx-ml-auto pbx-mr-1"}>{l.username}</div>
                             </DropdownMenuItem>
                         ))}
                     </div>

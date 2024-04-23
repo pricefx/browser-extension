@@ -2,21 +2,22 @@
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-    darkMode: ['class', '[data-color-mode="dark"]'],
+    prefix: "pbx-",
+    darkMode: ["class", '[data-color-mode="dark"]'],
     content: ["./src/**/*.{ts,tsx,html}"],
     theme: {
         container: {
             center: true,
             padding: "2rem",
             screens: {
-                "2xl": "1080px",
-            },
+                "2xl": "1080px"
+            }
         },
         extend: {
             colors: {
                 pricefx: {
-                    blue: '#31b4e7',
-                    orange: '#e95316',
+                    blue: "#31b4e7",
+                    orange: "#e95316"
                 },
                 border: "hsl(var(--border))",
                 input: "hsl(var(--input))",
@@ -72,10 +73,10 @@ module.exports = {
                 "accordion-up": "accordion-up 0.2s ease-out"
             },
             fontSize: {
-                md: '1rem',
-                xxs: '0.65rem',
+                md: "1rem",
+                xxs: "0.65rem"
             }
         }
     },
-    plugins: [require("tailwindcss-animate")],
+    plugins: [require("tailwindcss-animate")]
 }

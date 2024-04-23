@@ -34,10 +34,10 @@ const syncStorage = new Storage({
 
 export const Container = ({ children }) => {
     return (
-        <div className={"ml-52 xl:ml-72"}>
+        <div className={"pbx-ml-52 xl:ml-72"}>
             <div
                 className={
-                    "mx-auto rounded-md bg-gradient-to-r from-gray-200 to-slate-100 px-2 py-4 xl:container dark:from-gray-800 dark:to-slate-900 xl:py-8"
+                    "pbx-mx-auto pbx-rounded-md pbx-bg-gradient-to-r pbx-from-gray-200 pbx-to-slate-100 pbx-px-2 pbx-py-4 xl:pbx-container dark:pbx-from-gray-800 dark:pbx-to-slate-900 xl:pbx-py-8"
                 }>
                 {children}
             </div>
@@ -115,7 +115,7 @@ const OptionsIndex = () => {
                 version={manifest.version}
                 page={page}
             />
-            <div className={"mt-16 space-y-8"}>
+            <div className={"pbx-mt-16 pbx-space-y-8"}>
                 <Router page={page} />
             </div>
         </>

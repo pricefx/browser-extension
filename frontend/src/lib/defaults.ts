@@ -9,7 +9,7 @@ export const UNITY_LOGIN_PATH = "/app/#/login"
 export enum PartitionLabelPosition {
     TOP = "top",
     FOOTER = "footer",
-    HIDDEN = "hidden",
+    HIDDEN = "pbx-hidden",
     // legacy - removed
     COMPACT = "compact"
 }

@@ -23,9 +23,9 @@ const Preferences = () => {
     return (
         <>
             <Container>
-                <div className="flex justify-center">
-                    <div className={"w-full space-y-4"}>
-                        <p className={"py-4 text-base font-semibold"}>Extension preferences</p>
+                <div className="pbx-flex pbx-justify-center">
+                    <div className={"pbx-w-full pbx-space-y-4"}>
+                        <p className={"pbx-py-4 pbx-text-base pbx-font-semibold"}>Extension preferences</p>
                         <PreferenceItemBool
                             title={"Show Recent Logins"}
                             description={"Display recent logins on the vault login page"}
@@ -38,9 +38,9 @@ const Preferences = () => {
             </Container>
 
             <Container>
-                <div className="flex justify-center">
-                    <div className={"w-full space-y-4"}>
-                        <p className={"py-4 text-base font-semibold"}>
+                <div className="pbx-flex pbx-justify-center">
+                    <div className={"pbx-w-full pbx-space-y-4"}>
+                        <p className={"pbx-py-4 pbx-text-base pbx-font-semibold"}>
                             UI tweaks, mostly visual changes for power-users of Pricefx
                         </p>
                         <PreferenceItemSelect
@@ -62,7 +62,7 @@ const Preferences = () => {
                             description={"Pfx Gradient colors for all header bars"}
                             syncStorage={syncStorage}
                             storageKey={StorageKey.PrefGradientHeaderEverywhere}>
-                            <div className="mt-0 w-full bg-gradient-to-r from-[#41b6e6] to-[#a3d28d]">&nbsp;</div>
+                            <div className="pbx-mt-0 pbx-w-full pbx-bg-gradient-to-r pbx-from-[#41b6e6] pbx-to-[#a3d28d]">&nbsp;</div>
                         </PreferenceItemBool>
                         <PreferenceItemBool
                             title={"Pricefx Dark Mode"}

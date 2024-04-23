@@ -68,8 +68,8 @@ const Logins = ({ sessionStorage, navigateToBackup, syncStorage }: Props) => {
                 toast({
                     variant: "success",
                     description: (
-                        <div className={"flex gap-2"}>
-                            <CheckCircle className={"icon-md !text-green-500"} />
+                        <div className={"pbx-flex pbx-gap-2"}>
+                            <CheckCircle className={"icon-md !pbx-text-green-500"} />
                             Vault Updated
                         </div>
                     )
@@ -173,9 +173,9 @@ const Logins = ({ sessionStorage, navigateToBackup, syncStorage }: Props) => {
             variant: "success",
             duration: 10 * 1000, // 10 seconds
             description: (
-                <div className={"flex flex-row justify-between gap-2"}>
-                    <div className="flex items-center gap-2">
-                        <CheckCircle className={"icon-md !text-green-500"} />
+                <div className={"pbx-flex pbx-flex-row pbx-justify-between pbx-gap-2"}>
+                    <div className="pbx-flex pbx-items-center pbx-gap-2">
+                        <CheckCircle className={"icon-md !pbx-text-green-500"} />
                         Password Updated in Partition & Saved to Vault
                     </div>
                 </div>
@@ -208,14 +208,14 @@ const Logins = ({ sessionStorage, navigateToBackup, syncStorage }: Props) => {
             duration: 30 * 1000, // 30 seconds
             description: (
                 <>
-                    <div className={"flex flex-row justify-between gap-2"}>
-                        <div className="flex items-center gap-2">
-                            <CheckCircle className={"icon-md !text-green-500"} />
+                    <div className={"pbx-flex pbx-flex-row pbx-justify-between pbx-gap-2"}>
+                        <div className="pbx-flex pbx-items-center pbx-gap-2">
+                            <CheckCircle className={"icon-md !pbx-text-green-500"} />
                             Created & Copied to Clipboard
                         </div>
                         <ClipboardCopy
                             className={
-                                "h-8 w-8 cursor-pointer rounded-md bg-gray-800 p-1 !text-gray-500 opacity-50 hover:!text-gray-700"
+                                "pbx-h-8 pbx-w-8 pbx-cursor-pointer pbx-rounded-md pbx-bg-gray-800 pbx-p-1 !pbx-text-gray-500 pbx-opacity-50 hover:!pbx-text-gray-700"
                             }
                             onClick={() => {
                                 navigator.clipboard.writeText(newLoginString)
@@ -223,7 +223,7 @@ const Logins = ({ sessionStorage, navigateToBackup, syncStorage }: Props) => {
                         />
                     </div>
                     <br />
-                    <div className={"flex flex-row gap-2"}>
+                    <div className={"pbx-flex pbx-flex-row pbx-gap-2"}>
                         <pre>{newLoginString}</pre>
                     </div>
                 </>
@@ -298,7 +298,7 @@ const Logins = ({ sessionStorage, navigateToBackup, syncStorage }: Props) => {
                 setSelectedRowData={setSelectedRowData}
             />
             <ArchiveTable archivedData={archivedData} restoreLogin={restoreLogin} />
-            <div className={"h-16"}></div>
+            <div className={"pbx-h-16"}></div>
         </>
     )
 }

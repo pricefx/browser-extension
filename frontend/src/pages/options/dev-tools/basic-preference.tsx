@@ -23,7 +23,7 @@ const BasicPreference = ({ data, syncStorage, handleNav, children }: BasicPrefer
     })
 
     const descriptionRows = description.split("\n").map((row, i) => (
-        <p key={title + i} className="text-sm text-muted-foreground">
+        <p key={title + i} className="pbx-text-sm pbx-text-muted-foreground">
             {row}
         </p>
     ))
@@ -34,25 +34,25 @@ const BasicPreference = ({ data, syncStorage, handleNav, children }: BasicPrefer
     }
 
     return (
-        <div className="flex justify-center">
+        <div className="pbx-flex pbx-justify-center">
             <div
                 className={clsx(
-                    "hover:border-foreground w-full max-w-xl cursor-pointer space-y-8 rounded-md border p-4 group",
-                    prefEnabled ? "border-primary" : "border-slate-500"
+                    "hover:pbx-border-foreground pbx-w-full pbx-max-w-xl pbx-cursor-pointer pbx-space-y-8 pbx-rounded-md pbx-border pbx-p-4 group",
+                    prefEnabled ? "pbx-border-primary" : "pbx-border-slate-500"
                 )}
                 onClick={() => setPrefEnabled((x) => !x)}>
-                <div className={"mt-2 grid grid-cols-2 gap-2 space-x-4"}>
-                    <div className="w-96 space-y-2 ">
-                        <p className="text-base font-semibold leading-none">{title}</p>
+                <div className={"pbx-mt-2 pbx-grid pbx-grid-cols-2 pbx-gap-2 pbx-space-x-4"}>
+                    <div className="pbx-w-96 pbx-space-y-2 ">
+                        <p className="pbx-text-base pbx-font-semibold pbx-leading-none">{title}</p>
                         {descriptionRows}
                     </div>
 
-                    <div className={"flex justify-end"}>
+                    <div className={"pbx-flex pbx-justify-end"}>
                         {configurePage && (
                             <a href={configurePage}>
-                                <Button variant="ghost" className="-mt-2 mr-2" onClick={handleConfigPageClick}>
+                                <Button variant="ghost" className="pbx--mt-2 pbx-mr-2" onClick={handleConfigPageClick}>
                                     <Settings className="icon-md" />
-                                    <span className="sr-only">Configure navbar</span>
+                                    <span className="pbx-sr-only">Configure navbar</span>
                                 </Button>
                             </a>
                         )}
@@ -62,16 +62,16 @@ const BasicPreference = ({ data, syncStorage, handleNav, children }: BasicPrefer
                 {children}
                 <Collapsible>
                     <CollapsibleTrigger onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-between">
-                            <Button variant="ghost" className="p-2">
-                                <div className="text-sm font-semibold">Example</div>
-                                <ChevronsUpDown className="icon-sm ml-2" />
-                                <span className="sr-only">Toggle</span>
+                        <div className="pbx-flex pbx-items-center pbx-justify-between">
+                            <Button variant="ghost" className="pbx-p-2">
+                                <div className="pbx-text-sm pbx-font-semibold">Example</div>
+                                <ChevronsUpDown className="icon-sm pbx-ml-2" />
+                                <span className="pbx-sr-only">Toggle</span>
                             </Button>
                         </div>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
-                        <img className={"mt-2"} src={exampleImage} alt={"example"} />
+                        <img className={"pbx-mt-2"} src={exampleImage} alt={"example"} />
                     </CollapsibleContent>
                 </Collapsible>
             </div>

@@ -72,24 +72,24 @@ const PasswordDialog = ({ open, setOpen, confirmAction, logins }) => {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:pbx-max-w-[425px]">
                 <DialogHeader>
                     <DialogTitle>Paste Login</DialogTitle>
                     <DialogDescription>Paste json or yaml below to create a new login</DialogDescription>
                 </DialogHeader>
                 <form id="createUser" onSubmit={handleConfirmation}>
-                    <div className="grid gap-4 py-4">
+                    <div className="pbx-grid pbx-gap-4 pbx-py-4">
                         <Textarea
                             rows={7}
                             onChange={(e) => setTextarea(e.target.value)}
                             value={textarea}
-                            className={parseError ? "border-red-500" : ""}
+                            className={parseError ? "pbx-border-red-500" : ""}
                             onClick={() => setParseError("")}
                         />
                     </div>
                 </form>
                 <DialogFooter>
-                    <span className={"mr-auto text-base font-semibold text-red-500"}>{parseError}</span>
+                    <span className={"pbx-mr-auto pbx-text-base pbx-font-semibold pbx-text-red-500"}>{parseError}</span>
                     <Button type={"submit"} form="createUser">
                         Create
                     </Button>
