@@ -154,11 +154,11 @@ const Home = ({ loginsFilter, syncStorage }) => {
     }
 
     return (
-        <div className={"h-40 w-full"}>
+        <div className={"pbx-h-40 pbx-w-full"}>
             <Separator />
             {favouriteData?.length > 0 && (
                 <>
-                    <span className={"ml-4 text-base text-slate-500"}>Favourites</span>
+                    <span className={"pbx-ml-4 pbx-text-base pbx-text-slate-500"}>Favourites</span>
                     <Separator />
                 </>
             )}
@@ -177,15 +177,15 @@ const Home = ({ loginsFilter, syncStorage }) => {
             <Separator />
             {prefShowRecentLogins && !loginsFilter && (
                 <>
-                    <div className={"flex items-center"}>
-                        <span className={"ml-4 text-base text-slate-500"}>Recents</span>
+                    <div className={"pbx-flex pbx-items-center"}>
+                        <span className={"pbx-ml-4 pbx-text-base pbx-text-slate-500"}>Recents</span>
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button
                                         size={"xs"}
                                         variant={"ghost"}
-                                        className={"text-slate-500"}
+                                        className={"pbx-text-slate-500"}
                                         onClick={() => setPrefShowRecentLogins(false)}>
                                         <EyeOff className={"icon-sm"} />
                                     </Button>
@@ -212,11 +212,11 @@ const Home = ({ loginsFilter, syncStorage }) => {
                 </>
             )}
             {Object.entries(filteredDataGrouped).map(([url, logins]) => (
-                <div className={"m-3 rounded-md border-2"}>
+                <div className={"pbx-m-3 pbx-rounded-md pbx-border-2"}>
                     <div
                         key={url}
                         className={
-                            "group flex items-center justify-center gap-4 border-b-2 py-1 text-base font-semibold text-slate-500 group-hover:bg-slate-200 group-hover:dark:bg-slate-900"
+                            "group pbx-flex pbx-items-center pbx-justify-center pbx-gap-4 pbx-border-b-2 pbx-py-1 pbx-text-base pbx-font-semibold pbx-text-slate-500 pbx-group-hover:pbx-bg-slate-200 pbx-group-hover:dark:pbx-bg-slate-900"
                         }>
                         {url}
                     </div>
@@ -230,7 +230,7 @@ const Home = ({ loginsFilter, syncStorage }) => {
                     ))}
                 </div>
             ))}
-            <div className={"h-2"}></div>
+            <div className={"pbx-h-2"}></div>
         </div>
     )
 }

@@ -150,16 +150,16 @@ const IndexPopup = () => {
     }
 
     return (
-        <div className={"mx-auto min-h-[32rem] w-[500px]"}>
+        <div className={"pbx-mx-auto pbx-min-h-[32rem] pbx-w-[500px]"}>
             <div
                 className={
-                    "fixed top-0 mx-auto flex h-12 w-[500px] items-center justify-center border-b bg-background"
+                    "pbx-fixed pbx-top-0 pbx-mx-auto pbx-flex pbx-h-12 pbx-w-[500px] pbx-items-center pbx-justify-center pbx-border-b pbx-bg-background"
                 }>
                 {isLoginPage && (
                     <>
-                        <ThemeToggle className={"fixed right-0 top-0 mr-1 mt-1 p-1"} />
-                        <Ship className="icon-sm mr-2 " />
-                        <a className={"font-bold"} target={"_blank"} href={RELEASE_NOTES_URL}>
+                        <ThemeToggle className={"pbx-fixed pbx-right-0 pbx-top-0 pbx-mr-1 pbx-mt-1 pbx-p-1"} />
+                        <Ship className="icon-sm pbx-mr-2 " />
+                        <a className={"pbx-font-bold"} target={"_blank"} href={RELEASE_NOTES_URL}>
                             What's new in this release?
                         </a>
                     </>
@@ -170,7 +170,7 @@ const IndexPopup = () => {
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button
-                                        className={"fixed left-0 top-0 ml-1 mt-1 px-3"}
+                                        className={"pbx-fixed pbx-left-0 pbx-top-0 pbx-ml-1 pbx-mt-1 pbx-px-3"}
                                         variant={"ghost"}
                                         onClick={handleLock}>
                                         <Lock className="icon-md" />
@@ -185,7 +185,7 @@ const IndexPopup = () => {
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button
-                                        className={"fixed right-0 top-0 mr-1 mt-1 h-10 px-3"}
+                                        className={"pbx-fixed pbx-right-0 pbx-top-0 pbx-mr-1 pbx-mt-1 pbx-h-10 pbx-px-3"}
                                         variant={"ghost"}
                                         onClick={openOptionsTab}>
                                         <Settings className="icon-md" />
@@ -198,27 +198,27 @@ const IndexPopup = () => {
                         </TooltipProvider>
                         <Input
                             autoFocus
-                            className={"w-96"}
+                            className={"pbx-w-96"}
                             placeholder={gitgrepEnabled ? "Filter or Search.." : "Filter.."}
                             value={loginsFilter}
                             onChange={(e) => setLoginsFilter(e.target.value)}
                         />
                         {gitgrepEnabled && (
-                            <Button variant={"ghost"} className={"-ml-11 px-3"} onClick={handleGitgrepSearch}>
-                                <Gitlab className={"icon-md text-orange-600"} />
+                            <Button variant={"ghost"} className={"pbx--ml-11 pbx-px-3"} onClick={handleGitgrepSearch}>
+                                <Gitlab className={"icon-md pbx-text-orange-600"} />
                             </Button>
                         )}
                     </>
                 )}
                 {isForgotPasswordPage && (
                     <>
-                        <Button className={"fixed left-0 top-0 ml-1 mt-1 px-3"} variant={"ghost"} onClick={handleLock}>
+                        <Button className={"pbx-fixed pbx-left-0 pbx-top-0 pbx-ml-1 pbx-mt-1 pbx-px-3"} variant={"ghost"} onClick={handleLock}>
                             <ChevronLeft className="icon-md" />
                         </Button>
                     </>
                 )}
             </div>
-            <div className={"mt-12"}>{router(page, { loginsFilter, handleUnlock })}</div>
+            <div className={"pbx-mt-12"}>{router(page, { loginsFilter, handleUnlock })}</div>
         </div>
     )
 }

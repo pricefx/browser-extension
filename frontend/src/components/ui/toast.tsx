@@ -15,7 +15,7 @@ const ToastViewport = React.forwardRef<
     <ToastPrimitives.Viewport
         ref={ref}
         className={cn(
-            "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]",
+            "pbx-fixed pbx-top-0 pbx-z-[100] pbx-flex pbx-max-h-screen pbx-w-full pbx-flex-col-reverse pbx-p-4 sm:pbx-bottom-0 sm:pbx-right-0 sm:pbx-top-auto sm:pbx-flex-col md:pbx-max-w-[420px]",
             className
         )}
         {...props}
@@ -24,13 +24,13 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName
 
 const toastVariants = cva(
-    "data-[swipe=move]:transition-none group relative pointer-events-auto flex w-full items-center justify-between space-x-4 overflow-hidden rounded-md border p-6 pr-8 shadow-lg transition-all data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full data-[state=closed]:slide-out-to-right-full",
+    "data-[swipe=move]:pbx-transition-none group pbx-relative pbx-pointer-events-auto pbx-flex pbx-w-full pbx-items-center pbx-justify-between pbx-space-x-4 pbx-overflow-hidden pbx-rounded-md pbx-border pbx-p-6 pbx-pr-8 pbx-shadow-lg pbx-transition-all data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:pbx-translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full data-[state=closed]:slide-out-to-right-full",
     {
         variants: {
             variant: {
-                default: "bg-background border",
-                success: "bg-background border-green-500",
-                destructive: "group destructive border-destructive bg-destructive text-destructive-foreground"
+                default: "pbx-bg-background pbx-border",
+                success: "pbx-bg-background pbx-border-green-500",
+                destructive: "group destructive pbx-border-destructive pbx-bg-destructive pbx-text-destructive-foreground"
             }
         },
         defaultVariants: {
@@ -54,7 +54,7 @@ const ToastAction = React.forwardRef<
     <ToastPrimitives.Action
         ref={ref}
         className={cn(
-            "inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-sm font-medium ring-offset-background transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-destructive/30 group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive",
+            "pbx-inline-flex pbx-h-8 shrink-0 pbx-items-center pbx-justify-center pbx-rounded-md pbx-border pbx-bg-transparent pbx-px-3 pbx-text-sm pbx-font-medium pbx-ring-offset-background pbx-transition-colors hover:pbx-bg-secondary focus:pbx-outline-none focus:pbx-ring-2 focus:pbx-ring-ring focus:pbx-ring-offset-2 disabled:pbx-pointer-events-none disabled:pbx-opacity-50 group-[.destructive]:pbx-border-destructive/30 group-[.destructive]:hover:pbx-border-destructive/30 group-[.destructive]:hover:pbx-bg-destructive group-[.destructive]:hover:pbx-text-destructive-foreground group-[.destructive]:focus:pbx-ring-destructive",
             className
         )}
         {...props}
@@ -69,7 +69,7 @@ const ToastClose = React.forwardRef<
     <ToastPrimitives.Close
         ref={ref}
         className={cn(
-            "absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100 group-[.destructive]:text-red-300 group-[.destructive]:hover:text-red-50 group-[.destructive]:focus:ring-red-400 group-[.destructive]:focus:ring-offset-red-600",
+            "pbx-absolute pbx-right-2 pbx-top-2 pbx-rounded-md pbx-p-1 pbx-text-foreground/50 pbx-opacity-0 pbx-transition-opacity hover:pbx-text-foreground focus:pbx-opacity-100 focus:pbx-outline-none focus:pbx-ring-2 pbx-group-hover:pbx-opacity-100 group-[.destructive]:pbx-text-red-300 group-[.destructive]:hover:pbx-text-red-50 group-[.destructive]:focus:pbx-ring-red-400 group-[.destructive]:focus:pbx-ring-offset-red-600",
             className
         )}
         toast-close=""
@@ -83,7 +83,7 @@ const ToastTitle = React.forwardRef<
     React.ElementRef<typeof ToastPrimitives.Title>,
     React.ComponentPropsWithoutRef<typeof ToastPrimitives.Title>
 >(({ className, ...props }, ref) => (
-    <ToastPrimitives.Title ref={ref} className={cn("text-sm font-semibold", className)} {...props} />
+    <ToastPrimitives.Title ref={ref} className={cn("pbx-text-sm pbx-font-semibold", className)} {...props} />
 ))
 ToastTitle.displayName = ToastPrimitives.Title.displayName
 
@@ -91,7 +91,7 @@ const ToastDescription = React.forwardRef<
     React.ElementRef<typeof ToastPrimitives.Description>,
     React.ComponentPropsWithoutRef<typeof ToastPrimitives.Description>
 >(({ className, ...props }, ref) => (
-    <ToastPrimitives.Description ref={ref} className={cn("text-sm opacity-90", className)} {...props} />
+    <ToastPrimitives.Description ref={ref} className={cn("pbx-text-sm opacity-90", className)} {...props} />
 ))
 ToastDescription.displayName = ToastPrimitives.Description.displayName
 
@@ -108,7 +108,7 @@ export function Toaster() {
             {toasts.map(function ({ id, title, description, action, ...props }) {
                 return (
                     <Toast key={id} {...props} className={""}>
-                        <div className="grid gap-1 ">
+                        <div className="pbx-grid pbx-gap-1 ">
                             {title && <ToastTitle>{title}</ToastTitle>}
                             {description && <ToastDescription>{description}</ToastDescription>}
                         </div>

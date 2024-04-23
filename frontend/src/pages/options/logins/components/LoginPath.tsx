@@ -20,15 +20,15 @@ const LoginPath = ({ globalLoginPath, setGlobalLoginPath }) => {
 
     return (
         <Container>
-            <div className="flex items-center">
-                <div className="grid w-full max-w-sm items-center gap-1.5">
+            <div className="pbx-flex pbx-items-center">
+                <div className="pbx-grid pbx-w-full pbx-max-w-sm pbx-items-center pbx-gap-1.5">
                     <Label htmlFor="global-login-path">Login Path</Label>
-                    <div className="flex items-center justify-end">
+                    <div className="pbx-flex pbx-items-center pbx-justify-end">
                         <Input
                             id="global-login-path"
                             value={value}
                             onChange={(e) => setValue(e.target.value)}
-                            className={"max-w-sm border-slate-500 bg-transparent font-semibold"}
+                            className={"pbx-max-w-sm pbx-border-slate-500 pbx-bg-transparent pbx-font-semibold"}
                         />
                         {value !== UNITY_LOGIN_PATH && (
                             <TooltipProvider>
@@ -36,10 +36,10 @@ const LoginPath = ({ globalLoginPath, setGlobalLoginPath }) => {
                                     <TooltipTrigger asChild>
                                         <Button
                                             variant={"ghost"}
-                                            className={"absolute mr-1 px-3"}
+                                            className={"pbx-absolute pbx-mr-1 pbx-px-3"}
                                             size={"sm"}
                                             onClick={() => setValue(UNITY_LOGIN_PATH)}>
-                                            <RotateCcw className={"icon-md text-slate-500"} />
+                                            <RotateCcw className={"icon-md pbx-text-slate-500"} />
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
@@ -52,13 +52,13 @@ const LoginPath = ({ globalLoginPath, setGlobalLoginPath }) => {
                     {!value?.endsWith("#/login") && (
                         <div
                             className={
-                                "flex items-center border-l-4 border-amber-500 bg-amber-500/20 p-1 pl-4 text-sm text-amber-600 dark:text-amber-500"
+                                "pbx-flex pbx-items-center pbx-border-l-4 pbx-border-amber-500 pbx-bg-amber-500/20 pbx-p-1 pbx-pl-4 pbx-text-sm pbx-text-amber-600 dark:pbx-text-amber-500"
                             }>
                             Path should end with '#/login'
                         </div>
                     )}
                 </div>
-                <div className="ml-auto flex items-center space-x-2">
+                <div className="pbx-ml-auto pbx-flex pbx-items-center pbx-space-x-2">
                     <Switch
                         id="set-loginpath-individually"
                         checked={globalLoginPath.setIndividual}

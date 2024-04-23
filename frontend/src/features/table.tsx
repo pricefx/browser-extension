@@ -7,11 +7,11 @@ type TBodyProps = {
 const getAlignText = (alignText) => {
     switch (alignText) {
         case "left":
-            return "text-left"
+            return "pbx-text-left"
         case "center":
-            return "text-center"
+            return "pbx-text-center"
         case "right":
-            return "text-right"
+            return "pbx-text-right"
         default:
             return ""
     }
@@ -25,7 +25,7 @@ function withProperties<A, B>(component: A, properties: B): A & B {
 }
 
 const TBody = ({ children }: TBodyProps) => {
-    return <tbody className="divide-grayish-600 bg-grayish-900 divide-y">{children}</tbody>
+    return <tbody className="pbx-divide-grayish-600 pbx-bg-grayish-900 pbx-divide-y">{children}</tbody>
 }
 
 type THProps = {
@@ -34,7 +34,7 @@ type THProps = {
 
 const TH = ({ children, className, alignText = "left", ...props }: THProps & React.ComponentPropsWithoutRef<"th">) => {
     const style =
-        "px-1 py-3 bg-grayish-700 text-xs leading-4 font-medium text-grayish-100 uppercase tracking-wider truncate"
+        "pbx-px-1 pbx-py-3 pbx-bg-grayish-700 pbx-text-xs pbx-leading-4 pbx-font-medium pbx-text-grayish-100 pbx-uppercase pbx-tracking-wider pbx-truncate"
 
     return (
         <th className={clsx(style, className, getAlignText(alignText))} {...props}>
@@ -49,9 +49,9 @@ type TDProps = {
 }
 
 const TD = ({ children, noPadding, className, alignText = "left" }: TDProps & React.ComponentPropsWithoutRef<"td">) => {
-    const style = "text-sm leading-5"
+    const style = "pbx-text-sm pbx-leading-5"
 
-    return <td className={clsx(style, className, { "px-4 py-4": !noPadding }, getAlignText(alignText))}>{children}</td>
+    return <td className={clsx(style, className, { "pbx-px-4 pbx-py-4": !noPadding }, getAlignText(alignText))}>{children}</td>
 }
 
 type TableProps = {
@@ -60,11 +60,11 @@ type TableProps = {
 
 const Table = ({ children }: TableProps) => {
     return (
-        <div className="flex flex-col">
+        <div className="pbx-flex pbx-flex-col">
             <div className="auto">
-                <div className="inline-block min-w-full align-middle">
-                    <div className="rounded-lg shadow md:mx-0 lg:mx-0">
-                        <table className="min-w-full">{children}</table>
+                <div className="pbx-inline-block pbx-min-w-full pbx-align-middle">
+                    <div className="pbx-rounded-lg pbx-shadow md:pbx-mx-0 lg:pbx-mx-0">
+                        <table className="pbx-min-w-full">{children}</table>
                     </div>
                 </div>
             </div>

@@ -27,12 +27,12 @@ const LoginsRowEdit = ({ compactRows, raiseRowData, data, setIndividualPath, ...
     const handleSave = () => {}
     return (
         <tr className={""} {...props}>
-            <Table.TD noPadding={compactRows} className={"p-1 text-base"}>
-                {/*{!item.hasChanges && <span className="flex h-2 w-2 rounded-full bg-amber-500"/>}*/}
+            <Table.TD noPadding={compactRows} className={"pbx-p-1 pbx-text-base"}>
+                {/*{!item.hasChanges && <span className="pbx-flex pbx-h-2 pbx-w-2 pbx-rounded-full pbx-bg-amber-500"/>}*/}
             </Table.TD>
             <Table.TD noPadding={compactRows}>
                 <Input
-                    className={"border-slate-500 font-semibold"}
+                    className={"pbx-border-slate-500 pbx-font-semibold"}
                     type={"text"}
                     placeholder={"URL"}
                     name={"url"}
@@ -42,7 +42,7 @@ const LoginsRowEdit = ({ compactRows, raiseRowData, data, setIndividualPath, ...
             </Table.TD>
             <Table.TD noPadding={compactRows}>
                 <Input
-                    className={"border-slate-500 font-semibold"}
+                    className={"pbx-border-slate-500 pbx-font-semibold"}
                     type={"text"}
                     placeholder={"Partition"}
                     name={"partition"}
@@ -52,7 +52,7 @@ const LoginsRowEdit = ({ compactRows, raiseRowData, data, setIndividualPath, ...
             </Table.TD>
             <Table.TD noPadding={compactRows}>
                 <Input
-                    className={"border-slate-500 font-semibold"}
+                    className={"pbx-border-slate-500 pbx-font-semibold"}
                     type={"text"}
                     placeholder={"Username"}
                     name={"username"}
@@ -62,7 +62,7 @@ const LoginsRowEdit = ({ compactRows, raiseRowData, data, setIndividualPath, ...
             </Table.TD>
             <Table.TD noPadding={compactRows}>
                 <Input
-                    className={"w-36 border-slate-500 font-semibold"}
+                    className={"pbx-w-36 pbx-border-slate-500 pbx-font-semibold"}
                     type={"password"}
                     placeholder={"Password"}
                     name={"password"}
@@ -71,15 +71,15 @@ const LoginsRowEdit = ({ compactRows, raiseRowData, data, setIndividualPath, ...
                 />
             </Table.TD>
             <Table.TD noPadding={compactRows}>
-                <div className="relative -mx-2 flex items-center justify-center">
+                <div className="pbx-relative pbx--mx-2 pbx-flex pbx-items-center pbx-justify-center">
                     <Input
-                        className={"w-20 cursor-pointer border-slate-500 font-semibold"}
+                        className={"pbx-w-20 pbx-cursor-pointer pbx-border-slate-500 pbx-font-semibold"}
                         type={"color"}
                         name={"colour"}
                         value={editRowData.colour}
                         onChange={handleNewLoginChange}
                     />
-                    <div className="pointer-events-none absolute text-sm text-white">
+                    <div className="pbx-pointer-events-none pbx-absolute pbx-text-sm pbx-text-white">
                         {editRowData.colour ?? defaultColour}
                     </div>
                 </div>
@@ -87,7 +87,7 @@ const LoginsRowEdit = ({ compactRows, raiseRowData, data, setIndividualPath, ...
             {setIndividualPath && (
                 <Table.TD noPadding={compactRows}>
                     <Input
-                        className={"border-slate-500 font-semibold"}
+                        className={"pbx-border-slate-500 pbx-font-semibold"}
                         type={"text"}
                         placeholder={"Login Path"}
                         name={"unityUri"}
@@ -99,7 +99,7 @@ const LoginsRowEdit = ({ compactRows, raiseRowData, data, setIndividualPath, ...
             <Table.TD noPadding={compactRows}>
                 <Button
                     variant={"default"}
-                    className={"ml-2 p-2.5 px-4"}
+                    className={"pbx-ml-2 pbx-p-2.5 pbx-px-4"}
                     onClick={() => raiseRowData(editRowData, data)}
                     disabled={!dataValid}>
                     Save

@@ -53,11 +53,11 @@ const UserCreationDialog = ({ open, setOpen, confirmAction }) => {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:pbx-max-w-[425px]">
                 {isSubmitted ? (
-                    <div className={"flex flex-row"}>
+                    <div className={"pbx-flex pbx-flex-row"}>
                         <Spinner />
-                        <span className={"mx-2"}>Saving you a whole bunch of clicks...</span>
+                        <span className={"pbx-mx-2"}>Saving you a whole bunch of clicks...</span>
                     </div>
                 ) : (
                     <>
@@ -70,47 +70,47 @@ const UserCreationDialog = ({ open, setOpen, confirmAction }) => {
                             </ul>
                         </DialogHeader>
                         <form id="createUser" onSubmit={handleConfirmation}>
-                            <div className="grid gap-4 py-4">
-                                <div className="grid grid-cols-4 items-center gap-4">
-                                    <Label htmlFor="name" className="text-right">
+                            <div className="pbx-grid pbx-gap-4 pbx-py-4">
+                                <div className="pbx-grid pbx-grid-cols-4 pbx-items-center pbx-gap-4">
+                                    <Label htmlFor="name" className="pbx-text-right">
                                         Email
                                     </Label>
                                     <Input
                                         id="email"
                                         type={"text"}
-                                        className="col-span-3"
+                                        className="pbx-col-span-3"
                                         onChange={(e) => setEmail(e.target.value)}
                                         value={email}
                                     />
                                 </div>
-                                <div className="grid grid-cols-4 items-center gap-4">
-                                    <Label htmlFor="username" className="text-right">
+                                <div className="pbx-grid pbx-grid-cols-4 pbx-items-center pbx-gap-4">
+                                    <Label htmlFor="username" className="pbx-text-right">
                                         Username
                                     </Label>
                                     <Input
                                         id="username"
                                         type={"text"}
-                                        className="col-span-3"
+                                        className="pbx-col-span-3"
                                         onChange={(e) => setUsername(e.target.value)}
                                         value={username}
                                     />
                                 </div>
-                                <div className="grid grid-cols-4 items-center gap-4">
-                                    <Label htmlFor="password" className="text-right">
+                                <div className="pbx-grid pbx-grid-cols-4 pbx-items-center pbx-gap-4">
+                                    <Label htmlFor="password" className="pbx-text-right">
                                         Password
                                     </Label>
                                     <Input
                                         id="password"
                                         type={"text"}
-                                        className="col-span-3"
+                                        className="pbx-col-span-3"
                                         onChange={(e) => setPassword(e.target.value)}
                                         value={password}
                                     />
                                 </div>
-                                <div className="grid grid-cols-4 items-center gap-4">
-                                    <Label htmlFor="pw-length" className="text-right">
+                                <div className="pbx-grid pbx-grid-cols-4 pbx-items-center pbx-gap-4">
+                                    <Label htmlFor="pw-length" className="pbx-text-right">
                                         Length:
-                                        <span className="ml-2">{pwLength}</span>
+                                        <span className="pbx-ml-2">{pwLength}</span>
                                     </Label>
                                     <Slider
                                         defaultValue={[DEFAULT_PASSWORD_LENGTH]}
@@ -119,7 +119,7 @@ const UserCreationDialog = ({ open, setOpen, confirmAction }) => {
                                         step={1}
                                         value={pwLength}
                                         onValueChange={setPwLength}
-                                        className="col-span-3"
+                                        className="pbx-col-span-3"
                                     />
                                 </div>
                             </div>

@@ -5,27 +5,27 @@ import { type VariantProps, cva } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-    "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none ring-offset-background",
+    "pbx-inline-flex pbx-items-center pbx-justify-center pbx-rounded-md pbx-text-sm pbx-font-medium pbx-transition-colors focus-visible:pbx-outline-none disabled:pbx-opacity-50 disabled:pbx-pointer-events-none pbx-ring-offset-background",
     {
         variants: {
             variant: {
-                default: "bg-primary text-primary-foreground hover:bg-primary/90",
-                default2: "bg-slate-500 text-white hover:bg-slate-600/90",
-                pfx: "bg-pricefx-blue text-primary-foreground hover:bg-pricefx-blue/90",
-                gradient: "bg-gradient-to-br from-cyan-500 to-blue-500 text-white hover:opacity-90",
-                success: "bg-green-600 text-secondary-foreground hover:bg-green-600/90",
-                destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-                outline: "border border-input hover:bg-accent hover:text-accent-foreground",
-                secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/90",
-                ghost: "hover:bg-accent hover:text-accent-foreground",
-                link: "underline-offset-4 hover:underline text-primary",
+                default: "pbx-bg-primary pbx-text-primary-foreground hover:pbx-bg-primary/90",
+                default2: "pbx-bg-slate-500 pbx-text-white hover:pbx-bg-slate-600/90",
+                pfx: "pbx-bg-pricefx-blue pbx-text-primary-foreground hover:pbx-bg-pricefx-blue/90",
+                gradient: "pbx-bg-gradient-to-br pbx-from-cyan-500 pbx-to-blue-500 pbx-text-white hover:opacity-90",
+                success: "pbx-bg-green-600 pbx-text-secondary-foreground hover:pbx-bg-green-600/90",
+                destructive: "pbx-bg-destructive pbx-text-destructive-foreground hover:pbx-bg-destructive/90",
+                outline: "pbx-border pbx-border-input hover:pbx-bg-accent hover:pbx-text-accent-foreground",
+                secondary: "pbx-bg-secondary pbx-text-secondary-foreground hover:pbx-bg-secondary/90",
+                ghost: "hover:pbx-bg-accent hover:pbx-text-accent-foreground",
+                link: "underline-offset-4 hover:pbx-underline pbx-text-primary",
                 blank: "",
             },
             size: {
-                default: "h-10 py-2 px-4",
-                xs: "h-6 px-3 rounded-md",
-                sm: "h-9 px-3 rounded-md",
-                lg: "h-11 px-8 rounded-md"
+                default: "pbx-h-10 pbx-py-2 pbx-px-4",
+                xs: "pbx-h-6 pbx-px-3 pbx-rounded-md",
+                sm: "pbx-h-9 pbx-px-3 pbx-rounded-md",
+                lg: "pbx-h-11 pbx-px-8 pbx-rounded-md"
             }
         },
         defaultVariants: {

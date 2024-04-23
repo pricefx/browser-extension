@@ -11,10 +11,10 @@ const ArchiveTable = ({ archivedData, restoreLogin }) => {
 
     return (
         <Container>
-            <div className={"text-base"}>
-                <div className={"text-lg font-bold"}>Archived Logins</div>
+            <div className={"pbx-text-base"}>
+                <div className={"pbx-text-lg pbx-font-bold"}>Archived Logins</div>
                 <br></br>
-                <div className={"grid grid-cols-5"}>
+                <div className={"pbx-grid pbx-grid-cols-5"}>
                     <div>
                         <Code>{"URL"}</Code>
                     </div>
@@ -31,20 +31,20 @@ const ArchiveTable = ({ archivedData, restoreLogin }) => {
                 {archivedData.map((item) => (
                     <div
                         key={item.url + item.partition + item.username}
-                        className={"mb-1 grid grid-cols-5 items-center"}>
+                        className={"pbx-mb-1 pbx-grid pbx-grid-cols-5 pbx-items-center"}>
                         <div>{item.url}</div>
                         <div>{item.partition}</div>
                         <div>{item.username}</div>
-                        <div style={{ backgroundColor: item.colour }} className={"w-fit px-4 py-1"}>
+                        <div style={{ backgroundColor: item.colour }} className={"pbx-w-fit pbx-px-4 pbx-py-1"}>
                             {item.colour}
                         </div>
                         <Button
-                            className={"w-fit"}
+                            className={"pbx-w-fit"}
                             variant={"secondary"}
                             onClick={() => {
                                 restoreLogin(item)
                             }}>
-                            <ArchiveRestore className={"icon-md mr-2"} />
+                            <ArchiveRestore className={"icon-md pbx-mr-2"} />
                             Restore
                         </Button>
                     </div>

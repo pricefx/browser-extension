@@ -87,39 +87,39 @@
         -webkit-appearance: none;
         padding: 0;
         border: none;
-        border-radius: 10px;
+        pbx-border-radius: 10px;
     }
 
     input[type="color"]::-webkit-color-swatch {
         border: none;
-        border-radius: 10px;
+        pbx-border-radius: 10px;
         padding: 0;
     }
 
     input[type="color"]::-webkit-color-swatch-wrapper {
         border: none;
-        border-radius: 10px;
+        pbx-border-radius: 10px;
         padding: 0;
     }
 
     .icon-lg {
-        @apply h-6 w-6;
+        @apply pbx-h-6 pbx-w-6;
     }
 
     .icon-xl {
-        @apply h-8 w-8;
+        @apply pbx-h-8 pbx-w-8;
     }
 
     .icon-md {
-        @apply h-5 w-5;
+        @apply pbx-h-5 pbx-w-5;
     }
 
     .icon-sm {
-        @apply h-4 w-4;
+        @apply pbx-h-4 pbx-w-4;
     }
 
     .icon-xs {
-        @apply h-3 w-3;
+        @apply pbx-h-3 pbx-w-3;
     }
 
     .mini-scroll::-webkit-scrollbar {
@@ -128,6 +128,6 @@
     }
 
     .mini-scroll::-webkit-scrollbar-thumb {
-        @apply bg-input rounded-lg;
+        @apply pbx-bg-input pbx-rounded-lg;
     }
 }

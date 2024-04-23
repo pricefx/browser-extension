@@ -43,13 +43,13 @@ const NavBar = ({ navItems, highlightSpacers, testUrl = "" }: NavBarProps) => {
                                     key={navItem.label + i}
                                     href={buildUrl(testUrl, navItem.href)}
                                     className={
-                                        "group flex gap-x-2 rounded-md text-sm font-semibold leading-6 text-indigo-200 hover:text-white"
+                                        "group pbx-flex pbx-gap-x-2 pbx-rounded-md pbx-text-sm pbx-font-semibold pbx-leading-6 pbx-text-indigo-200 hover:pbx-text-white"
                                     }
                                     target={navItem.href?.startsWith("/") ? "_blank" : undefined}>
                                     <span
                                         className={clsx(
-                                            "font-sans gap-1 mx-0.5 my-1 flex h-7 items-center justify-center rounded-lg border-2 border-white/50 hover:border-white px-1 py-3.5 text-sm text-white hover:bg-opacity-70",
-                                            navItem.label.length < 3 && !navItem.icon ? "w-8" : ""
+                                            "pbx-font-sans pbx-gap-1 pbx-mx-0.5 pbx-my-1 pbx-flex pbx-h-7 pbx-items-center pbx-justify-center pbx-rounded-lg pbx-border-2 pbx-border-white/50 hover:pbx-border-white pbx-px-1 pbx-py-3.5 pbx-text-sm pbx-text-white hover:pbx-bg-opacity-70",
+                                            navItem.label.length < 3 && !navItem.icon ? "pbx-w-8" : ""
                                         )}>
                                         {getIcon(navItem.icon)}
                                         {navItem.label}
@@ -64,7 +64,7 @@ const NavBar = ({ navItems, highlightSpacers, testUrl = "" }: NavBarProps) => {
                 ) : (
                     <div
                         key={"navbar-spacer-" + i}
-                        className={cn("w-2 min-w-[8px]", { "bg-red-500": highlightSpacers })}
+                        className={cn("pbx-w-2 pbx-min-w-[8px]", { "pbx-bg-red-500": highlightSpacers })}
                     />
                 )
             )}

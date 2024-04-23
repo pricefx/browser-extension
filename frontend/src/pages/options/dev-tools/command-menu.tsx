@@ -24,35 +24,35 @@ const CommandMenu = ({ syncStorage, theme }) => {
     }, [])
 
     return (
-        <div className="flex justify-center">
+        <div className="pbx-flex pbx-justify-center">
             <div
                 className={clsx(
-                    "hover:border-foreground w-full max-w-xl cursor-pointer space-y-8 rounded-md border p-4",
-                    commandMenuEnabled ? "border-primary" : "border-slate-500"
+                    "hover:pbx-border-foreground pbx-w-full pbx-max-w-xl pbx-cursor-pointer pbx-space-y-8 pbx-rounded-md pbx-border pbx-p-4",
+                    commandMenuEnabled ? "pbx-border-primary" : "pbx-border-slate-500"
                 )}
                 onClick={() => setCommandMenuEnabled((x) => !x)}>
-                <div className={"mt-2 grid grid-cols-2 gap-2 space-x-4"}>
-                    <div className="w-72 space-y-2 ">
-                        <p className="text-base font-semibold leading-none">{"Command Menu"}</p>
+                <div className={"pbx-mt-2 pbx-grid pbx-grid-cols-2 pbx-gap-2 pbx-space-x-4"}>
+                    <div className="pbx-w-72 pbx-space-y-2 ">
+                        <p className="pbx-text-base pbx-font-semibold pbx-leading-none">{"Command Menu"}</p>
                         <p>
-                            <Code className={"border border-foreground px-4"}>{isMac ? "⌘K" : "Ctrl + K"}</Code>
+                            <Code className={"pbx-border pbx-border-foreground pbx-px-4"}>{isMac ? "⌘K" : "Ctrl + K"}</Code>
                         </p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="pbx-text-sm pbx-text-muted-foreground">
                             Launch a command menu within pricefx to navigate around the application like a power-user ⚡
                         </p>
                     </div>
 
-                    <div className={"flex justify-end"}>
+                    <div className={"pbx-flex pbx-justify-end"}>
                         <Switch checked={commandMenuEnabled} onCheckedChange={setCommandMenuEnabled} />
                     </div>
                 </div>
                 <Collapsible>
                     <CollapsibleTrigger onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-between">
-                            <Button variant="ghost" className="p-2">
-                                <div className="text-sm font-semibold">Example</div>
-                                <ChevronsUpDown className="icon-sm ml-2" />
-                                <span className="sr-only">Toggle</span>
+                        <div className="pbx-flex pbx-items-center pbx-justify-between">
+                            <Button variant="ghost" className="pbx-p-2">
+                                <div className="pbx-text-sm pbx-font-semibold">Example</div>
+                                <ChevronsUpDown className="icon-sm pbx-ml-2" />
+                                <span className="pbx-sr-only">Toggle</span>
                             </Button>
                         </div>
                     </CollapsibleTrigger>
