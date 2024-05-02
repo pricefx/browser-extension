@@ -90,8 +90,8 @@ dependencies:
     specifier: ^4.1.0
     version: 4.1.0
   lucide-react:
-    specifier: ^0.223.0
-    version: 0.223.0(react@18.2.0)
+    specifier: ^0.377.0
+    version: 0.377.0(react@18.2.0)
   plasmo:
     specifier: 0.83.0
     version: 0.83.0(postcss@8.4.23)(react-dom@18.2.0)(react@18.2.0)
@@ -6422,8 +6422,8 @@ packages:
     dependencies:
       yallist: 4.0.0
 
-  /lucide-react@0.223.0(react@18.2.0):
-    resolution: {integrity: sha512-4ST5mVxlVxsXKh5dEXa0rgXOtCYmbe5iz7uKN9+ugOLYXrbX/BhyD82Js5rAzLyBxTIhgejEsg+kICw8neC+rQ==}
+  /lucide-react@0.377.0(react@18.2.0):
+    resolution: {integrity: sha512-o0weTZC4j8YiSi5VIE6RTwPt5uOA+YtuXejvkOxbLghLwIloNkI20INgWigrhBthvgdDcuULp0XRTr0wokqKMw==}
     peerDependencies:
       react: ^16.5.1 || ^17.0.0 || ^18.0.0
     dependencies:

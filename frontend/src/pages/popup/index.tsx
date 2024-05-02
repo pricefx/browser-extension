@@ -1,21 +1,21 @@
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import {Button} from "@/components/ui/button"
+import {Input} from "@/components/ui/input"
+import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from "@/components/ui/tooltip"
 import ThemeToggle from "@/features/theme-toggle"
-import { GITGREP_SUFFIX, RELEASE_NOTES_URL } from "@/lib/defaults"
-import { decryptLogins, getEncryptedLogins } from "@/lib/storage"
+import {GITGREP_SUFFIX, RELEASE_NOTES_URL} from "@/lib/defaults"
+import {decryptLogins, getEncryptedLogins} from "@/lib/storage"
 import Home from "@/pages/popup/home"
 import Unlock from "@/pages/popup/unlock"
-import { StorageKey } from "@/storage/keys"
+import {StorageKey} from "@/storage/keys"
 
 import "@/style.css"
-import { Storage } from "@plasmohq/storage"
-import { useStorage } from "@plasmohq/storage/dist/hook"
-import { SecureStorage } from "@plasmohq/storage/dist/secure"
-import { useEffect, useState } from "react"
-import { ChevronLeft, Gitlab, Lock, Settings, Ship } from "lucide-react"
+import {Storage} from "@plasmohq/storage"
+import {useStorage} from "@plasmohq/storage/dist/hook"
+import {SecureStorage} from "@plasmohq/storage/dist/secure"
+import {useEffect, useState} from "react"
+import {BotMessageSquare, ChevronLeft, Gitlab, Lock, Settings, Ship} from "lucide-react"
 
-import { searchGitGrep } from "@/lib/utils"
+import {searchGitGrep} from "@/lib/utils"
 import Forgot from "@/pages/popup/forgot"
 
 export enum Page {
@@ -43,6 +43,12 @@ const IndexPopup = () => {
         void init()
     }, [])
 
+    const [chatBotEnabled] = useStorage({
+        key: StorageKey.PrefChatBotEnabled,
+        instance: syncStorage
+    }, (v) => {
+        return v == null ? true : v
+    })
     const [gitgrepEnabled] = useStorage({
         key: StorageKey.PrefGitgrepEnabled,
         instance: syncStorage
@@ -74,13 +80,13 @@ const IndexPopup = () => {
     }
 
     const openOptionsTab = () => {
-        chrome.tabs.create({ url: "/options.html" }, (tab) => {
+        chrome.tabs.create({url: "/options.html"}, (tab) => {
             console.log("Pricefx Auto-login Vault installed, opening settings...")
         })
         window.close()
     }
 
-    const router = (page, { loginsFilter, handleUnlock }) => {
+    const router = (page, {loginsFilter, handleUnlock}) => {
         switch (page) {
             case Page.Login:
                 return (
@@ -91,9 +97,9 @@ const IndexPopup = () => {
                     />
                 )
             case Page.Partitions:
-                return <Home loginsFilter={loginsFilter} syncStorage={syncStorage} />
+                return <Home loginsFilter={loginsFilter} syncStorage={syncStorage}/>
             case Page.ForgotPassword:
-                return <Forgot />
+                return <Forgot/>
             default:
                 return <></>
         }
@@ -157,8 +163,8 @@ const IndexPopup = () => {
                 }>
                 {isLoginPage && (
                     <>
-                        <ThemeToggle className={"pbx-fixed pbx-right-0 pbx-top-0 pbx-mr-1 pbx-mt-1 pbx-p-1"} />
-                        <Ship className="icon-sm pbx-mr-2 " />
+                        <ThemeToggle className={"pbx-fixed pbx-right-0 pbx-top-0 pbx-mr-1 pbx-mt-1 pbx-p-1"}/>
+                        <Ship className="icon-sm pbx-mr-2 "/>
                         <a className={"pbx-font-bold"} target={"_blank"} href={RELEASE_NOTES_URL}>
                             What's new in this release?
                         </a>
@@ -166,59 +172,90 @@ const IndexPopup = () => {
                 )}
                 {isHomePage && (
                     <>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button
-                                        className={"pbx-fixed pbx-left-0 pbx-top-0 pbx-ml-1 pbx-mt-1 pbx-px-3"}
-                                        variant={"ghost"}
-                                        onClick={handleLock}>
-                                        <Lock className="icon-md" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Lock Vault</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button
-                                        className={"pbx-fixed pbx-right-0 pbx-top-0 pbx-mr-1 pbx-mt-1 pbx-h-10 pbx-px-3"}
-                                        variant={"ghost"}
-                                        onClick={openOptionsTab}>
-                                        <Settings className="icon-md" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Settings</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                        <Input
-                            autoFocus
-                            className={"pbx-w-96"}
-                            placeholder={gitgrepEnabled ? "Filter or Search.." : "Filter.."}
-                            value={loginsFilter}
-                            onChange={(e) => setLoginsFilter(e.target.value)}
-                        />
-                        {gitgrepEnabled && (
-                            <Button variant={"ghost"} className={"pbx--ml-11 pbx-px-3"} onClick={handleGitgrepSearch}>
-                                <Gitlab className={"icon-md pbx-text-orange-600"} />
-                            </Button>
-                        )}
+                        <div className={"pbx-flex pbx-w-full"}>
+
+                            {/* LOCK BUTTON */}
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            className={""}
+                                            variant={"ghost"}
+                                            onClick={handleLock}>
+                                            <Lock className="icon-md"/>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Lock Vault</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+
+                            {/* SEARCH BAR */}
+                            <Input
+                                autoFocus
+                                className={"pbx-mx-2"}
+                                placeholder={gitgrepEnabled ? "Filter or Search.." : "Filter.."}
+                                value={loginsFilter}
+                                onChange={(e) => setLoginsFilter(e.target.value)}
+                            />
+
+                            {/* GITLAB BUTTON */}
+                            {gitgrepEnabled && (
+                                <Button variant={"ghost"} className={""}
+                                        onClick={handleGitgrepSearch}>
+                                    <Gitlab className={"icon-md pbx-text-orange-600"}/>
+                                </Button>
+                            )}
+
+                            {/* CHATBOT BUTTON */}
+                            {chatBotEnabled && (
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button
+                                                className={"pbx-mr-2 pbx-bg-gradient-to-r pbx-from-blue-400 pbx-to-green-400"}
+                                                variant={"ghost"}
+                                                onClick={openOptionsTab}>
+                                                <BotMessageSquare className="icon-md pbx-opacity-100"/>
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Pricefx Chatbot</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            )}
+
+                            {/* SETTINGS BUTTON */}
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            className={""}
+                                            variant={"ghost"}
+                                            onClick={openOptionsTab}>
+                                            <Settings className="icon-md"/>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Settings</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        </div>
                     </>
                 )}
                 {isForgotPasswordPage && (
                     <>
-                        <Button className={"pbx-fixed pbx-left-0 pbx-top-0 pbx-ml-1 pbx-mt-1 pbx-px-3"} variant={"ghost"} onClick={handleLock}>
-                            <ChevronLeft className="icon-md" />
+                        <Button className={"pbx-fixed pbx-left-0 pbx-top-0 pbx-ml-1 pbx-mt-1 pbx-px-3"}
+                                variant={"ghost"} onClick={handleLock}>
+                            <ChevronLeft className="icon-md"/>
                         </Button>
                     </>
                 )}
             </div>
-            <div className={"pbx-mt-12"}>{router(page, { loginsFilter, handleUnlock })}</div>
+            <div className={"pbx-mt-12"}>{router(page, {loginsFilter, handleUnlock})}</div>
         </div>
     )
 }

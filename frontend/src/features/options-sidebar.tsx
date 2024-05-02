@@ -14,9 +14,7 @@ import {Progress} from "@/components/ui/progress"
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from "@/components/ui/tooltip"
 import ThemeToggle from "@/features/theme-toggle"
 import {JIRA_PROJECT_URL} from "@/lib/defaults"
-import {clearChunkedData} from "@/lib/storage"
 import {round} from "@/lib/utils"
-import {StorageKey} from "@/storage/keys"
 
 const storageMax = chrome.storage.sync.QUOTA_BYTES || 102400
 
