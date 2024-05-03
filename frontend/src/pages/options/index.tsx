@@ -110,6 +110,8 @@ const OptionsIndex = () => {
             <Toaster />
             <OptionsSidebar
                 // navigation={nav}
+                sessionStorage={sessionStorage}
+                syncStorage={syncStorage}
                 navigation={nav.filter((n) => n.show)}
                 raiseNav={handleNav}
                 version={manifest.version}
