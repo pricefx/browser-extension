@@ -25,5 +25,6 @@ export enum StorageKey {
     PrefGradientHeaderEverywhere = "pref-gradient-header-everywhere",
     PrefPfxDarkMode = "pref-pfx-dark-mode",
     PrefShowRecentLogins = "pref-show-recent-logins",
-    PrefPartitionLabelPosition = "unityLabel"
+    PrefPartitionLabelPosition = "unityLabel",
+    PrefChatBotEnabled = "pref-chat-bot-enabled",
 }

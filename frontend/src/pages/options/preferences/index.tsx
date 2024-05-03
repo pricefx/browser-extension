@@ -43,6 +43,13 @@ const Preferences = () => {
                         <p className={"pbx-py-4 pbx-text-base pbx-font-semibold"}>
                             UI tweaks, mostly visual changes for power-users of Pricefx
                         </p>
+                        <PreferenceItemBool
+                            title={"Show Chatbot"}
+                            description={"Embedded Pricefx Chatbot"}
+                            syncStorage={syncStorage}
+                            storageKey={StorageKey.PrefChatBotEnabled}
+                            defaultValue={(pref) => (pref !== undefined ? pref : true)}
+                        />
                         <PreferenceItemSelect
                             title={"Partition Label Position"}
                             description={"Show the current partition and username in the top bar or in a footer"}
