@@ -13,7 +13,7 @@ import {Storage} from "@plasmohq/storage"
 import {useStorage} from "@plasmohq/storage/dist/hook"
 import {SecureStorage} from "@plasmohq/storage/dist/secure"
 import {useEffect, useState} from "react"
-import {BotMessageSquare, ChevronLeft, ExternalLink, Gitlab, Lock, Settings, Ship} from "lucide-react"
+import {BotMessageSquare, BotOff, ChevronLeft, ExternalLink, Gitlab, Lock, Settings, Ship} from "lucide-react"
 
 import {searchGitGrep} from "@/lib/utils"
 import Forgot from "@/pages/popup/forgot"
@@ -269,7 +269,11 @@ const IndexPopup = () => {
                     </>
                 )}
 
-                <ChatBotButton isEnabled={chatBotEnabled} handleChatbotToggle={handleChatbotToggle}/>
+                <ChatBotButton
+                    isEnabled={chatBotEnabled}
+                    isChatbotOpen={isChatBotPage}
+                    handleChatbotToggle={handleChatbotToggle}
+                />
             </div>
 
 
@@ -279,7 +283,7 @@ const IndexPopup = () => {
     )
 }
 
-const ChatBotButton = ({isEnabled, handleChatbotToggle}) => {
+const ChatBotButton = ({isEnabled, isChatbotOpen, handleChatbotToggle}) => {
     return !isEnabled ? <></> :
         <TooltipProvider>
             <Tooltip>
@@ -288,11 +292,12 @@ const ChatBotButton = ({isEnabled, handleChatbotToggle}) => {
                         className={"pbx-mx-1 pbx-bg-gradient-to-r pbx-from-blue-400 pbx-to-green-400"}
                         variant={"ghost"}
                         onClick={handleChatbotToggle}>
-                        <BotMessageSquare className="icon-md pbx-opacity-100"/>
+                        {isChatbotOpen ? <BotOff className="icon-md pbx-opacity-100"/> :
+                            <BotMessageSquare className="icon-md pbx-opacity-100"/>}
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Pricefx Chatbot</p>
+                    <p>{isChatbotOpen && "Close "}Pricefx Chatbot</p>
                 </TooltipContent>
             </Tooltip>
         </TooltipProvider>

@@ -3,14 +3,13 @@ import {CHATBOT_URL} from "@/lib/defaults";
 
 
 const Chatbot = () => {
-    return <>
+    return <div className={"pbx-bg-white"}>
         <iframe
             id={"chatbot-iframe"}
-            sandbox="allow-scripts allow-same-origin"
             className={"pbx-h-full pbx-min-h-[32rem] pbx-w-full pbx-px-1"}
             src={CHATBOT_URL}
         />
-    </>
+    </div>
 }
 
 export default Chatbot
