@@ -13,3 +13,5 @@ export enum PartitionLabelPosition {
     // legacy - removed
     COMPACT = "compact"
 }
+
+export const CHATBOT_URL = "https://chatbot.prod.pricefx.com/ai/"
