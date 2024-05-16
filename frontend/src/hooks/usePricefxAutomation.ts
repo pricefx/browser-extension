@@ -1,7 +1,6 @@
-import { Storage } from "@plasmohq/storage"
-
-import { addProtocol, generateRandomPassword } from "@/lib/utils"
-import type { Login, LoginData, LoginMinimal } from "@/types/types"
+import {addProtocol, generateRandomPassword} from "@/lib/utils"
+import type {Login, LoginData, LoginMinimal} from "@/types/types"
+import {StorageKey} from "@/storage/keys";
 
 const JWT_EXPIRY_MINUTES = 5
 
@@ -30,8 +29,19 @@ interface AddUserResult {
 }
 
 export function usePricefxAutomation() {
-    const getApiBaseUrl = (login: Login) => {
-        return `${addProtocol(login.url)}/pricefx/${login.partition}/`
+
+    const getApiBaseUrlFromSession = () => {
+        const partition = sessionStorage.getItem(StorageKey.SystemPartition)
+        const url = window.location.host
+        return buildApiBaseUrl(partition, url)
+    }
+
+    const getApiBaseUrlFromLogin = (login: Login) => {
+        return buildApiBaseUrl(login.partition, login.url)
+    }
+
+    const buildApiBaseUrl = (partition: string, url: string) => {
+        return `${addProtocol(url)}/pricefx/${partition}/`
     }
 
     const getValidatedResponseJson = async (response: Response) => {
@@ -51,7 +61,7 @@ export function usePricefxAutomation() {
     const authenticate = async (login: Login): Promise<ApiCredential> => {
         if (!login.username || !login?.password) throw new Error("Must have a username & password to use api")
         const endpoint = `accountmanager.getjsonwebtoken/${JWT_EXPIRY_MINUTES}`
-        const baseUrl = getApiBaseUrl(login)
+        const baseUrl = getApiBaseUrlFromLogin(login)
         const response = await fetch(baseUrl + endpoint, {
             method: "POST",
             headers: {
@@ -68,25 +78,47 @@ export function usePricefxAutomation() {
     }
 
     const fetchObjects = async (
-        login: Login,
-        auth: ApiCredential,
         typeCode: string,
+        login: Login = undefined,
+        auth: ApiCredential = undefined,
         startRow: number = 0,
-        endRow: number = 200
+        endRow: number = 200,
+        filter: Object = undefined
     ) => {
         const endpoint = `fetch/${typeCode}`
-        const baseUrl = getApiBaseUrl(login)
-        const response = await fetch(baseUrl + endpoint, {
-            method: "POST",
-            headers: {
+        let baseUrl: string
+        let headers: HeadersInit
+
+        if (login && auth) {
+            baseUrl = getApiBaseUrlFromLogin(login)
+            headers = {
                 "X-PriceFx-jwt": auth.jwt,
                 "X-PriceFx-Csrf-Token": auth.csrfToken
-            },
+            }
+        } else {
+            baseUrl = getApiBaseUrlFromSession()
+            headers = {
+                accept: "*/*",
+                "accept-language": "en-AU,en-US;q=0.9,en;q=0.8",
+                "sec-ch-ua": '"Not.A/Brand";v="8", "Chromium";v="114", "Google Chrome";v="114"',
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": '"Windows"',
+                "sec-fetch-dest": "empty",
+                "sec-fetch-mode": "cors",
+                "sec-fetch-site": "same-origin",
+                "sec-gpc": "1"
+            }
+        }
+
+        const response = await fetch(baseUrl + endpoint, {
+            method: "POST",
+            headers: headers,
             body: JSON.stringify({
                 startRow: startRow,
                 endRow: endRow,
                 operationType: "fetch",
-                textMatchStyle: "exact"
+                textMatchStyle: "exact",
+                data: filter
             })
         })
 
@@ -96,7 +128,7 @@ export function usePricefxAutomation() {
 
     const addUser = async (login: Login, auth: ApiCredential, loginName: string, email: string) => {
         const endpoint = "add/U"
-        const baseUrl = getApiBaseUrl(login)
+        const baseUrl = getApiBaseUrlFromLogin(login)
         const response = await fetch(baseUrl + endpoint, {
             method: "POST",
             headers: {
@@ -125,7 +157,7 @@ export function usePricefxAutomation() {
         password: string
     ): Promise<void> => {
         const endpoint = `accountmanager.changepassword/${userId}`
-        const baseUrl = getApiBaseUrl(login)
+        const baseUrl = getApiBaseUrlFromLogin(login)
         const response = await fetch(baseUrl + endpoint, {
             method: "POST",
             headers: {
@@ -150,7 +182,7 @@ export function usePricefxAutomation() {
         newPassword: string
     ): Promise<void> => {
         const endpoint = `accountmanager.changepassword`
-        const baseUrl = getApiBaseUrl(login)
+        const baseUrl = getApiBaseUrlFromLogin(login)
         const response = await fetch(baseUrl + endpoint, {
             method: "POST",
             headers: {
@@ -177,7 +209,7 @@ export function usePricefxAutomation() {
         isBusinessRole: boolean = false
     ) => {
         const endpoint = `accountmanager.assign${isBusinessRole ? "business" : ""}role/${userId}`
-        const baseUrl = getApiBaseUrl(login)
+        const baseUrl = getApiBaseUrlFromLogin(login)
         const response = await fetch(baseUrl + endpoint, {
             method: "POST",
             headers: {
@@ -202,7 +234,7 @@ export function usePricefxAutomation() {
 
         try {
             // get business roles from partition
-            const businessRoles = await fetchObjects(login, auth, "BR")
+            const businessRoles = await fetchObjects("BR", login, auth)
 
             // assign all business roles to user, assuming one of them should be "AllRoles" or similar
             for (const businessRole of businessRoles) {
@@ -289,5 +321,27 @@ export function usePricefxAutomation() {
         }
     }
 
-    return { updateSelfPassword, createAdmin }
+    async function fetchDemoVersion(): Promise<string> {
+
+        return (await fetchObjects(
+            "AP",
+            undefined,
+            undefined,
+            0,
+            1,
+            {
+                "_constructor": "AdvancedCriteria",
+                "operator": "and",
+                "criteria": [
+                    {
+                        "fieldName": "uniqueName",
+                        "operator": "equals",
+                        "value": "DEMO_RELEASE"
+                    }
+                ]
+            }
+        ))?.[0]?.value
+    }
+
+    return {updateSelfPassword, createAdmin, fetchDemoVersion}
 }
