@@ -3,31 +3,12 @@ import React, { useEffect, useState } from "react"
 import { DndContext, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core"
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import {
-    ArrowLeft,
-    CheckCircle,
-    GripVertical,
-    Info,
-    Plus,
-    RotateCcw,
-    RotateCw,
-    Settings,
-    Trash,
-    Wrench
-} from "lucide-react"
+import { ArrowLeft, GripVertical, Info, Plus, RotateCcw, Settings, Trash, Wrench } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectLabel,
-    SelectTrigger,
-    SelectValue
-} from "@/components/ui/select"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { ToastAction } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
@@ -36,7 +17,7 @@ import Code from "@/features/Code"
 import NavBar from "@/features/NavBar"
 import { SPACE, navItemsDefault } from "@/lib/data"
 import { compressNavbarToArray, decompressNavbarFromArray } from "@/lib/storage"
-import { Page, cn, deepClone, round } from "@/lib/utils"
+import { Page, cn, deepClone } from "@/lib/utils"
 import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
 import type { NavItem } from "@/types/types"
@@ -137,7 +118,7 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
 
         return (
             <div
-                className={cn("group pbx-flex pbx-items-center pbx-gap-2 pbx-rounded-md pbx-bg-background", {
+                className={cn("pbx-group pbx-flex pbx-items-center pbx-gap-2 pbx-rounded-md pbx-bg-background", {
                     "pbx-bg-background/30": !navItem.enabled,
                     "pbx-ring-2 pbx-ring-amber-400 dark:pbx-ring-amber-600": !navItem.label
                 })}
@@ -156,7 +137,7 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                             className={cn(
                                 "pbx-mx-0.5 pbx-flex pbx-h-7 pbx-w-full pbx-items-center pbx-justify-center pbx-gap-1 pbx-rounded-md pbx-bg-slate-500 pbx-bg-opacity-10 pbx-px-1 pbx-py-4 pbx-text-sm pbx-font-semibold",
                                 {
-                                    "opacity-30": !navItem.enabled
+                                    "pbx-opacity-30": !navItem.enabled
                                 }
                             )}>
                             Spacer
@@ -164,7 +145,7 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                     ) : (
                         <div
                             className={cn("pbx-grid", {
-                                "opacity-30": !navItem.enabled
+                                "pbx-opacity-30": !navItem.enabled
                             })}>
                             <div className={"pbx-grid pbx-grid-cols-12 pbx-gap-x-2"}>
                                 <Input
@@ -216,14 +197,19 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                             </div>
                         </div>
                     )}
-                    <div className="pbx-invisible pbx-ml-auto pbx-flex pbx-items-center pbx-gap-2 pbx-pl-2 pbx-opacity-100 pbx-group-hover:pbx-visible">
+                    <div className="pbx-invisible pbx-ml-auto pbx-flex pbx-items-center pbx-gap-2 pbx-pl-2 pbx-opacity-100 group-hover:pbx-visible">
                         <Switch
-                            className={"data-[state=unchecked]:pbx-bg-slate-400 dark:data-[state=unchecked]:pbx-bg-slate-600"}
+                            className={
+                                "data-[state=unchecked]:pbx-bg-slate-400 dark:data-[state=unchecked]:pbx-bg-slate-600"
+                            }
                             checked={navItem.enabled}
                             onCheckedChange={(value) => raiseItemChange(value, "enabled", navItem.id)}
                         />
-                        <Button className={"pbx-mx-1"} variant={"destructive"} onClick={() => raiseItemDelete(navItem.id)}>
-                            <Trash className={"icon-sm"} />
+                        <Button
+                            className={"pbx-mx-1"}
+                            variant={"destructive"}
+                            onClick={() => raiseItemDelete(navItem.id)}>
+                            <Trash className={"icon-md"} />
                         </Button>
                     </div>
                 </div>
@@ -277,7 +263,10 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
     return (
         <>
             <a href={Page.DEV_TOOLS}>
-                <Button variant="default" className="pbx-ml-80 pbx-rounded-md" onClick={() => handleNav(Page.DEV_TOOLS)}>
+                <Button
+                    variant="default"
+                    className="pbx-ml-80 pbx-rounded-md"
+                    onClick={() => handleNav(Page.DEV_TOOLS)}>
                     <ArrowLeft className="ficon-md" />
                 </Button>
             </a>
@@ -313,7 +302,9 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                                 />
                             </div>
                             <div>
-                                <Label className={"pbx-mb-1 pbx-flex pbx-items-center pbx-gap-2"} htmlFor="test-partition">
+                                <Label
+                                    className={"pbx-mb-1 pbx-flex pbx-items-center pbx-gap-2"}
+                                    htmlFor="test-partition">
                                     Test Partition
                                     <TooltipProvider delayDuration={100}>
                                         <Tooltip>
@@ -355,7 +346,9 @@ const NavbarConfig = ({ handleNav, syncStorage }: NavbarConfigProps) => {
                     </div>
                 </div>
                 <div className="pbx-sticky pbx-top-0 pbx-z-50 pbx-mt-2">
-                    <div className={"pbx-mx-auto pbx-flex pbx-w-full pbx-justify-center pbx-bg-[#004761]"} id={"nav-preview"}>
+                    <div
+                        className={"pbx-mx-auto pbx-flex pbx-w-full pbx-justify-center pbx-bg-[#004761]"}
+                        id={"nav-preview"}>
                         <NavBar navItems={navItemsParsed} highlightSpacers={highlightSpacers} testUrl={testUrl} />
                     </div>
                 </div>
