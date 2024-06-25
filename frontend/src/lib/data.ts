@@ -243,7 +243,7 @@ export const navItemsDefault = [
     {
         id: 31,
         label: "Logs",
-        href: "/pricefx/{{partition}}/servelog",
+        href: "/pricefx/{{partition}}/servelokilog",
         enabled: true,
         tooltip: "Logs",
         icon: ""
