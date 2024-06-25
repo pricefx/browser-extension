@@ -163,11 +163,6 @@ const commandGroups = new Map<string, CommandData[]>(
             },
             {
                 label: "Logs",
-                href: "/pricefx/{{partition}}/servelog",
-                target: "_blank"
-            },
-            {
-                label: "Logs (Loki)",
                 href: "/pricefx/{{partition}}/servelokilog",
                 target: "_blank"
             },
@@ -715,7 +710,7 @@ const CommandLauncherItem = ({ openCommandNewWindow, handleCommand, item, value,
                 size={"sm"}
                 variant={"ghost"}
                 className={
-                    "pbx-invisible pbx--mr-1 pbx-ml-auto pbx-h-6 pbx-border-0 pbx-bg-background pbx-text-slate-600 hover:pbx-bg-slate-200 pbx-group-hover:pbx-visible"
+                    "pbx-group-hover:pbx-visible pbx-invisible pbx--mr-1 pbx-ml-auto pbx-h-6 pbx-border-0 pbx-bg-background pbx-text-slate-600 hover:pbx-bg-slate-200"
                 }
                 onClick={(e) => openCommandNewWindow(e, item)}>
                 <ExternalLink className={"!pbx-h-4 !pbx-w-4"} />
