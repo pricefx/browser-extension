@@ -129,8 +129,11 @@ function retryCheckLoginExists(elementName, callback) {
 }
 
 export async function doLogin({ username, partition, password }: LoginData) {
-    if (partition == "*") {
-        partition = prompt("Please enter partition name", "")
+    if (partition === "*") {
+        partition =
+            (document.getElementById("LoginForm:partition") as HTMLInputElement)?.value ||
+            (document.getElementsByName("partition")[0] as HTMLInputElement)?.value ||
+            prompt("Please enter partition name", "")
     }
 
     retryCheckLoginExists("username", () => {
@@ -154,7 +157,7 @@ export async function doLogin({ username, partition, password }: LoginData) {
                 document.getElementById("pfxui-login__submit-button") ?? document.querySelector("button[type=submit]")
 
             loginButton.click()
-        } catch (err) {}
+        } catch (err) { }
     })
 }
 
