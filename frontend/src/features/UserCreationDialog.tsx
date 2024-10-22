@@ -1,14 +1,8 @@
 import React, { type FormEvent, useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle
-} from "@/components/ui/dialog"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
@@ -21,6 +15,7 @@ const UserCreationDialog = ({ open, setOpen, confirmAction }) => {
     const [password, setPassword] = useState("")
     const [pwLength, setPwLength] = useState([DEFAULT_PASSWORD_LENGTH])
     const [isSubmitted, setIsSubmitted] = useState<boolean>(false)
+    const [forceCreateUser, setForceCreateUser] = useState<boolean>(true)
 
     useEffect(() => {
         if (!open) {
@@ -45,7 +40,8 @@ const UserCreationDialog = ({ open, setOpen, confirmAction }) => {
         const newUserLogin = {
             newUserEmail: email,
             newUserName: username,
-            password: password
+            password,
+            force: forceCreateUser
         }
         confirmAction(newUserLogin).then(() => setIsSubmitted(false))
         //setOpen(false) making callback completion do close.
@@ -122,10 +118,22 @@ const UserCreationDialog = ({ open, setOpen, confirmAction }) => {
                                         className="pbx-col-span-3"
                                     />
                                 </div>
+                                <div className="pbx-flex pbx-items-center pbx-space-x-2">
+                                    <Checkbox
+                                        id="force-create-user"
+                                        onCheckedChange={(checked) => setForceCreateUser(checked === true)}
+                                        checked={forceCreateUser}
+                                    />
+                                    <label
+                                        htmlFor="force-create-user"
+                                        className="pbx-text-sm pbx-font-medium pbx-leading-none pbx-peer-disabled:pbx-cursor-not-allowed pbx-peer-disabled:pbx-opacity-70">
+                                        Force (overwrite if user exists)
+                                    </label>
+                                </div>
                             </div>
                         </form>
                         <DialogFooter>
-                            <Button type={"submit"} form="createUser">
+                            <Button type={"submit"} form="createUser" disabled={!email || !username || !password}>
                                 Create
                             </Button>
                         </DialogFooter>

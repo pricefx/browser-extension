@@ -1,6 +1,6 @@
-import {addProtocol, generateRandomPassword} from "@/lib/utils"
-import type {Login, LoginData, LoginMinimal} from "@/types/types"
-import {StorageKey} from "@/storage/keys";
+import { addProtocol, generateRandomPassword } from "@/lib/utils"
+import { StorageKey } from "@/storage/keys"
+import type { Login, LoginData, LoginMinimal } from "@/types/types"
 
 const JWT_EXPIRY_MINUTES = 5
 
@@ -29,7 +29,6 @@ interface AddUserResult {
 }
 
 export function usePricefxAutomation() {
-
     const getApiBaseUrlFromSession = () => {
         const partition = sessionStorage.getItem(StorageKey.SystemPartition)
         const url = window.location.host
@@ -52,7 +51,7 @@ export function usePricefxAutomation() {
                 .join("\n")
             throw new Error(concatErrors)
         } else if (response?.ok === false) {
-            console.log("Unhandled error in response", response)
+            console.error("Unhandled error in response", response)
             throw new Error("Unhandled error in response, see console")
         }
         return responseJson
@@ -137,8 +136,8 @@ export function usePricefxAutomation() {
             },
             body: JSON.stringify({
                 data: {
-                    loginName: loginName,
-                    email: email,
+                    loginName,
+                    email,
                     activated: true,
                     workflowEmailingActivated: true
                 }
@@ -168,6 +167,36 @@ export function usePricefxAutomation() {
                 data: {
                     newPassword: password
                 }
+            })
+        })
+
+        await getValidatedResponseJson(response)
+        // no return result to return
+    }
+
+    const changeEmail = async (
+        login: Login,
+        auth: ApiCredential,
+        userId: string,
+        email: string,
+        oldValues: any
+    ): Promise<void> => {
+        const endpoint = `update/U`
+        const baseUrl = getApiBaseUrlFromLogin(login)
+        const response = await fetch(baseUrl + endpoint, {
+            method: "POST",
+            headers: {
+                "X-PriceFx-jwt": auth.jwt,
+                "X-PriceFx-Csrf-Token": auth.csrfToken
+            },
+            body: JSON.stringify({
+                data: {
+                    typedId: userId + ".U",
+                    email
+                },
+                oldValues,
+                operationType: "update",
+                textMatchStyle: "exact"
             })
         })
 
@@ -279,18 +308,43 @@ export function usePricefxAutomation() {
         newUserEmail: string,
         newUserName: string,
         login: Login,
-        password?: string
+        password: string,
+        forceCreateUser: boolean
     ): Promise<CreateAdminResult> {
+        console.log("createAdmin forceCreateUser", forceCreateUser)
         let stage = "starting"
         try {
             // get jwt
             stage = "authenticating"
             const auth = await authenticate(login)
 
+            let existingUserResult = undefined
+            if (forceCreateUser) {
+                // check if user already exists and delete
+                const filter = {
+                    _constructor: "AdvancedCriteria",
+                    operator: "and",
+                    criteria: [
+                        {
+                            fieldName: "loginName",
+                            operator: "equals",
+                            value: newUserName
+                        }
+                    ]
+                }
+                const users = await fetchObjects("U", login, auth, 0, 1, filter)
+                existingUserResult = users?.[0]
+            }
+
             // create user
             stage = "adding user"
-            const userResult = await addUser(login, auth, newUserName, newUserEmail)
+            const userResult = existingUserResult ?? (await addUser(login, auth, newUserName, newUserEmail))
             const userId = userResult.typedId.split(".")[0]
+
+            if (newUserEmail !== userResult.email) {
+                stage = "updating email"
+                await changeEmail(login, auth, userId, newUserEmail, userResult)
+            }
 
             // set password
             stage = "setting password"
@@ -322,26 +376,20 @@ export function usePricefxAutomation() {
     }
 
     async function fetchDemoVersion(): Promise<string> {
-
-        return (await fetchObjects(
-            "AP",
-            undefined,
-            undefined,
-            0,
-            1,
-            {
-                "_constructor": "AdvancedCriteria",
-                "operator": "and",
-                "criteria": [
+        return (
+            await fetchObjects("AP", undefined, undefined, 0, 1, {
+                _constructor: "AdvancedCriteria",
+                operator: "and",
+                criteria: [
                     {
-                        "fieldName": "uniqueName",
-                        "operator": "equals",
-                        "value": "DEMO_RELEASE"
+                        fieldName: "uniqueName",
+                        operator: "equals",
+                        value: "DEMO_RELEASE"
                     }
                 ]
-            }
-        ))?.[0]?.value
+            })
+        )?.[0]?.value
     }
 
-    return {updateSelfPassword, createAdmin, fetchDemoVersion}
+    return { updateSelfPassword, createAdmin, fetchDemoVersion }
 }
