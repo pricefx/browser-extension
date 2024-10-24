@@ -15,7 +15,7 @@ console.log("Submitting firefox...", Date.now())
 submit({
     filePath: "build/firefox-mv3-prod.zip",
     version: package_json.version,
-    r: {retries: 30, delay: 6000}
+    r: {retries: 100, delay: 6000}
 })
     .then(res => console.log("Submit response:", res, Date.now()))
     .catch(err => {
