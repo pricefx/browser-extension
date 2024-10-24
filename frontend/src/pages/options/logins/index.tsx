@@ -182,10 +182,10 @@ const Logins = ({ sessionStorage, navigateToBackup, syncStorage }: Props) => {
             )
         })
     }
-    const handleCreateUser = async ({ newUserEmail, newUserName, password }) => {
+    const handleCreateUser = async ({ newUserEmail, newUserName, password, force }) => {
         let createAdminResult: CreateAdminResult
         try {
-            createAdminResult = await createAdmin(newUserEmail, newUserName, selectedRowData, password)
+            createAdminResult = await createAdmin(newUserEmail, newUserName, selectedRowData, password, force)
         } catch (e) {
             // ensuring an error in createAdminResult doesn't prevent closure of dialog
         }
