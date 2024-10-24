@@ -13,6 +13,8 @@ import { BackgroundMessage } from "@/lib/constants"
 import { cn, doLogin, getKey, isWhiteOrEmpty } from "@/lib/utils"
 import type { Login } from "@/types/types"
 
+const WILDCARD = "*"
+
 export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
     return (
         document.getElementById("pfxui-login__submit-button") ??
@@ -72,7 +74,7 @@ const LoginDropdown = () => {
                 setVaultHasData(response?.vaultHasData)
                 if (response && response.data) {
                     let logins: Login[] = response.data
-                        .filter((login) => login.url.includes(window.location.hostname))
+                        .filter((login) => login.url.includes(window.location.hostname) || login.url === WILDCARD)
                         .sort((a: Login, b: Login) => (a.isFavourite === b.isFavourite ? 0 : a.isFavourite ? -1 : 1))
                     setFilteredLogins(logins)
                     setIsVaultLocked(false)
