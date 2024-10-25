@@ -49,7 +49,7 @@ export const getStyle = () => {
     style.textContent = cssText
     style.textContent += `
 #plasmo-shadow-container {
-    pbx-z-index: 1000 !important;    
+    z-index: 1000 !important;    
 }`
     return style
 }
@@ -202,7 +202,9 @@ const DataloadDropdown = () => {
                                 <DropdownMenuItem asChild>
                                     <a
                                         href={"/app/modules/#/pa/data-manager/dataloads/" + dl.typedId}
-                                        className={"pbx-grid pbx-cursor-pointer pbx-grid-cols-4 pbx-gap-2 pbx-text-slate-800"}>
+                                        className={
+                                            "pbx-grid pbx-cursor-pointer pbx-grid-cols-4 pbx-gap-2 pbx-text-slate-800"
+                                        }>
                                         <div className={"pbx-col-span-3 pbx-flex pbx-w-full pbx-text-sm"}>
                                             {dl.type?.includes("CALCULATION") ? dl.label : dl.type}
                                         </div>

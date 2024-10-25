@@ -61,7 +61,7 @@ export const getStyle = () => {
     style.textContent = cssText
     style.textContent += `
 #plasmo-shadow-container {
-    pbx-z-index: 999 !important;    
+    z-index: 999 !important;    
 }`
     return style
 }
