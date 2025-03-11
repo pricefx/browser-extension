@@ -76,6 +76,38 @@
         @apply pbx-bg-background pbx-text-foreground;
     }
 
+    /* Firefox scrollbar styling */
+    html,
+    body {
+        scrollbar-width: none;
+    }
+
+    /* WebKit scrollbar styling */
+    body::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    html::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    /* Mini scroll styling for WebKit */
+    .mini-scroll::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .mini-scroll::-webkit-scrollbar-thumb {
+        background: var(--foreground);
+        pbx-border-radius: 5px;
+    }
+
+    /* Mini scroll styling for Firefox */
+    .mini-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--foreground) transparent;
+    }
+
     input[type="color"] {
         -webkit-appearance: none;
         padding: 0;
@@ -113,23 +145,5 @@
 
     .icon-xs {
         @apply pbx-h-3 pbx-w-3;
-    }
-    
-    body::-webkit-scrollbar {
-        display: none !important;
-    }
-
-    html::-webkit-scrollbar {
-        display: none !important;
-    }
-
-    .mini-scroll::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-    }
-
-    .mini-scroll::-webkit-scrollbar-thumb {
-        background: var(--foreground);
-        pbx-border-radius: 5px;
     }
 }

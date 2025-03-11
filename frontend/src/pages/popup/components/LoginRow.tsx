@@ -31,18 +31,21 @@ const LoginRow = ({ login, handleLoginLaunch, handleFavourite }) => {
                 })}>
                 <Badge
                     variant={"outline"}
-                    className={clsx("pbx-mr-2 pbx-border-0 pbx-text-white pbx-text-sm pbx-text-center pbx-min-w-[6rem] pbx-justify-center ", {
-                        "pbx-text-xxs": login.partition.length > 20,
-                        "pbx-block pbx-truncate": login.partition.length > 28,
-                        "pbx-text-foreground": isWhiteOrEmpty(login.colour)
-                    })}
+                    className={clsx(
+                        "pbx-mr-2 pbx-border-0 pbx-text-white pbx-text-sm pbx-text-center pbx-min-w-[6rem] pbx-justify-center ",
+                        {
+                            "pbx-text-xxs": login.partition.length > 20,
+                            "pbx-block pbx-truncate": login.partition.length > 28,
+                            "pbx-text-foreground": isWhiteOrEmpty(login.colour)
+                        }
+                    )}
                     style={{
                         backgroundColor: isWhiteOrEmpty(login.colour) ? undefined : login.colour
                     }}>
                     {login.partition}
                 </Badge>
             </div>
-            <div className={"pbx-col-span-3"}>{login.username}</div>
+            <div className={"pbx-col-span-3 pbx-overflow-hidden pbx-text-ellipsis"}>{login.username}</div>
         </div>
     )
 }
