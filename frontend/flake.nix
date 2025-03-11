@@ -29,7 +29,12 @@
             nodePackages.typescript-language-server
             nodePackages.eslint
 
-            web-ext # Firefox extension developer cli tool
+            # Firefox extension developer cli tool
+            # To debug firefox, you'll need two terminal sessions:
+            #   1. Run `nix develop`, then `pnpm plasmo dev --target=firefox-mv2`
+            #   2. Run `nix develop`, then `cd` into the build directory and run `web-ext run`
+            # This will open a new firefox window with the extension loaded, and will automatically reload the extension when you make changes
+            web-ext 
           ];
 
           shellHook = ''
