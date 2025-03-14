@@ -1,4 +1,16 @@
-import { Archive, ArrowUpRight, Copy, Key, Lock, MoreHorizontal, Pen, Star, Trash, UserPlus } from "lucide-react"
+import {
+    Archive,
+    ArrowUpRight,
+    Copy,
+    Key,
+    Lock,
+    MoreHorizontal,
+    Pen,
+    ScanText,
+    Star,
+    Trash,
+    UserPlus
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -14,6 +26,7 @@ interface DataTableRowActionsProps<TData> {
     item: LoginData
     doLoginAction: (login: LoginData) => void
     passwordToClipboardAction: (login: LoginData) => void
+    loginToClipboardAction: (login: LoginData) => void
     editAction: (login: LoginData) => void
     duplicateAction: (login: LoginData) => void
     archiveAction: (login: LoginData) => void
@@ -27,6 +40,7 @@ export function LoginsRowAction<TData>({
     item,
     doLoginAction,
     passwordToClipboardAction,
+    loginToClipboardAction,
     editAction,
     duplicateAction,
     archiveAction,
@@ -58,6 +72,10 @@ export function LoginsRowAction<TData>({
                 <DropdownMenuItem onClick={(e) => stopPropagation(e, passwordToClipboardAction)}>
                     <Key className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5 pbx-text-muted-foreground/70" />
                     Copy Password
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => stopPropagation(e, loginToClipboardAction)}>
+                    <ScanText className="pbx-mr-2 pbx-h-3.5 pbx-w-3.5 pbx-text-muted-foreground/70" />
+                    Copy Entire Login
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuSeparator />

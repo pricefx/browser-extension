@@ -11,12 +11,20 @@ import LoginsRowEdit from "@/features/logins-row-edit"
 import Spinner from "@/features/spinner"
 import Table from "@/features/table"
 import { BackgroundMessage } from "@/lib/constants"
-import { checkDuplicateLogin, getRandomHexColor, isEmptyObject, isLoginEqual, passwordInsecure } from "@/lib/utils"
+import {
+    checkDuplicateLogin,
+    getRandomHexColor,
+    isEmptyObject,
+    isLoginEqual,
+    loginToClipboard,
+    passwordInsecure
+} from "@/lib/utils"
 import { Container } from "@/pages/options"
 import { StorageKey } from "@/storage/keys"
 import type { LoginData } from "@/types/types"
 
-const cardClasses = "pbx-bg-gradient-to-r dark:pbx-from-gray-800 pbx-from-gray-200 dark:pbx-to-slate-900 pbx-to-slate-100"
+const cardClasses =
+    "pbx-bg-gradient-to-r dark:pbx-from-gray-800 pbx-from-gray-200 dark:pbx-to-slate-900 pbx-to-slate-100"
 const headers: {
     value: string
     label: string
@@ -246,6 +254,10 @@ const LoginsTable = ({
         })
     }
 
+    const rowLoginToClipboardAction = (login: LoginData) => {
+        loginToClipboard(login)
+    }
+
     const rowFavouriteAction = (login: LoginData) => {
         setData((prevData) => {
             return prevData.map((l) => {
@@ -309,7 +321,10 @@ const LoginsTable = ({
                                 <Archive className="icon-md pbx-mr-2" />
                                 Archive {selectedRowCount}
                             </Button>
-                            <Button variant={"destructive"} className={"pbx-ml-4"} onClick={() => setConfirmDelete(true)}>
+                            <Button
+                                variant={"destructive"}
+                                className={"pbx-ml-4"}
+                                onClick={() => setConfirmDelete(true)}>
                                 <Trash2 className="icon-md pbx-mr-2" />
                                 Delete {selectedRowCount}
                             </Button>
@@ -368,7 +383,9 @@ const LoginsTable = ({
                         <div className={"pbx-w-72"}>
                             <div className="pbx-relative pbx-w-32">
                                 <Input
-                                    className={"pbx-w-full pbx-cursor-pointer pbx-border-slate-500 pbx-bg-background pbx-p-0 pbx-font-semibold"}
+                                    className={
+                                        "pbx-w-full pbx-cursor-pointer pbx-border-slate-500 pbx-bg-background pbx-p-0 pbx-font-semibold"
+                                    }
                                     type={"color"}
                                     name={"colour"}
                                     value={newLoginData.colour}
@@ -437,7 +454,8 @@ const LoginsTable = ({
                 )}
             </div>
             <Table>
-                <thead className={clsx("pbx-sticky pbx-bg-slate-300 dark:pbx-bg-slate-500", getStickySpacing(newLogin))}>
+                <thead
+                    className={clsx("pbx-sticky pbx-bg-slate-300 dark:pbx-bg-slate-500", getStickySpacing(newLogin))}>
                     <tr>
                         <Table.TH></Table.TH>
                         {headers.map((header) => (
@@ -538,7 +556,10 @@ const LoginsTable = ({
                                     {item.username}
                                 </Table.TD>
                                 <Table.TD noPadding={compactRows} className={"pbx-py-1.5 pbx-pr-6 pbx-text-base"}>
-                                    <div className={"pbx-inline-block pbx-h-4 pbx-w-full pbx-bg-slate-300 dark:pbx-bg-slate-700"}></div>
+                                    <div
+                                        className={
+                                            "pbx-inline-block pbx-h-4 pbx-w-full pbx-bg-slate-300 dark:pbx-bg-slate-700"
+                                        }></div>
                                 </Table.TD>
                                 <Table.TD noPadding={compactRows} alignText={"center"}>
                                     <div
@@ -559,6 +580,7 @@ const LoginsTable = ({
                                         item={item}
                                         doLoginAction={rowLoginAction}
                                         passwordToClipboardAction={rowPasswordToClipboardAction}
+                                        loginToClipboardAction={rowLoginToClipboardAction}
                                         editAction={rowEditAction}
                                         duplicateAction={rowDuplicateAction}
                                         archiveAction={rowArchiveAction}
