@@ -153,6 +153,11 @@ const Home = ({ loginsFilter, syncStorage }) => {
         }
     }
 
+    const sanitizeUrlDisplay = (url: string) => {
+        // regex to strip protocol, www, and path
+        return url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]
+    }
+
     return (
         <div className={"pbx-h-40 pbx-w-full"}>
             <Separator />
@@ -216,9 +221,9 @@ const Home = ({ loginsFilter, syncStorage }) => {
                     <div
                         key={url}
                         className={
-                            "group pbx-flex pbx-items-center pbx-justify-center pbx-gap-4 pbx-border-b-2 pbx-py-1 pbx-text-base pbx-font-semibold pbx-text-slate-500 pbx-group-hover:pbx-bg-slate-200 pbx-group-hover:dark:pbx-bg-slate-900"
+                            "pbx-text-md pbx-text-slate-400 pbx-font-semibold pbx-flex pbx-justify-center pbx-px-2 pbx-py-1 pbx-border-b-2"
                         }>
-                        {url}
+                        {sanitizeUrlDisplay(url)}
                     </div>
                     {logins.map((l) => (
                         <LoginRow

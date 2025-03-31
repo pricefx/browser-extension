@@ -391,5 +391,5 @@ export function usePricefxAutomation() {
         )?.[0]?.value
     }
 
-    return { updateSelfPassword, createAdmin, fetchDemoVersion }
+    return { fetchObjects, updateSelfPassword, createAdmin, fetchDemoVersion }
 }
