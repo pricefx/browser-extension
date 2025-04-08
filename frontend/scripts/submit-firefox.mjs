@@ -1,5 +1,5 @@
 import {MozillaAddonsAPI} from "@plasmohq/mozilla-addons-api"
-import package_json from './package.json' assert {type: 'json'};
+import package_json from '../package.json' assert {type: 'json'};
 
 console.log("Preparing firefox...", Date.now())
 

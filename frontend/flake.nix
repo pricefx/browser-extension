@@ -5,7 +5,7 @@
 # 4. run `pnpm dev` - this will start the development server
 
 {
-  description = "Development environment for Obsidian LLM plugin";
+  description = "Nix Development Flake for Plasmo Browser Extension";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

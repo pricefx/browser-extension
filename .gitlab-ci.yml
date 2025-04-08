@@ -2,17 +2,7 @@ workflow:
   rules:
     - if: '$CI_COMMIT_BRANCH == "master" && $CI_COMMIT_TAG == null'
 
-image: node:18.17.0
-#before_script:
-#  - hostname
-#  - whoami
-#  - env
-#  - apt-get update -y && apt-get install -yqq jq
-#  - export VERSION=$(cat manifest.json | jq -r .version)
-#  - npm install -g pnpm
-#  - ls
-#  - cd frontend
-#  - ls
+image: nixos/nix:2.24.14
 
 stages:
   - build
@@ -20,26 +10,18 @@ stages:
 
 build:
   stage: build
-  artifacts:
-    paths:
-      - frontend/build
-  before_script:
-    - corepack enable
-    - corepack prepare pnpm@latest-8 --activate
-    - pnpm config set store-dir .pnpm-store
-  script:
-    - cd frontend
-    - ls
-    - pnpm install # install dependencies
-    - mkdir build
-    - pnpm run build
-    - ls build
   cache:
     key:
       files:
         - pnpm-lock.yaml
     paths:
       - .pnpm-store
+  artifacts:
+    paths:
+      - frontend/build
+  script:
+    - cd frontend/scripts
+    - bash ci-build.sh
 
 publish-firefox:
   stage: publish
@@ -50,11 +32,8 @@ publish-firefox:
       when: manual
     - when: on_success
   script:
-    - cd frontend
-    - ls
-    - ls build
-    - npm i @plasmohq/mozilla-addons-api
-    - env API_KEY=$FIREFOX_WEB_EXT_API_KEY API_SECRET=$FIREFOX_WEB_EXT_API_SECRET node submit-firefox.mjs
+    - cd frontend/scripts
+    - bash ci-publish-firefox.sh
 
 publish-chrome:
   stage: publish
@@ -65,8 +44,5 @@ publish-chrome:
       when: manual
     - when: on_success
   script:
-    - cd frontend
-    - ls
-    - ls build
-    - npm i @plasmohq/chrome-webstore-api
-    - env CHROME_APP_ID=$CHROME_APP_ID CHROME_CLIENT_ID=$CHROME_CLIENT_ID CHROME_CLIENT_SECRET=$CHROME_CLIENT_SECRET CHROME_REFRESH_TOKEN=$CHROME_REFRESH_TOKEN node submit-chrome.mjs
+    - cd frontend/scripts
+    - bash ci-publish-chrome.sh

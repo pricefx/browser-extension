@@ -1,4 +1,4 @@
-import {ChromeWebstoreAPI} from "@plasmohq/chrome-webstore-api"
+import { ChromeWebstoreAPI } from "@plasmohq/chrome-webstore-api"
 
 console.log("Preparing chrome...")
 
@@ -11,12 +11,13 @@ const client = new ChromeWebstoreAPI({
 
 console.log("Submitting chrome...")
 
-client.submit({
-    filePath: "build/chrome-mv3-prod.zip",
-    target: "default"
-})
-    .then(res => console.log("Submit response:", res))
-    .catch(err => {
+client
+    .submit({
+        filePath: "build/chrome-mv3-prod.zip",
+        target: "default"
+    })
+    .then((res) => console.log("Submit response:", res))
+    .catch((err) => {
         console.error("Submit error:", err)
         throw err
     })
