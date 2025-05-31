@@ -5,7 +5,7 @@ import lockedIcon from "url:assets/icon-locked-16.png"
 
 import { UNITY_LOGIN_PATH } from "@/lib/defaults"
 import { decryptLogins, getEncryptedLogins } from "@/lib/storage"
-import { addProtocol } from "@/lib/utils"
+import { addProtocol, buildLoginUri } from "@/lib/utils"
 import { StorageKey } from "@/storage/keys"
 import type { Login, LoginPathSettings } from "@/types/types"
 
@@ -85,11 +85,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 tempData.url = prompt("Enter Url:")
             }
 
-            const loginPathSettings = await syncStorage.get<LoginPathSettings>(StorageKey.LoginPathSettings)
-            const path =
-                (loginPathSettings?.setIndividual ? tempData.unityUri : loginPathSettings?.unity) || UNITY_LOGIN_PATH
-            const fullUrl = addProtocol(tempData.url) + path
-
+            const fullUrl = await buildLoginUri(tempData)
             chrome.tabs.create({ url: fullUrl, active: true }, (tab) => {
                 if (tab) {
                     data[tab.id] = tempData
