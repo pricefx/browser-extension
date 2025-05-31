@@ -1,7 +1,12 @@
+import { Storage } from "@plasmohq/storage"
 import { type ClassValue, clsx } from "clsx"
+import * as yaml from "js-yaml"
 import { extendTailwindMerge } from "tailwind-merge"
 
-import type { Login, LoginData, PartialLogin } from "@/types/types"
+import { StorageKey } from "@/storage/keys"
+import type { Login, LoginData, LoginPathSettings, PartialLogin } from "@/types/types"
+
+import { UNITY_LOGIN_PATH } from "./defaults"
 
 export enum Theme {
     Light = "light",
@@ -10,6 +15,9 @@ export enum Theme {
 }
 
 const twMerge = extendTailwindMerge({ prefix: "pbx-" })
+const syncStorage = new Storage({
+    area: "sync"
+})
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs))
@@ -75,6 +83,18 @@ export const addProtocol = (url: string) => {
     }
 
     return url
+}
+
+export const buildLoginUri = async (login: Login) => {
+    const pathSettings = await syncStorage.get<LoginPathSettings>(StorageKey.LoginPathSettings)
+
+    let path = (pathSettings?.setIndividual ? login?.unityUri : pathSettings?.unity) || UNITY_LOGIN_PATH
+
+    const pathParts = path.split("#")
+    path = pathParts?.at(0) + `?partition=${login.partition}#` + pathParts?.at(1)
+    const fullUri = addProtocol(login.url) + path
+
+    return fullUri
 }
 
 export function formatTodayDate() {
@@ -157,7 +177,7 @@ export async function doLogin({ username, partition, password }: LoginData) {
                 document.getElementById("pfxui-login__submit-button") ?? document.querySelector("button[type=submit]")
 
             loginButton.click()
-        } catch (err) { }
+        } catch (err) {}
     })
 }
 
@@ -257,4 +277,25 @@ export const searchGitGrep = (searchTerm: string, searchSuffix: string | undefin
     const encodedSearchValue = gitGrepEscape(searchTerm)
     const suffix = searchSuffix ? "+" + encodeURIComponent(searchSuffix) : ""
     window.open("https://gitgrep.pricefx.eu/search?q=" + encodedSearchValue + suffix, "_blank")
+}
+
+export const loginToClipboard = (login: LoginData) => {
+    const isSimpleLogin = true
+    let loginObj = login
+    // remove null / empty  string values
+    Object.keys(loginObj).forEach((key) => {
+        if (loginObj[key] === null || loginObj[key] === undefined || loginObj[key] === "") {
+            delete loginObj[key]
+        }
+    })
+    const loginString = isSimpleLogin ? loginToYaml(loginObj) : loginToJson(loginObj)
+    navigator.clipboard.writeText(loginString)
+}
+
+export const loginToYaml = (login: LoginData) => {
+    return yaml.dump(login).trim()
+}
+
+export const loginToJson = (login: LoginData) => {
+    return JSON.stringify(login, null, 2).trim()
 }

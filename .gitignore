@@ -25,6 +25,10 @@ yarn-error.log*
 # local env files
 .env*
 
+# keep direnv rc, but prevent the build folder
+!.envrc
+.direnv
+
 out/
 build/
 dist/
@@ -41,3 +45,5 @@ keys.json
 # ide
 .idea
 .vscode
+
+frontend/.direnv/
