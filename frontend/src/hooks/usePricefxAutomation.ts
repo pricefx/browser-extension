@@ -311,7 +311,6 @@ export function usePricefxAutomation() {
         password: string,
         forceCreateUser: boolean
     ): Promise<CreateAdminResult> {
-        console.log("createAdmin forceCreateUser", forceCreateUser)
         let stage = "starting"
         try {
             // get jwt
@@ -360,7 +359,7 @@ export function usePricefxAutomation() {
                 username: newUserName,
                 password: password
             }
-            console.log("New User Created: ", newLogin)
+
             return {
                 success: true,
                 login: newLogin

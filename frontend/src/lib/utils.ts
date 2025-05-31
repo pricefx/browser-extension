@@ -1,5 +1,6 @@
 import { Storage } from "@plasmohq/storage"
 import { type ClassValue, clsx } from "clsx"
+import * as yaml from "js-yaml"
 import { extendTailwindMerge } from "tailwind-merge"
 
 import { StorageKey } from "@/storage/keys"
@@ -276,4 +277,25 @@ export const searchGitGrep = (searchTerm: string, searchSuffix: string | undefin
     const encodedSearchValue = gitGrepEscape(searchTerm)
     const suffix = searchSuffix ? "+" + encodeURIComponent(searchSuffix) : ""
     window.open("https://gitgrep.pricefx.eu/search?q=" + encodedSearchValue + suffix, "_blank")
+}
+
+export const loginToClipboard = (login: LoginData) => {
+    const isSimpleLogin = true
+    let loginObj = login
+    // remove null / empty  string values
+    Object.keys(loginObj).forEach((key) => {
+        if (loginObj[key] === null || loginObj[key] === undefined || loginObj[key] === "") {
+            delete loginObj[key]
+        }
+    })
+    const loginString = isSimpleLogin ? loginToYaml(loginObj) : loginToJson(loginObj)
+    navigator.clipboard.writeText(loginString)
+}
+
+export const loginToYaml = (login: LoginData) => {
+    return yaml.dump(login).trim()
+}
+
+export const loginToJson = (login: LoginData) => {
+    return JSON.stringify(login, null, 2).trim()
 }
