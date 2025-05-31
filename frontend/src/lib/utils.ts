@@ -1,7 +1,11 @@
+import { Storage } from "@plasmohq/storage"
 import { type ClassValue, clsx } from "clsx"
 import { extendTailwindMerge } from "tailwind-merge"
 
-import type { Login, LoginData, PartialLogin } from "@/types/types"
+import { StorageKey } from "@/storage/keys"
+import type { Login, LoginData, LoginPathSettings, PartialLogin } from "@/types/types"
+
+import { UNITY_LOGIN_PATH } from "./defaults"
 
 export enum Theme {
     Light = "light",
@@ -10,6 +14,9 @@ export enum Theme {
 }
 
 const twMerge = extendTailwindMerge({ prefix: "pbx-" })
+const syncStorage = new Storage({
+    area: "sync"
+})
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs))
@@ -75,6 +82,18 @@ export const addProtocol = (url: string) => {
     }
 
     return url
+}
+
+export const buildLoginUri = async (login: Login) => {
+    const pathSettings = await syncStorage.get<LoginPathSettings>(StorageKey.LoginPathSettings)
+
+    let path = (pathSettings?.setIndividual ? login?.unityUri : pathSettings?.unity) || UNITY_LOGIN_PATH
+
+    const pathParts = path.split("#")
+    path = pathParts?.at(0) + `?partition=${login.partition}#` + pathParts?.at(1)
+    const fullUri = addProtocol(login.url) + path
+
+    return fullUri
 }
 
 export function formatTodayDate() {
@@ -157,7 +176,7 @@ export async function doLogin({ username, partition, password }: LoginData) {
                 document.getElementById("pfxui-login__submit-button") ?? document.querySelector("button[type=submit]")
 
             loginButton.click()
-        } catch (err) { }
+        } catch (err) {}
     })
 }
 
