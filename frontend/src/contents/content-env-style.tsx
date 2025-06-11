@@ -68,6 +68,7 @@ const EnvStyle = () => {
             retryCheckElementExists("#root > div.ucAppHeader", (header) => {
                 if (header) {
                     header.style.backgroundColor = colour
+                    header.style.setProperty("--appheader-bg-color", colour)
                 }
             })
         }
