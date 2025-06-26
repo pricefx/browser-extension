@@ -45,6 +45,7 @@ export function usePricefxAutomation() {
 
     const getValidatedResponseJson = async (response: Response) => {
         const responseJson = await response.json()
+        console.log("response json", responseJson)
         if (responseJson?.response?.errors) {
             const concatErrors = Object.values(responseJson.response.errors)
                 .map((e: any) => e.errorMessage)
@@ -61,11 +62,17 @@ export function usePricefxAutomation() {
         if (!login.username || !login?.password) throw new Error("Must have a username & password to use api")
         const endpoint = `accountmanager.getjsonwebtoken/${JWT_EXPIRY_MINUTES}`
         const baseUrl = getApiBaseUrlFromLogin(login)
+
+        const credentials = `${login.partition}/${login.username}:${login.password}`
+        const encoder = new TextEncoder()
+        const credentialsBytes = encoder.encode(credentials)
+        const encodedCredentials = btoa(String.fromCharCode(...credentialsBytes))
+
         const response = await fetch(baseUrl + endpoint, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: "Basic " + btoa(`${login.partition}/${login.username}:${login.password}`)
+                Authorization: "Basic " + encodedCredentials
             }
         })
 
