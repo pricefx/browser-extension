@@ -15,13 +15,6 @@ export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
     return document.body
 }
 
-// TODO: replaces element
-// export const getRootContainer = () => document.getElementById("pfxui-login__submit-button").parentElement
-
-// TODO: pbx-fixed position
-// export const getOverlayAnchor: PlasmoGetOverlayAnchor = async () =>
-//     document.getElementById("pfxui-login__submit-button")
-
 export const config: PlasmoCSConfig = {
     matches: ["https://*.pricefx.com/*", "https://*.pricefx.eu/*", "*://*/sfdc/", "http://localhost/*"]
 }
