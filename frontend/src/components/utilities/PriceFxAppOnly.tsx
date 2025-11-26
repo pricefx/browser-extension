@@ -11,7 +11,7 @@ export const PricefxAppOnly = (Component) => {
 
 export const isPricefxApp = (): boolean => {
     const partitionFromSessionStorage = sessionStorage.getItem(StorageKey.SystemPartition)
-    const appUrlPatterns = ["/app/", "/unity"]
+    const appUrlPatterns = ["/app/", "/unity", "/pricefx/"]
 
     return !!partitionFromSessionStorage || appUrlPatterns.some((pattern) => window.location.pathname.includes(pattern))
 }

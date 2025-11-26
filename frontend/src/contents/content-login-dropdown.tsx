@@ -10,24 +10,14 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input"
 import { PricefxAppOnly } from "@/components/utilities/PriceFxAppOnly"
 import { BackgroundMessage } from "@/lib/constants"
-import { cn, doLogin, getKey, isWhiteOrEmpty } from "@/lib/utils"
+import { cn, doLogin, getKey, getLoginFormSubmitButton, isWhiteOrEmpty } from "@/lib/utils"
 import type { Login } from "@/types/types"
 
 const WILDCARD = "*"
 
 export const getInlineAnchor: PlasmoGetInlineAnchor = async () => {
-    return (
-        document.getElementById("pfxui-login__submit-button") ??
-        document.querySelector('button[data-test="login-loginbutton-button"]')
-    )
+    return getLoginFormSubmitButton()
 }
-
-// TODO: replaces element
-// export const getRootContainer = () => document.getElementById("pfxui-login__submit-button").parentElement
-
-// TODO: pbx-fixed position
-// export const getOverlayAnchor: PlasmoGetOverlayAnchor = async () =>
-//     document.getElementById("pfxui-login__submit-button")
 
 export const config: PlasmoCSConfig = {
     matches: ["https://*.pricefx.com/*", "https://*.pricefx.eu/*", "*://*/sfdc/", "http://localhost/*"]
@@ -47,8 +37,24 @@ const LoginDropdown = () => {
     const [passwordInput, setPasswordInput] = useState("")
     const [isUnlockError, setIsUnlockError] = useState(false)
 
+    const [buttonHeight, setButtonHeight] = useState("")
+    const [buttonPadding, setButtonPadding] = useState("")
+    const [buttonMargin, setButtonMargin] = useState("")
+
     useEffect(() => {
         void init()
+
+        // Get button styles after DOM is fully rendered and styled
+        // Use setTimeout to ensure styles are fully computed after render
+        setTimeout(() => {
+            const submitButton = getLoginFormSubmitButton()
+            if (submitButton) {
+                const computedStyle = window.getComputedStyle(submitButton)
+                setButtonHeight(computedStyle.height)
+                setButtonPadding(computedStyle.padding)
+                setButtonMargin(computedStyle.margin)
+            }
+        }, 50)
     }, [])
 
     const init = async () => {
@@ -61,6 +67,7 @@ const LoginDropdown = () => {
         } else {
             element = document.querySelector('button[data-test="login-loginbutton-button"]')
         }
+
         if (element?.parentElement) {
             element.parentElement.style.display = "flex"
             element.parentElement.style.flexDirection = "row-reverse"
@@ -87,6 +94,7 @@ const LoginDropdown = () => {
             }
         )
     }
+
     const doUnlock = async (e) => {
         e.preventDefault()
         await getLoginsFromBackground()
@@ -106,27 +114,26 @@ const LoginDropdown = () => {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                {isVaultLocked ? (
-                    <Button
-                        variant={"gradient"}
-                        className={clsx(
-                            "pbx-leading-tight grayscale pbx-gap-1",
-                            isReact ? "pbx-h-8 pbx-text-sm pbx-mx-1 " : "pbx-h-10 pbx-text-base pbx-mx-2"
-                        )}>
-                        <Lock className={"icon-md"} />
-                        Unlock Vault
-                    </Button>
-                ) : (
-                    <Button
-                        variant={"gradient"}
-                        className={clsx(
-                            "pbx-leading-tight pbx-pl-4 pbx-pr-2",
-                            isReact ? "pbx-h-8 pbx-text-sm pbx-mx-1 " : "pbx-h-10 pbx-text-base pbx-mx-2"
-                        )}>
-                        Vault Logins
-                        <ChevronDown className="icon-md pbx-ml-1 pbx-font-bold" />
-                    </Button>
-                )}
+                <Button
+                    variant="gradient"
+                    className="pfx-text-sm pbx-gap-1"
+                    style={{
+                        height: buttonHeight,
+                        padding: buttonPadding,
+                        margin: buttonMargin
+                    }}>
+                    {isVaultLocked ? (
+                        <>
+                            <Lock className="icon-md" />
+                            Unlock Vault
+                        </>
+                    ) : (
+                        <>
+                            <ChevronDown className="icon-md pbx-ml-1 pbx-font-bold" />
+                            Vault Logins
+                        </>
+                    )}
+                </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
                 {isVaultLocked ? (
@@ -135,7 +142,9 @@ const LoginDropdown = () => {
                             autoFocus
                             value={passwordInput}
                             placeholder={"Enter Vault Password"}
-                            className={clsx("pbx-border-solid", { "pbx-border-2 pbx-border-red-500 pbx-border-solid": isUnlockError })}
+                            className={clsx("pbx-border-solid", {
+                                "pbx-border-2 pbx-border-red-500 pbx-border-solid": isUnlockError
+                            })}
                             type={"password"}
                             onChange={(e) => setPasswordInput(e.target.value)}
                         />
@@ -151,13 +160,19 @@ const LoginDropdown = () => {
                                 className={isReact ? "pbx-text-sm " : "pbx-text-base"}
                                 onClick={() => doLogin(l)}>
                                 <Star
-                                    className={cn("icon-sm pbx-invisible pbx-mr-2 pbx-text-amber-500", { visible: l.isFavourite })}
+                                    className={cn("icon-sm pbx-invisible pbx-mr-2 pbx-text-amber-500", {
+                                        visible: l.isFavourite
+                                    })}
                                 />
                                 <Badge
                                     variant={"outline"}
-                                    className={clsx("pbx-mr-2 pbx-border-0 pbx-text-white", isReact ? "pbx-text-sm " : "pbx-text-base", {
-                                        "pbx-text-foreground": isWhiteOrEmpty(l.colour)
-                                    })}
+                                    className={clsx(
+                                        "pbx-mr-2 pbx-border-0 pbx-text-white",
+                                        isReact ? "pbx-text-sm " : "pbx-text-base",
+                                        {
+                                            "pbx-text-foreground": isWhiteOrEmpty(l.colour)
+                                        }
+                                    )}
                                     style={{
                                         backgroundColor: isWhiteOrEmpty(l.colour) ? undefined : l.colour
                                     }}>
