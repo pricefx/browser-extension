@@ -12,8 +12,10 @@
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
-    flake-utils.lib.eachDefaultSystem (system:
+  outputs =
+    { nixpkgs, flake-utils }:
+    flake-utils.lib.eachDefaultSystem (
+      system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
       in
@@ -34,7 +36,7 @@
             #   1. Run `nix develop`, then `pnpm plasmo dev --target=firefox-mv2`
             #   2. Run `nix develop`, then `cd` into the build directory and run `web-ext run`
             # This will open a new firefox window with the extension loaded, and will automatically reload the extension when you make changes
-            web-ext 
+            web-ext
           ];
 
           shellHook = ''
@@ -53,4 +55,4 @@
         };
       }
     );
-} 
+}
