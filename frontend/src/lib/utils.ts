@@ -148,43 +148,57 @@ function retryCheckLoginExists(elementName, callback) {
     checkElement()
 }
 
-export async function doLogin({ username, partition, password }: LoginData) {
-    if (partition === "*") {
-        partition =
-            (document.getElementById("LoginForm:partition") as HTMLInputElement)?.value ||
-            (document.getElementsByName("partition")[0] as HTMLInputElement)?.value ||
-            prompt("Please enter partition name", "")
-    }
-
-    retryCheckLoginExists("username", () => {
-        const usernameElement: HTMLInputElement = document.getElementsByName("username")[0] as HTMLInputElement
-        const partitionElement: HTMLInputElement = document.getElementsByName("partition")[0] as HTMLInputElement
-        const passwordElement: HTMLInputElement = document.getElementsByName("password")[0] as HTMLInputElement
-
-        try {
-            usernameElement.value = username
-            partitionElement.value = partition
-            passwordElement.value = password
-
-            const elements = [usernameElement, partitionElement, passwordElement]
-            // Must interact with form fields otherwise form is submitted empty
-            for (let el of elements) {
-                const event = document.createEvent("HTMLEvents")
-                event.initEvent("input", true, true)
-                el.dispatchEvent(event)
-            }
-            const loginButton: HTMLElement =
-                document.getElementById("pfxui-login__submit-button") ?? document.querySelector("button[type=submit]")
-
-            loginButton.click()
-        } catch (err) {}
-    })
+export function getLoginForm(): HTMLFormElement {
+    return (
+        document.querySelector("form#LoginForm") ?? // react-new & react-old
+        document.querySelector("form#loginForm") ?? // react-oauth
+        document.querySelector("div.pfx-login__form form")
+    ) // ember
 }
 
-export function fillInput(input, value) {
-    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(input, value)
-    const ev = new Event("input", { bubbles: true })
-    input.dispatchEvent(ev)
+export function getLoginFormSubmitButton(): HTMLButtonElement {
+    return getLoginForm()?.querySelector('button[type="submit"]')
+}
+
+export function getLoginFormInputElement(inputName: string): HTMLInputElement {
+    return getLoginForm()
+        .querySelectorAll("input")
+        .values()
+        .find(
+            (input) =>
+                input.id.toLowerCase().includes(inputName.toLowerCase()) ||
+                input.name.toLowerCase().includes(inputName.toLowerCase())
+        )
+}
+
+export function setPartitionQueryString(partition: string) {
+    const url = new URL(window.location.href)
+    url.searchParams.set("partition", partition)
+    window.history.pushState({}, "", url)
+}
+
+export async function doLogin({ username, partition, password }: LoginData) {
+    retryCheckLoginExists("username", () => {
+        try {
+            const inputValuesByName = {
+                partition: partition,
+                username: username,
+                password: password
+            }
+
+            for (let [key, value] of Object.entries(inputValuesByName)) {
+                const input = getLoginFormInputElement(key)
+                input.focus()
+                input.value = value
+                input.dispatchEvent(new Event("input", { bubbles: true, cancelable: true }))
+                input.blur()
+            }
+
+            setPartitionQueryString(partition)
+
+            getLoginFormSubmitButton().click()
+        } catch (err) {}
+    })
 }
 
 export const isLoginEqual = (a: LoginData, b: LoginData) => {
